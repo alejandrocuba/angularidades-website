@@ -1,0 +1,54 @@
+# Angularidades Design System Specification
+
+> [!IMPORTANT]
+> Inherits [AGENTS.core.md](AGENTS.core.md) and [DESIGN-SYSTEM.core.md](DESIGN-SYSTEM.core.md).
+> **Single Executable Source of Truth:** All concrete design tokens (colors, typography stacks, spacing, radii, easing curves, layout widths) are defined exclusively in [tokens.css](src/styles/tokens.css). Never duplicate hex values, font stacks, or timing literals in documentation or component stylesheets.
+
+---
+
+## 1. Brand Personality & Anti-Slop Anchor
+
+- **Archetype:** Interactive podcast discovery web application (static SSG in AnalogJS + Angular).
+- **Personality:** Solar-cosmic, technical-approachable, kinetic-agile.
+- **Anti-Attributes:**
+  - Not a long AI-generated marketing landing page with filler sections or cliché copy.
+  - Not a cold corporate portal or heavy glassmorphic overlay stack.
+  - Never sacrifices mobile responsiveness or battery efficiency for unthrottled 3D effects.
+
+---
+
+## 2. Visual Principles & Surface Architecture
+
+- **Single Solar-Nebula Theme:** Full-viewport warm burnt-umber and solar-orange nebula backdrop paired with an interactive Three.js starfield matching the official Angularidades visual identity.
+- **High-Contrast Obsidian App Surfaces:** Interactive panels (search bar, CDK episode list, 3D globe container, episode detail view, native popovers) sit on crisp, high-opacity warm-obsidian surfaces (`--surface-shell`, `--surface-elevated`) with subtle amber hairlines (`--border-subtle`) to guarantee WCAG 2.2 AA contrast (`>= 4.5:1`) over luminous stars.
+- **Brand Assets:** Official vector isotipo (`public/favicon.svg`, `public/assets/brand/icon-mark-orange.svg`) and white lockup (`public/assets/brand/logo-lockup-white.svg`) derived from the master brand SVG.
+- **Forbidden Patterns:**
+  - Hardcoded hex color literals outside [tokens.css](src/styles/tokens.css).
+  - `backdrop-filter: blur()` over `<canvas>` animations.
+  - Emojis used as UI icons or decorative badges (use accessible inline SVGs).
+  - Em dashes (`—` / `&mdash;`) anywhere in user-facing copy or documentation.
+  - Russian nesting doll / card-inside-card-inside-card layouts.
+  - Bracketed pseudo-robotic tags (`[ ... ]`).
+
+---
+
+## 3. Semantic Token Roles (`src/styles/tokens.css`)
+
+| Category             | Semantic Tokens                                                              | Intended Usage                                                                                                                  |
+| :------------------- | :--------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
+| **Nebula & Canvas**  | `--bg-cosmos`, `--bg-nebula-core`, `--bg-nebula-ember`, `--bg-nebula-glow`   | Fixed solar nebula gradient stops behind the Three.js starfield.                                                                |
+| **App Surfaces**     | `--surface-shell`, `--surface-elevated`, `--surface-hover`, `--surface-code` | High-contrast obsidian containers, popovers, and CLI code blocks.                                                               |
+| **Inks**             | `--ink-primary`, `--ink-secondary`, `--ink-muted`, `--ink-on-brand`          | WCAG 2.2 AA text hierarchy across dark obsidian and brand-orange buttons.                                                       |
+| **Brand & Accents**  | `--brand-orange`, `--brand-orange-hover`, `--accent-gold`, `--accent-ember`  | Primary CTAs, active route indicators, starfield highlights, and focus rings.                                                   |
+| **Borders & States** | `--border-subtle`, `--border-strong`, `--focus-ring`, `--status-live`        | Panel dividers, interactive hover borders, `:focus-visible` outlines, and active indicators.                                    |
+| **Typography**       | `--font-sans`, `--font-mono`                                                 | `Hanken Grotesk` for all UI/display copy and `JetBrains Mono` strictly for `angularidades-cli` commands and technical snippets. |
+| **Motion & Layout**  | `--ease-out-expo`, `--duration-fast`, `--duration-normal`, `--max-w`         | Compositor-only (`transform`, `opacity`) transitions and shell max width.                                                       |
+
+---
+
+## 4. Typography, Motion & Interactive Rules
+
+- **Typography:** `Hanken Grotesk` (`400..800`) with `font-size-adjust: from-font` and `&display=swap`. Apply `font-variant-numeric: lining-nums tabular-nums` to episode numbers (`#01`, `#89`) and dates.
+- **Compositor Only:** Animate strictly `transform` and `opacity`. Respect `prefers-reduced-motion: reduce`.
+- **Native Overlays & Disclosures:** Use native `[popover="auto"]` (with conditional `@oddbird/popover-polyfill`), `@starting-style`, and separate `transition-behavior: allow-discrete` declarations for the Shuffle card and mobile navigation drawer.
+- **Media Facades:** YouTube embeds use a click-to-load facade (`youtube-nocookie.com`) so zero third-party player iframes load until explicit user interaction.

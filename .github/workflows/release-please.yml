@@ -1,0 +1,54 @@
+name: Release Please
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    name: Release & Version Bump
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          release-type: node
+
+      - name: Auto-merge Release PR
+        id: auto_merge
+        if: ${{ steps.release.outputs.pr }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          PR_NUMBER="${{ fromJson(steps.release.outputs.pr).number }}"
+          echo "Automatically merging Release PR #$PR_NUMBER in $GH_REPO..."
+          gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash --admin || \
+          gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash || \
+          gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --auto --squash
+
+          merged="false"
+          for i in $(seq 1 36); do
+            state="$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json state --jq '.state')"
+            if [ "$state" = "MERGED" ]; then
+              merged="true"
+              break
+            fi
+            sleep 5
+          done
+          echo "merged=$merged" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        if: ${{ steps.auto_merge.outputs.merged == 'true' }}
+        uses: googleapis/release-please-action@v4
+        with:
+          release-type: node

@@ -1,0 +1,205 @@
+import { TranslationDictionary } from './i18n.model';
+
+export const TRANSLATIONS_ES: TranslationDictionary = {
+  meta: {
+    siteName: 'Angularidades',
+    tagline: 'Conversaciones alrededor de Angular en español',
+    homeTitle: 'Angularidades | Episodios, invitados y mapa de la comunidad Angular',
+    homeDescription:
+      'Explora todos los episodios del podcast Angularidades. Busca por tema, invitado o país en el globo interactivo.',
+    cliTitle: 'angularidades-cli | Automatización del podcast Angularidades',
+    cliDescription:
+      'Herramienta CLI para planificar, estructurar, validar y publicar episodios de Angularidades en YouTube.',
+    sponsorshipTitle: 'Patrocinio | Angularidades Podcast',
+    sponsorshipDescription:
+      'Conecta tu marca con ingenieros, arquitectos y líderes técnicos de Angular en español.',
+    aboutTitle: 'Acerca de | Angularidades Podcast',
+    aboutDescription:
+      'Historia de Angularidades, su creador Alejandro Cuba Ruiz y el stack técnico detrás del podcast.'
+  },
+  nav: {
+    skipToContent: 'Saltar al contenido principal',
+    episodes: 'Episodios',
+    cli: 'CLI',
+    sponsorship: 'Patrocinio',
+    about: 'Acerca',
+    menu: 'Menú',
+    closeMenu: 'Cerrar menú',
+    switchLanguage: 'EN',
+    primaryLabel: 'Navegación principal'
+  },
+  archive: {
+    heroTitle: 'Archivo de episodios',
+    heroSubtitle: 'Conversaciones alrededor de Angular en español',
+    searchLabel: 'Buscar episodios, invitados o países',
+    searchPlaceholder: 'Buscar por tema, número, invitado o país...',
+    clearSearch: 'Limpiar búsqueda',
+    shuffle: 'Aleatorio',
+    shuffleTitle: 'Episodio al azar',
+    watchEpisode: 'Ver episodio',
+    anotherRandom: 'Otro al azar',
+    closePopover: 'Cerrar',
+    resultsCount: 'episodios',
+    tabEpisodes: 'Episodios',
+    tabGlobe: 'Mapa global',
+    expandDescription: 'Ver descripción',
+    collapseDescription: 'Ocultar descripción',
+    openEpisode: 'Abrir episodio',
+    loadMore: 'Cargar más episodios',
+    noResults: 'No se encontraron episodios con ese criterio.',
+    resetFilters: 'Restablecer filtros',
+    locationFilterPrefix: 'Ubicación:',
+    clearLocationFilter: 'Quitar filtro de ubicación',
+    noDescription: 'Descripción disponible en la ficha del episodio.',
+    guestsLabel: 'Invitados:'
+  },
+  globe: {
+    title: 'Comunidad en el mundo',
+    subtitle: 'Toca un punto naranja para ver invitados y filtrar episodios',
+    dragHint: 'Arrastra para girar',
+    emptyLocations: 'Aún no hay ubicaciones asignadas en episodes.yaml.',
+    filterByLocation: 'Filtrar episodios',
+    closeCard: 'Cerrar ficha',
+    episodesCount: 'episodios',
+    guestsTitle: 'Invitados desde esta ubicación'
+  },
+  detail: {
+    backToArchive: 'Volver al archivo',
+    episodePrefix: 'Episodio',
+    publishedOn: 'Publicado el',
+    guestsTitle: 'Invitados',
+    locationsTitle: 'Ubicación',
+    watchOnYoutube: 'Ver en YouTube',
+    listenOnSpotify: 'Escuchar en Spotify',
+    listenOnApple: 'Apple Podcasts',
+    playVideoLabel: 'Reproducir video del episodio en YouTube',
+    descriptionTitle: 'Notas del episodio',
+    previousEpisode: 'Episodio anterior',
+    nextEpisode: 'Episodio siguiente',
+    notFoundTitle: 'Episodio no encontrado',
+    notFoundBody: 'El número de episodio solicitado no existe en el archivo actual.'
+  },
+  cli: {
+    eyebrow: 'Open Source Tooling',
+    title: 'angularidades-cli',
+    subtitle:
+      'La herramienta de línea de comandos que impulsa la planificación, postproducción y publicación de cada episodio de Angularidades.',
+    installTitle: 'Instalación rápida',
+    commandsTitle: 'Comandos principales',
+    workflowTitle: 'Flujo de producción',
+    viewOnGithub: 'Ver repositorio en GitHub',
+    commands: [
+      {
+        cmd: 'angularidades scaffold <episode>',
+        desc: 'Crea la estructura de carpetas del episodio y descarga subtítulos iniciales desde YouTube.'
+      },
+      {
+        cmd: 'angularidades doctor latest',
+        desc: 'Ejecuta diagnósticos de conectividad, credenciales OAuth2 y alineación de metadatos.'
+      },
+      {
+        cmd: 'angularidades publish latest --dry-run',
+        desc: 'Previsualiza el payload exacto antes de sincronizar títulos, notas y transcripciones.'
+      },
+      {
+        cmd: 'angularidades completion',
+        desc: 'Genera autocompletado dinámico en Zsh para comandos, alias y números de episodio.'
+      }
+    ],
+    steps: [
+      {
+        title: '1. Planificación asistida',
+        desc: 'El agente Planner genera el guion técnico en 0_planner/script.md a partir del perfil del invitado.'
+      },
+      {
+        title: '2. Postproducción y subtítulos',
+        desc: 'Los subtítulos se dividen, corrigen con vocabulario técnico de Angular y se validan al 100%.'
+      },
+      {
+        title: '3. Publicación sincronizada',
+        desc: 'Un solo comando sube metadatos y transcripción final en español mediante la YouTube Data API v3.'
+      }
+    ]
+  },
+  sponsorship: {
+    eyebrow: 'Colaboraciones',
+    title: 'Patrocina Angularidades',
+    subtitle:
+      'Llega directamente a desarrolladores senior, arquitectos frontend y líderes técnicos hispanohablantes que construyen productos con Angular cada día.',
+    metrics: {
+      episodesLabel: 'Episodios publicados',
+      guestsLabel: 'Invitados de la comunidad',
+      countriesLabel: 'Países representados'
+    },
+    formatsTitle: 'Formatos de patrocinio',
+    formats: [
+      {
+        name: 'Mención Pre-Roll',
+        tag: '30 segundos al inicio',
+        desc: 'Presentación directa del sponsor antes de arrancar la conversación técnica del episodio.',
+        points: [
+          'Lectura natural por el host en YouTube y audio',
+          'Enlace destacado en las notas del episodio y descripción',
+          'Ideal para lanzamientos, eventos y herramientas dev'
+        ]
+      },
+      {
+        name: 'Bloque Mid-Roll',
+        tag: '60 a 90 segundos',
+        desc: 'Espacio editorial en el punto de mayor retención para explicar el caso de uso real de tu producto.',
+        points: [
+          'Integración contextual con la temática técnica',
+          'Mención en ficha web, YouTube, Spotify y Apple Podcasts',
+          'Código de seguimiento o UTM dedicado'
+        ]
+      },
+      {
+        name: 'Episodio Dedicado',
+        tag: 'Conversación completa',
+        desc: 'Un episodio técnico profundo junto a tu equipo de ingeniería explorando arquitectura, tooling o casos reales.',
+        points: [
+          'Entrevista técnica sin tono publicitario artificial',
+          'Clips y difusión orgánica en comunidad Angular',
+          'Presencia permanente en el archivo de angularidades.com'
+        ]
+      }
+    ],
+    audienceTitle: 'Audiencia técnica de alto impacto',
+    audienceDesc:
+      'Angularidades reúne a Google Developer Experts, maintainers de librerías, tech leads y equipos enterprise de Latinoamérica, España y Estados Unidos.',
+    ctaTitle: 'Hablemos de tu próximo lanzamiento',
+    ctaDesc:
+      'Escríbeme con tus objetivos y fechas clave para armar una propuesta a medida para tu equipo.',
+    ctaEmail: 'Enviar correo',
+    ctaLinkedin: 'Conectar en LinkedIn'
+  },
+  about: {
+    eyebrow: 'Historia y tecnología',
+    title: 'Sobre Angularidades',
+    subtitle:
+      'Un espacio abierto para conversar sin prisa sobre ingeniería frontend, arquitectura y comunidad Angular en español.',
+    originTitle: 'Cómo empezó todo',
+    originBody:
+      'Angularidades nació con una idea simple: documentar conversaciones honestas entre quienes construyen la comunidad de Angular en español. Desde contribuidores del core hasta ingenieros resolviendo retos en producción, cada episodio busca compartir criterio técnico práctico más allá del changelog.',
+    launchLabel: 'Primer episodio publicado',
+    hostTitle: 'El host',
+    hostRole: 'Principal Frontend Engineer y Google Developer Expert en Angular',
+    hostBio:
+      'Alejandro Cuba Ruiz conecta comunidades globales de ingeniería a través de charlas internacionales, mentorías en ADPList, artículos técnicos y Angularidades.',
+    stackTitle: 'Cómo está construido este sitio',
+    stackDesc:
+      'Sitio estático prerenderizado diseñado como una aplicación web rápida sobre el campo estelar solar.',
+    stackItems: [
+      { name: 'AnalogJS + Angular', role: 'Rutas estáticas bilingües, Signals y SSR/SSG' },
+      { name: 'Angular CDK', role: 'Scroll infinito eficiente sobre el archivo de episodios' },
+      { name: 'Three.js', role: 'Campo estelar interactivo con control de energía y FPS' },
+      { name: 'Tailwind CSS', role: 'Sistema visual oscuro solar con contraste WCAG AA' },
+      { name: 'angularidades-cli', role: 'Sincronización automática desde YouTube a YAML' }
+    ],
+    socialsTitle: 'Conecta con Alejandro'
+  },
+  footer: {
+    tagline: 'Conversaciones alrededor de Angular en español.',
+    rights: 'Angularidades Podcast'
+  }
+};

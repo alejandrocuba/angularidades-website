@@ -1,0 +1,107 @@
+@import 'tailwindcss';
+@import './styles/tokens.css';
+@import './styles/nebula.css';
+@import './styles/overlays.css';
+@import './styles/episodes.css';
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --color-cosmos: var(--bg-cosmos);
+  --color-shell: var(--surface-shell);
+  --color-elevated: var(--surface-elevated);
+  --color-brand: var(--brand-orange);
+  --color-brand-hover: var(--brand-orange-hover);
+  --color-gold: var(--accent-gold);
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size-adjust: from-font;
+    background-color: var(--bg-cosmos);
+    color: var(--ink-primary);
+    scrollbar-gutter: stable;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-block-size: 100dvh;
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  code,
+  pre {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .skip-link {
+    position: absolute;
+    inset-block-start: -100%;
+    inset-inline-start: 1rem;
+    z-index: 60;
+    padding-block: 0.625rem;
+    padding-inline: 1rem;
+    border-radius: 0.5rem;
+    background-color: var(--brand-orange);
+    color: var(--ink-on-brand);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .skip-link:focus {
+    inset-block-start: 1rem;
+  }
+}
+
+.app-shell-layer {
+  position: relative;
+  z-index: 10;
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1 0 auto;
+  inline-size: 100%;
+  max-inline-size: var(--max-w);
+  margin-inline: auto;
+  padding-block: clamp(1rem, 2.5cqi, 1.75rem);
+  padding-inline: clamp(1rem, 3cqi, 2rem);
+}
+
+.obsidian-panel {
+  background-color: var(--surface-shell);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+}
+
+@media (forced-colors: active) {
+  .obsidian-panel,
+  [aria-pressed='true'] {
+    border: 2px solid Highlight;
+  }
+}
