@@ -1,6 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  output,
+  viewChild
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Episode } from '../../data/episode.model';
+import { buildYoutubeThumbnailUrl } from '../../data/episodes';
 import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 
@@ -9,7 +19,7 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
   imports: [RouterLink, BrandIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div id="shuffle-popover" class="shuffle-popover" popover="auto">
+    <div #popoverEl id="shuffle-popover" class="shuffle-popover" popover="auto">
       @if (episode(); as ep) {
         <div class="flex items-center justify-between gap-2 pb-3">
           <span class="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold)]">
@@ -26,15 +36,17 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
           </button>
         </div>
 
-        <img
-          [src]="'https://i.ytimg.com/vi/' + ep.videoId + '/hqdefault.jpg'"
-          [alt]="ep.title"
-          width="480"
-          height="270"
-          loading="lazy"
-          decoding="async"
-          class="aspect-video w-full rounded-xl border border-[var(--border-subtle)] object-cover"
-        />
+        @if (thumbnailUrl(); as thumb) {
+          <img
+            [src]="thumb"
+            [alt]="ep.title"
+            width="480"
+            height="270"
+            loading="lazy"
+            decoding="async"
+            class="aspect-video w-full rounded-xl border border-[var(--border-subtle)] object-cover"
+          />
+        }
 
         <h2 class="mt-3 mb-1 text-base font-bold leading-snug text-[var(--ink-primary)]">
           {{ lang.locale() === 'en' && ep.titleEn ? ep.titleEn : ep.title }}
@@ -74,10 +86,16 @@ export class ShufflePopover {
   readonly episode = input<Episode | null>(null);
   readonly respin = output<void>();
 
+  private readonly popoverEl = viewChild<ElementRef<HTMLElement>>('popoverEl');
+
+  protected readonly thumbnailUrl = computed(() => {
+    const ep = this.episode();
+    return ep ? buildYoutubeThumbnailUrl(ep.videoId, 'hqdefault') : null;
+  });
+
   protected close(): void {
-    if (typeof document === 'undefined') return;
-    const el = document.getElementById('shuffle-popover') as
-      (HTMLElement & { hidePopover?: () => void }) | null;
+    const el = this.popoverEl()?.nativeElement as
+      (HTMLElement & { hidePopover?: () => void }) | undefined;
     el?.hidePopover?.();
   }
 }

@@ -1,15 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
-import { Title } from '@angular/platform-browser';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatEpisodeDate, getAdjacentEpisodes, getEpisodeBySlug } from '../../data/episodes';
+import { EpisodesRepository } from '../../data/episodes';
 import { PODCAST_LINKS } from '../../data/podcast-meta';
 import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../../ui/icons/brand-icons';
+import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
 import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
 
 @Component({
   selector: 'app-episode-detail-view',
-  imports: [RouterLink, BrandIcon, YoutubeFacade],
+  imports: [RouterLink, BrandIcon, YoutubeFacade, EpisodeDatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (episode(); as ep) {
@@ -35,7 +35,9 @@ import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
             @if (ep.publishedAt) {
               <p class="m-0 text-xs font-medium text-[var(--ink-muted)] tabular-meta">
                 {{ lang.t().detail.publishedOn }}
-                <time [attr.datetime]="ep.publishedAt">{{ formattedDate() }}</time>
+                <time [attr.datetime]="ep.publishedAt">
+                  {{ ep.publishedAt | episodeDate: lang.locale() }}
+                </time>
               </p>
             }
 
@@ -173,15 +175,17 @@ import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
   `
 })
 export class EpisodeDetailView {
-  private readonly titleService = inject(Title);
+  private readonly episodesRepo = inject(EpisodesRepository);
   protected readonly lang = inject(LanguageStore);
   protected readonly links = PODCAST_LINKS;
 
   readonly slug = input.required<string>();
 
-  protected readonly episode = computed(() => getEpisodeBySlug(this.slug()));
+  protected readonly episode = computed(() => this.episodesRepo.bySlug(this.slug()));
   protected readonly adjacent = computed(() =>
-    this.episode() ? getAdjacentEpisodes(this.episode()!.slug) : { previous: null, next: null }
+    this.episode()
+      ? this.episodesRepo.adjacent(this.episode()!.slug)
+      : { previous: null, next: null }
   );
 
   protected readonly displayTitle = computed(() => {
@@ -189,19 +193,4 @@ export class EpisodeDetailView {
     if (!ep) return '';
     return this.lang.locale() === 'en' && ep.titleEn ? ep.titleEn : ep.title;
   });
-
-  protected readonly formattedDate = computed(() => {
-    const ep = this.episode();
-    if (!ep?.publishedAt) return '';
-    return formatEpisodeDate(ep.publishedAt, this.lang.locale());
-  });
-
-  constructor() {
-    effect(() => {
-      const ep = this.episode();
-      if (ep) {
-        this.titleService.setTitle(`#${ep.slug} · ${this.displayTitle()} | Angularidades`);
-      }
-    });
-  }
 }

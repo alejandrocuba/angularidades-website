@@ -1,12 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { ALL_EPISODES, formatEpisodeDate } from '../../data/episodes';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { EpisodesRepository } from '../../data/episodes';
 import { HOST_PROFILE } from '../../data/podcast-meta';
 import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../../ui/icons/brand-icons';
+import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
 
 @Component({
   selector: 'app-about-view',
-  imports: [BrandIcon],
+  imports: [BrandIcon, EpisodeDatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col gap-5">
@@ -35,7 +36,7 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
             </p>
           </div>
 
-          @if (launchDate(); as launched) {
+          @if (firstEpisodeDate; as launched) {
             <div
               class="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4"
             >
@@ -43,10 +44,10 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
                 {{ lang.t().about.launchLabel }}
               </span>
               <time
-                [attr.datetime]="firstEpisodeDate"
+                [attr.datetime]="launched"
                 class="mt-0.5 block text-lg font-extrabold text-[var(--accent-gold)] tabular-meta"
               >
-                {{ launched }}
+                {{ launched | episodeDate: lang.locale() }}
               </time>
             </div>
           }
@@ -120,13 +121,8 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
   `
 })
 export class AboutView {
+  private readonly episodesRepo = inject(EpisodesRepository);
   protected readonly lang = inject(LanguageStore);
   protected readonly host = HOST_PROFILE;
-
-  protected readonly firstEpisodeDate =
-    ALL_EPISODES[ALL_EPISODES.length - 1]?.publishedAt ?? '2023-08-13';
-
-  protected readonly launchDate = computed(() =>
-    formatEpisodeDate(this.firstEpisodeDate, this.lang.locale())
-  );
+  protected readonly firstEpisodeDate = this.episodesRepo.firstPublishedAt();
 }

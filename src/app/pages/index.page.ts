@@ -1,11 +1,4 @@
-import {
-  afterNextRender,
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  PLATFORM_ID
-} from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { RouteMeta } from '@analogjs/router';
 import { LanguageStore } from '../i18n/language';
@@ -48,13 +41,11 @@ export const routeMeta: RouteMeta = {
   `
 })
 export default class RootRedirectPage {
-  private readonly platformId = inject(PLATFORM_ID);
   private readonly router = inject(Router);
   private readonly lang = inject(LanguageStore);
 
   constructor() {
     afterNextRender(() => {
-      if (!isPlatformBrowser(this.platformId)) return;
       const target = this.lang.detectPreferredLocale();
       this.lang.setLocale(target, false);
       void this.router.navigateByUrl(this.lang.routeFor('home', undefined, target), {

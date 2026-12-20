@@ -137,4 +137,13 @@ export interface TranslationDictionary {
     tagline: string;
     rights: string;
   };
+  starfield: {
+    staticLabel: string;
+    reducedMotion: string;
+    batterySaver: string;
+    dataSaver: string;
+    slowConnection: string;
+    igniteAction: string;
+    dismissLabel: string;
+  };
 }

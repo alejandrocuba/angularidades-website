@@ -1,5 +1,23 @@
+import { inject, Injectable, InjectionToken } from '@angular/core';
 import episodesData from '../../content/episodes.yaml';
 import { Episode, EpisodesCatalog, GlobeLocationCluster } from './episode.model';
+
+const VIDEO_ID_PATTERN = /^[a-zA-Z0-9_-]{11}$/;
+
+const DATE_FORMATTERS: Record<'es' | 'en', Intl.DateTimeFormat> = {
+  es: new Intl.DateTimeFormat('es-ES', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC'
+  }),
+  en: new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC'
+  })
+};
 
 function loadCatalog(): Episode[] {
   const catalog = episodesData as EpisodesCatalog | null;
@@ -11,6 +29,65 @@ function loadCatalog(): Episode[] {
 
 export const ALL_EPISODES: Episode[] = loadCatalog();
 
+export const EPISODES_CATALOG = new InjectionToken<readonly Episode[]>('EPISODES_CATALOG', {
+  providedIn: 'root',
+  factory: () => ALL_EPISODES
+});
+
+export interface CatalogStats {
+  episodeCount: number;
+  guestCount: number;
+  countryCount: number;
+}
+
+@Injectable({ providedIn: 'root' })
+export class EpisodesRepository {
+  private readonly episodes = inject(EPISODES_CATALOG);
+
+  all(): readonly Episode[] {
+    return this.episodes;
+  }
+
+  bySlug(slug: string): Episode | undefined {
+    return getEpisodeBySlug(slug, this.episodes);
+  }
+
+  adjacent(slug: string): { previous: Episode | null; next: Episode | null } {
+    return getAdjacentEpisodes(slug, this.episodes);
+  }
+
+  locationClusters(): GlobeLocationCluster[] {
+    return buildLocationClusters(this.episodes);
+  }
+
+  stats(): CatalogStats {
+    return getCatalogStats(this.episodes);
+  }
+
+  firstPublishedAt(fallback = '2023-08-13'): string {
+    return this.episodes[this.episodes.length - 1]?.publishedAt || fallback;
+  }
+}
+
+export function isValidYoutubeVideoId(videoId: string): boolean {
+  return VIDEO_ID_PATTERN.test(videoId.trim());
+}
+
+export function buildYoutubeThumbnailUrl(
+  videoId: string,
+  variant: 'maxresdefault' | 'hqdefault' = 'maxresdefault'
+): string | null {
+  const id = videoId.trim();
+  if (!VIDEO_ID_PATTERN.test(id)) return null;
+  return `https://i.ytimg.com/vi/${id}/${variant}.jpg`;
+}
+
+export function buildYoutubeEmbedUrl(videoId: string): string | null {
+  const id = videoId.trim();
+  if (!VIDEO_ID_PATTERN.test(id)) return null;
+  return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+}
+
 export function normalizeSearchText(value: string): string {
   return value
     .normalize('NFD')
@@ -21,7 +98,7 @@ export function normalizeSearchText(value: string): string {
 
 export function getEpisodeBySlug(
   slug: string,
-  episodes: Episode[] = ALL_EPISODES
+  episodes: readonly Episode[] = ALL_EPISODES
 ): Episode | undefined {
   const normalized = slug.trim();
   return episodes.find((ep) => ep.slug === normalized || String(ep.number) === normalized);
@@ -29,7 +106,7 @@ export function getEpisodeBySlug(
 
 export function getAdjacentEpisodes(
   slug: string,
-  episodes: Episode[] = ALL_EPISODES
+  episodes: readonly Episode[] = ALL_EPISODES
 ): { previous: Episode | null; next: Episode | null } {
   const idx = episodes.findIndex((ep) => ep.slug === slug);
   if (idx === -1) return { previous: null, next: null };
@@ -40,7 +117,7 @@ export function getAdjacentEpisodes(
 }
 
 export function filterEpisodes(
-  episodes: Episode[],
+  episodes: readonly Episode[],
   query: string,
   locationFilter: string | null
 ): Episode[] {
@@ -73,7 +150,10 @@ export function filterEpisodes(
   });
 }
 
-export function pickRandomEpisode(episodes: Episode[], excludeSlug?: string): Episode | null {
+export function pickRandomEpisode(
+  episodes: readonly Episode[],
+  excludeSlug?: string
+): Episode | null {
   if (episodes.length === 0) return null;
   if (episodes.length === 1) return episodes[0];
   const pool = excludeSlug ? episodes.filter((ep) => ep.slug !== excludeSlug) : episodes;
@@ -81,7 +161,7 @@ export function pickRandomEpisode(episodes: Episode[], excludeSlug?: string): Ep
   return source[Math.floor(Math.random() * source.length)];
 }
 
-export function buildLocationClusters(episodes: Episode[]): GlobeLocationCluster[] {
+export function buildLocationClusters(episodes: readonly Episode[]): GlobeLocationCluster[] {
   const map = new Map<string, GlobeLocationCluster>();
 
   for (const ep of episodes) {
@@ -112,14 +192,31 @@ export function buildLocationClusters(episodes: Episode[]): GlobeLocationCluster
   return Array.from(map.values()).sort((a, b) => b.episodes.length - a.episodes.length);
 }
 
+export function getCatalogStats(episodes: readonly Episode[]): CatalogStats {
+  const guests = new Set<string>();
+  const countries = new Set<string>();
+
+  for (const ep of episodes) {
+    for (const guest of ep.guests) {
+      const trimmed = guest.trim();
+      if (trimmed) guests.add(trimmed);
+    }
+    for (const loc of ep.locations) {
+      const trimmed = loc.country.trim();
+      if (trimmed) countries.add(trimmed);
+    }
+  }
+
+  return {
+    episodeCount: episodes.length,
+    guestCount: guests.size,
+    countryCount: countries.size
+  };
+}
+
 export function formatEpisodeDate(isoDate: string, locale: 'es' | 'en'): string {
   if (!isoDate) return '';
   const date = new Date(`${isoDate}T12:00:00Z`);
   if (Number.isNaN(date.getTime())) return isoDate;
-  return new Intl.DateTimeFormat(locale === 'es' ? 'es-ES' : 'en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC'
-  }).format(date);
+  return DATE_FORMATTERS[locale].format(date);
 }

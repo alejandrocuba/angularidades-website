@@ -1,7 +1,22 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  viewChild
+} from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { LanguageStore } from '../i18n/language';
+import { LocalizedSection } from '../i18n/localized-routes';
 import { BrandIcon } from '../ui/icons/brand-icons';
+
+interface NavItem {
+  section: Exclude<LocalizedSection, 'episode'>;
+  route: string;
+  label: string;
+  exact: boolean;
+}
 
 @Component({
   selector: 'app-site-header',
@@ -32,51 +47,20 @@ import { BrandIcon } from '../ui/icons/brand-icons';
 
         <nav class="site-nav" [attr.aria-label]="lang.t().nav.primaryLabel">
           <ul class="hidden items-center gap-1 md:flex" role="list">
-            <li>
-              <a
-                class="nav-link"
-                [routerLink]="lang.routeFor('home')"
-                routerLinkActive="is-active"
-                [routerLinkActiveOptions]="{ exact: true }"
-                #homeRla="routerLinkActive"
-                [attr.aria-current]="homeRla.isActive ? 'page' : null"
-              >
-                {{ lang.t().nav.episodes }}
-              </a>
-            </li>
-            <li>
-              <a
-                class="nav-link"
-                [routerLink]="lang.routeFor('cli')"
-                routerLinkActive="is-active"
-                #cliRla="routerLinkActive"
-                [attr.aria-current]="cliRla.isActive ? 'page' : null"
-              >
-                {{ lang.t().nav.cli }}
-              </a>
-            </li>
-            <li>
-              <a
-                class="nav-link"
-                [routerLink]="lang.routeFor('sponsorship')"
-                routerLinkActive="is-active"
-                #sponRla="routerLinkActive"
-                [attr.aria-current]="sponRla.isActive ? 'page' : null"
-              >
-                {{ lang.t().nav.sponsorship }}
-              </a>
-            </li>
-            <li>
-              <a
-                class="nav-link"
-                [routerLink]="lang.routeFor('about')"
-                routerLinkActive="is-active"
-                #aboutRla="routerLinkActive"
-                [attr.aria-current]="aboutRla.isActive ? 'page' : null"
-              >
-                {{ lang.t().nav.about }}
-              </a>
-            </li>
+            @for (item of navItems(); track item.section) {
+              <li>
+                <a
+                  class="nav-link"
+                  [routerLink]="item.route"
+                  routerLinkActive="is-active"
+                  [routerLinkActiveOptions]="{ exact: item.exact }"
+                  #rla="routerLinkActive"
+                  [attr.aria-current]="rla.isActive ? 'page' : null"
+                >
+                  {{ item.label }}
+                </a>
+              </li>
+            }
           </ul>
 
           <button
@@ -99,43 +83,28 @@ import { BrandIcon } from '../ui/icons/brand-icons';
             <span>{{ lang.t().nav.menu }}</span>
           </button>
 
-          <ul id="mobile-site-menu" class="mobile-menu-popover" popover="auto" role="list">
-            <li>
-              <a
-                class="nav-link w-full"
-                [routerLink]="lang.routeFor('home')"
-                (click)="closeMobileMenu()"
-              >
-                {{ lang.t().nav.episodes }}
-              </a>
-            </li>
-            <li>
-              <a
-                class="nav-link w-full"
-                [routerLink]="lang.routeFor('cli')"
-                (click)="closeMobileMenu()"
-              >
-                {{ lang.t().nav.cli }}
-              </a>
-            </li>
-            <li>
-              <a
-                class="nav-link w-full"
-                [routerLink]="lang.routeFor('sponsorship')"
-                (click)="closeMobileMenu()"
-              >
-                {{ lang.t().nav.sponsorship }}
-              </a>
-            </li>
-            <li>
-              <a
-                class="nav-link w-full"
-                [routerLink]="lang.routeFor('about')"
-                (click)="closeMobileMenu()"
-              >
-                {{ lang.t().nav.about }}
-              </a>
-            </li>
+          <ul
+            #mobileMenu
+            id="mobile-site-menu"
+            class="mobile-menu-popover"
+            popover="auto"
+            role="list"
+          >
+            @for (item of navItems(); track item.section) {
+              <li>
+                <a
+                  class="nav-link w-full"
+                  [routerLink]="item.route"
+                  routerLinkActive="is-active"
+                  [routerLinkActiveOptions]="{ exact: item.exact }"
+                  #mobileRla="routerLinkActive"
+                  [attr.aria-current]="mobileRla.isActive ? 'page' : null"
+                  (click)="closeMobileMenu()"
+                >
+                  {{ item.label }}
+                </a>
+              </li>
+            }
           </ul>
         </nav>
       </div>
@@ -145,7 +114,23 @@ import { BrandIcon } from '../ui/icons/brand-icons';
 export class SiteHeader {
   protected readonly lang = inject(LanguageStore);
   private readonly router = inject(Router);
+  private readonly mobileMenu = viewChild<ElementRef<HTMLElement>>('mobileMenu');
+
   protected readonly nextLang = computed(() => this.lang.oppositeLocale());
+  protected readonly navItems = computed<NavItem[]>(() => {
+    const nav = this.lang.t().nav;
+    return [
+      { section: 'home', route: this.lang.routeFor('home'), label: nav.episodes, exact: true },
+      { section: 'cli', route: this.lang.routeFor('cli'), label: nav.cli, exact: false },
+      {
+        section: 'sponsorship',
+        route: this.lang.routeFor('sponsorship'),
+        label: nav.sponsorship,
+        exact: false
+      },
+      { section: 'about', route: this.lang.routeFor('about'), label: nav.about, exact: false }
+    ];
+  });
 
   protected switchLanguage(): void {
     const target = this.nextLang();
@@ -155,9 +140,8 @@ export class SiteHeader {
   }
 
   protected closeMobileMenu(): void {
-    if (typeof document === 'undefined') return;
-    const menu = document.getElementById('mobile-site-menu') as
-      (HTMLElement & { hidePopover?: () => void }) | null;
+    const menu = this.mobileMenu()?.nativeElement as
+      (HTMLElement & { hidePopover?: () => void }) | undefined;
     menu?.hidePopover?.();
   }
 }

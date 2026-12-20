@@ -26,6 +26,7 @@ export class StarfieldRuntime {
   private hostEl!: HTMLElement;
   private power!: StarfieldPowerManager;
   private unregisterCleanups: (() => void)[] = [];
+  private disposed = false;
 
   get isInitialized(): boolean {
     return this.engine.isInitialized;
@@ -37,7 +38,7 @@ export class StarfieldRuntime {
     power: StarfieldPowerManager,
     cleanup: CleanupRegistry
   ): Promise<boolean> {
-    if (this.engine.isInitialized) return true;
+    if (this.disposed || this.engine.isInitialized) return this.engine.isInitialized;
     if (typeof window === 'undefined' || typeof WebGLRenderingContext === 'undefined') return false;
 
     let THREE: typeof import('three');
@@ -46,6 +47,8 @@ export class StarfieldRuntime {
     } catch {
       return false;
     }
+
+    if (this.disposed) return false;
 
     this.canvas = canvas;
     this.hostEl = hostEl;
@@ -65,7 +68,8 @@ export class StarfieldRuntime {
     this.aspect = this.width / this.height;
 
     const dpr = this.power.getOptimalPixelRatio(this.width);
-    const geometry = generateStarfieldGeometry(this.width, this.aspect, this.meteors, THREE);
+    const { geometry, candidates } = generateStarfieldGeometry(this.width, this.aspect, THREE);
+    this.meteors.setCandidates(candidates);
 
     const initialized = this.engine.init(
       canvas,
@@ -222,6 +226,7 @@ export class StarfieldRuntime {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.stopLoop();
     for (const cleanup of this.unregisterCleanups) cleanup();
     this.unregisterCleanups = [];

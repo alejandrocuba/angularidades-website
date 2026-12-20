@@ -1,48 +1,122 @@
 import { describe, expect, it } from 'vitest';
+import { Episode } from './episode.model';
 import {
   ALL_EPISODES,
   buildLocationClusters,
+  buildYoutubeEmbedUrl,
+  buildYoutubeThumbnailUrl,
   filterEpisodes,
   getAdjacentEpisodes,
+  getCatalogStats,
   getEpisodeBySlug,
   pickRandomEpisode
 } from './episodes';
 
+const FIXTURE_EPISODES: Episode[] = [
+  {
+    number: 3,
+    slug: '03',
+    videoId: 'dQw4w9WgXcQ',
+    title: 'Señales en Angular',
+    titleEn: 'Signals in Angular',
+    publishedAt: '2025-02-01',
+    youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    spotifyUrl: '',
+    guests: ['Ana Pérez'],
+    locations: [{ country: 'España', city: 'Madrid', lat: 40.4168, lng: -3.7038 }],
+    description: 'Conversación sobre reactividad granular.'
+  },
+  {
+    number: 2,
+    slug: '02',
+    videoId: 'jNQXAC9IVRw',
+    title: 'Arquitectura Frontend',
+    publishedAt: '2025-01-15',
+    youtubeUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
+    spotifyUrl: '',
+    guests: ['Ana Pérez', 'Luis Gómez'],
+    locations: [{ country: 'España', city: 'Barcelona', lat: 41.3874, lng: 2.1686 }],
+    description: 'Patrones escalables.'
+  },
+  {
+    number: 1,
+    slug: '01',
+    videoId: 'M7lc1UVf-VE',
+    title: 'Primer episodio',
+    publishedAt: '2024-12-01',
+    youtubeUrl: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    spotifyUrl: '',
+    guests: ['Carlos Ruiz'],
+    locations: [{ country: 'Colombia', city: 'Bogotá', lat: 4.711, lng: -74.0721 }],
+    description: 'Inicio del podcast.'
+  }
+];
+
 describe('episodes data selectors', () => {
-  it('loads synced episodes sorted descending by number', () => {
-    expect(ALL_EPISODES.length).toBeGreaterThan(80);
-    expect(ALL_EPISODES[0].number).toBeGreaterThan(ALL_EPISODES[ALL_EPISODES.length - 1].number);
+  it('loads synced catalog sorted descending by episode number', () => {
+    expect(ALL_EPISODES.length).toBeGreaterThan(0);
+    expect(ALL_EPISODES[0].number).toBeGreaterThanOrEqual(
+      ALL_EPISODES[ALL_EPISODES.length - 1].number
+    );
   });
 
   it('finds episodes by zero-padded slug or raw number', () => {
-    const ep = getEpisodeBySlug('01');
+    const ep = getEpisodeBySlug('01', FIXTURE_EPISODES);
     expect(ep).toBeDefined();
     expect(ep?.number).toBe(1);
-    expect(getEpisodeBySlug('1')?.slug).toBe('01');
+    expect(getEpisodeBySlug('1', FIXTURE_EPISODES)?.slug).toBe('01');
   });
 
   it('filters episodes accent-insensitively across title, guests, and locations', () => {
-    const byNum = filterEpisodes(ALL_EPISODES, '#87', null);
-    expect(byNum.some((e) => e.number === 87)).toBe(true);
+    const byNum = filterEpisodes(FIXTURE_EPISODES, '#3', null);
+    expect(byNum.map((e) => e.slug)).toEqual(['03']);
 
-    const byDiacritic = filterEpisodes(ALL_EPISODES, 'senales', null);
-    expect(byDiacritic.length).toBeGreaterThan(0);
+    const byDiacritic = filterEpisodes(FIXTURE_EPISODES, 'senales', null);
+    expect(byDiacritic.map((e) => e.slug)).toEqual(['03']);
+
+    const byLocation = filterEpisodes(FIXTURE_EPISODES, '', 'espana');
+    expect(byLocation.map((e) => e.slug)).toEqual(['03', '02']);
   });
 
   it('computes adjacent previous and next episodes accurately', () => {
-    const adj = getAdjacentEpisodes('87');
-    expect(adj.next).toBeNull();
-    expect(adj.previous?.number).toBe(86);
+    const newest = getAdjacentEpisodes('03', FIXTURE_EPISODES);
+    expect(newest.next).toBeNull();
+    expect(newest.previous?.slug).toBe('02');
+
+    const middle = getAdjacentEpisodes('02', FIXTURE_EPISODES);
+    expect(middle.next?.slug).toBe('03');
+    expect(middle.previous?.slug).toBe('01');
   });
 
   it('picks a random episode avoiding immediate repeat when possible', () => {
-    const picked = pickRandomEpisode(ALL_EPISODES, '87');
+    const picked = pickRandomEpisode(FIXTURE_EPISODES, '03');
     expect(picked).not.toBeNull();
-    expect(picked?.slug).not.toBe('87');
+    expect(picked?.slug).not.toBe('03');
   });
 
   it('aggregates location clusters without duplicate guests', () => {
-    const clusters = buildLocationClusters(ALL_EPISODES);
-    expect(clusters.length).toBeGreaterThan(0);
+    const clusters = buildLocationClusters(FIXTURE_EPISODES);
+    expect(clusters).toHaveLength(2);
+    expect(clusters[0].country).toBe('España');
+    expect(clusters[0].guests).toEqual(['Ana Pérez', 'Luis Gómez']);
+  });
+
+  it('computes unique guest and country stats', () => {
+    expect(getCatalogStats(FIXTURE_EPISODES)).toEqual({
+      episodeCount: 3,
+      guestCount: 3,
+      countryCount: 2
+    });
+  });
+
+  it('validates YouTube video IDs for thumbnails and embeds', () => {
+    expect(buildYoutubeThumbnailUrl('dQw4w9WgXcQ', 'hqdefault')).toBe(
+      'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg'
+    );
+    expect(buildYoutubeEmbedUrl('dQw4w9WgXcQ')).toBe(
+      'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0'
+    );
+    expect(buildYoutubeThumbnailUrl('../bad-id')).toBeNull();
+    expect(buildYoutubeEmbedUrl('javascript:alert(1)')).toBeNull();
   });
 });

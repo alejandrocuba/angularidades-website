@@ -8,26 +8,24 @@ import {
   inject,
   input,
   linkedSignal,
-  NgZone,
   output,
-  PLATFORM_ID,
   signal,
   viewChild
 } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { CdkScrollable, ScrollDispatcher } from '@angular/cdk/scrolling';
+import { CdkScrollable } from '@angular/cdk/scrolling';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { auditTime } from 'rxjs';
 import { Episode } from '../../data/episode.model';
-import { formatEpisodeDate } from '../../data/episodes';
 import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../../ui/icons/brand-icons';
+import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
 
 const BATCH_SIZE = 18;
 
 @Component({
   selector: 'app-episode-list',
-  imports: [RouterLink, CdkScrollable, BrandIcon],
+  imports: [RouterLink, CdkScrollable, BrandIcon, EpisodeDatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -63,7 +61,7 @@ const BATCH_SIZE = 18;
                       </span>
                       @if (ep.publishedAt) {
                         <time [attr.datetime]="ep.publishedAt">
-                          {{ formatDate(ep.publishedAt) }}
+                          {{ ep.publishedAt | episodeDate: lang.locale() }}
                         </time>
                       }
                       @for (loc of ep.locations; track loc.country) {
@@ -152,9 +150,6 @@ const BATCH_SIZE = 18;
   `
 })
 export class EpisodeList {
-  private readonly platformId = inject(PLATFORM_ID);
-  private readonly scrollDispatcher = inject(ScrollDispatcher);
-  private readonly ngZone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly lang = inject(LanguageStore);
 
@@ -162,6 +157,7 @@ export class EpisodeList {
   readonly resetFilters = output<void>();
 
   private readonly scrollContainer = viewChild<ElementRef<HTMLElement>>('scrollContainer');
+  private readonly scrollable = viewChild(CdkScrollable);
 
   private readonly visibleCount = linkedSignal({
     source: this.episodes,
@@ -177,17 +173,15 @@ export class EpisodeList {
 
   constructor() {
     afterNextRender(() => {
-      if (!isPlatformBrowser(this.platformId)) return;
-
-      this.scrollDispatcher
-        .scrolled(60)
-        .pipe(takeUntilDestroyed(this.destroyRef))
+      this.scrollable()
+        ?.elementScrolled()
+        .pipe(auditTime(60), takeUntilDestroyed(this.destroyRef))
         .subscribe(() => {
           const el = this.scrollContainer()?.nativeElement;
           if (!el || !this.hasMore()) return;
           const remaining = el.scrollHeight - el.scrollTop - el.clientHeight;
           if (remaining < 240) {
-            this.ngZone.run(() => this.loadMore());
+            this.loadMore();
           }
         });
     });
@@ -208,9 +202,5 @@ export class EpisodeList {
       else next.add(slug);
       return next;
     });
-  }
-
-  protected formatDate(iso: string): string {
-    return formatEpisodeDate(iso, this.lang.locale());
   }
 }

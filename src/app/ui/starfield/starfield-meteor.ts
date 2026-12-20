@@ -1,5 +1,5 @@
 import type * as THREE_TYPES from 'three';
-import { StarCandidate } from './starfield.model';
+import { StarCandidate, StarCandidateBuckets } from './starfield.model';
 import {
   meteorFragmentShader,
   meteorHeadFragmentShader,
@@ -11,6 +11,12 @@ export class StarfieldMeteorManager {
   candidateStarOrigins: StarCandidate[] = [];
   candidateStarsUpward: StarCandidate[] = [];
   candidateStarsDownward: StarCandidate[] = [];
+
+  setCandidates(candidates: StarCandidateBuckets): void {
+    this.candidateStarOrigins = candidates.all;
+    this.candidateStarsUpward = candidates.upward;
+    this.candidateStarsDownward = candidates.downward;
+  }
 
   meteorMesh: THREE_TYPES.Mesh | null = null;
   meteorGeometry: THREE_TYPES.BufferGeometry | null = null;
