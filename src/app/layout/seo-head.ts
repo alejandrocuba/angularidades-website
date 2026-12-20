@@ -1,0 +1,72 @@
+import { DOCUMENT, inject, Injectable } from '@angular/core';
+import { switchLocaleUrl } from '../i18n/localized-routes';
+
+const SITE_ORIGIN = 'https://angularidades.com';
+
+@Injectable({ providedIn: 'root' })
+export class SeoHeadService {
+  private readonly document = inject(DOCUMENT);
+
+  syncLinkTags(url: string): void {
+    const cleanPath = this.normalizePath(url);
+    const canonicalHref = `${SITE_ORIGIN}${cleanPath}`;
+    this.upsertLink('link[rel="canonical"]', { rel: 'canonical', href: canonicalHref });
+
+    if (cleanPath === '/') {
+      this.upsertLink('link[rel="alternate"][hreflang="es"]', {
+        rel: 'alternate',
+        hreflang: 'es',
+        href: `${SITE_ORIGIN}/es`
+      });
+      this.upsertLink('link[rel="alternate"][hreflang="en"]', {
+        rel: 'alternate',
+        hreflang: 'en',
+        href: `${SITE_ORIGIN}/en`
+      });
+      this.upsertLink('link[rel="alternate"][hreflang="x-default"]', {
+        rel: 'alternate',
+        hreflang: 'x-default',
+        href: `${SITE_ORIGIN}/`
+      });
+      return;
+    }
+
+    const esPath = switchLocaleUrl(cleanPath, 'es');
+    const enPath = switchLocaleUrl(cleanPath, 'en');
+    this.upsertLink('link[rel="alternate"][hreflang="es"]', {
+      rel: 'alternate',
+      hreflang: 'es',
+      href: `${SITE_ORIGIN}${esPath}`
+    });
+    this.upsertLink('link[rel="alternate"][hreflang="en"]', {
+      rel: 'alternate',
+      hreflang: 'en',
+      href: `${SITE_ORIGIN}${enPath}`
+    });
+    this.upsertLink('link[rel="alternate"][hreflang="x-default"]', {
+      rel: 'alternate',
+      hreflang: 'x-default',
+      href: `${SITE_ORIGIN}${esPath}`
+    });
+  }
+
+  private normalizePath(url: string): string {
+    const pathOnly = url.split('?')[0].split('#')[0];
+    if (!pathOnly || pathOnly === '/') return '/';
+    return pathOnly.replace(/\/+$/, '') || '/';
+  }
+
+  private upsertLink(selector: string, attrs: Record<string, string>): void {
+    const head = this.document.head;
+    if (!head) return;
+
+    let link = head.querySelector(selector) as HTMLLinkElement | null;
+    if (!link) {
+      link = this.document.createElement('link');
+      head.appendChild(link);
+    }
+    for (const [key, value] of Object.entries(attrs)) {
+      link.setAttribute(key, value);
+    }
+  }
+}

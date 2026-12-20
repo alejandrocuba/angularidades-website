@@ -201,5 +201,14 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
   footer: {
     tagline: 'Conversations around Angular in Spanish.',
     rights: 'Angularidades Podcast'
+  },
+  starfield: {
+    staticLabel: 'Static Starfield',
+    reducedMotion: 'Reduced motion active',
+    batterySaver: 'Battery below 8%',
+    dataSaver: 'Data saver enabled',
+    slowConnection: 'Slow connection detected',
+    igniteAction: 'Ignite',
+    dismissLabel: 'Dismiss notice'
   }
 };

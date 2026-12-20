@@ -4,6 +4,12 @@ export interface StarCandidate {
   depth: number;
 }
 
+export interface StarCandidateBuckets {
+  all: StarCandidate[];
+  upward: StarCandidate[];
+  downward: StarCandidate[];
+}
+
 export interface CanvasRect {
   left: number;
   top: number;
@@ -20,11 +26,11 @@ export interface GravityState {
   currentRadius: number;
 }
 
+export type StarfieldNoticeReason =
+  'reduced-motion' | 'battery-saver' | 'data-saver' | 'slow-connection';
+
 export interface StarfieldNotice {
-  reason: 'reduced-motion' | 'battery-saver' | 'data-saver' | 'slow-connection';
-  message: string;
-  instruction: string;
-  actionText: string;
+  reason: StarfieldNoticeReason;
 }
 
 export interface CleanupRegistry {

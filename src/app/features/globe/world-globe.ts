@@ -8,16 +8,14 @@ import {
   inject,
   input,
   output,
-  PLATFORM_ID,
   signal,
   viewChild
 } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { GlobeLocationCluster } from '../../data/episode.model';
 import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../../ui/icons/brand-icons';
-import { drawGlobeCanvas } from './globe-renderer';
+import { GlobeClusterCard } from './globe-cluster-card';
+import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-renderer';
 import { projectSphericalPoint } from './world-land-dots';
 
 interface ProjectedPin {
@@ -29,7 +27,7 @@ interface ProjectedPin {
 
 @Component({
   selector: 'app-world-globe',
-  imports: [RouterLink, BrandIcon],
+  imports: [BrandIcon, GlobeClusterCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -96,69 +94,16 @@ interface ProjectedPin {
       }
 
       @if (selectedCluster(); as active) {
-        <aside
-          class="rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-3.5"
-          role="region"
-          [attr.aria-label]="active.country"
-        >
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h3 class="m-0 text-sm font-bold text-[var(--accent-gold)]">
-                {{ active.country }}
-                @if (active.city) {
-                  <span class="font-normal text-[var(--ink-secondary)]"> · {{ active.city }}</span>
-                }
-              </h3>
-              <p class="mt-0.5 text-xs text-[var(--ink-muted)] tabular-meta">
-                {{ active.episodes.length }} {{ lang.t().globe.episodesCount }}
-              </p>
-            </div>
-            <button
-              type="button"
-              (click)="selectedCluster.set(null)"
-              [attr.aria-label]="lang.t().globe.closeCard"
-              class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[var(--ink-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] cursor-pointer"
-            >
-              <app-icon name="close" [size]="16" />
-            </button>
-          </div>
-
-          @if (active.guests.length > 0) {
-            <p
-              class="mt-2 mb-1 text-[0.7rem] font-semibold uppercase tracking-wider text-[var(--ink-muted)]"
-            >
-              {{ lang.t().globe.guestsTitle }}
-            </p>
-            <p class="m-0 text-xs leading-relaxed text-[var(--ink-primary)]">
-              {{ active.guests.slice(0, 8).join(', ') }}
-            </p>
-          }
-
-          <div class="mt-3 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              (click)="filterByLocation.emit(active.country)"
-              class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--brand-orange)] px-3.5 py-2 text-xs font-bold text-[var(--ink-on-brand)] hover:bg-[var(--brand-orange-hover)] cursor-pointer"
-            >
-              {{ lang.t().globe.filterByLocation }}
-            </button>
-            @if (active.episodes[0]; as latestEp) {
-              <a
-                [routerLink]="lang.routeFor('episode', latestEp.slug)"
-                class="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-primary)] no-underline hover:border-[var(--border-strong)]"
-              >
-                <span>#{{ latestEp.slug }}</span>
-                <app-icon name="arrow-up-right" [size]="14" />
-              </a>
-            }
-          </div>
-        </aside>
+        <app-globe-cluster-card
+          [cluster]="active"
+          (closeCard)="selectedCluster.set(null)"
+          (filterByLocation)="filterByLocation.emit($event)"
+        />
       }
     </section>
   `
 })
 export class WorldGlobe {
-  private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly lang = inject(LanguageStore);
 
@@ -180,7 +125,10 @@ export class WorldGlobe {
   private rafId = 0;
   private stageSize = 320;
   private reducedMotion = false;
+  private isIntersecting = true;
+  private palette?: GlobePalette;
   private resizeObserver?: ResizeObserver;
+  private intersectionObserver?: IntersectionObserver;
 
   protected readonly projectedPins = computed<ProjectedPin[]>(() => {
     const rLat = this.rotLat();
@@ -193,16 +141,18 @@ export class WorldGlobe {
 
   constructor() {
     afterNextRender(() => {
-      if (!isPlatformBrowser(this.platformId)) return;
       this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      this.palette = readGlobePalette(this.canvasRef().nativeElement);
       this.setupCanvas();
       this.observeResize();
+      this.observeVisibility();
       this.startLoop();
     });
 
     this.destroyRef.onDestroy(() => {
-      if (this.rafId) cancelAnimationFrame(this.rafId);
+      this.stopLoop();
       this.resizeObserver?.disconnect();
+      this.intersectionObserver?.disconnect();
     });
   }
 
@@ -241,10 +191,41 @@ export class WorldGlobe {
   }
 
   private observeResize(): void {
-    const stage = this.stageRef().nativeElement;
     if (typeof ResizeObserver === 'undefined') return;
     this.resizeObserver = new ResizeObserver(() => this.setupCanvas());
-    this.resizeObserver.observe(stage);
+    this.resizeObserver.observe(this.stageRef().nativeElement);
+  }
+
+  private observeVisibility(): void {
+    const stage = this.stageRef().nativeElement;
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            this.isIntersecting = entry.isIntersecting;
+            if (this.isIntersecting && !document.hidden) {
+              this.startLoop();
+            } else {
+              this.stopLoop();
+            }
+          }
+        },
+        { threshold: 0 }
+      );
+      this.intersectionObserver.observe(stage);
+    }
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        this.stopLoop();
+      } else if (this.isIntersecting) {
+        this.startLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    this.destroyRef.onDestroy(() => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    });
   }
 
   private setupCanvas(): void {
@@ -258,8 +239,12 @@ export class WorldGlobe {
   }
 
   private startLoop(): void {
-    if (this.reducedMotion) return;
+    if (this.reducedMotion || this.rafId || !this.isIntersecting || document.hidden) return;
     const tick = () => {
+      if (!this.isIntersecting || document.hidden) {
+        this.rafId = 0;
+        return;
+      }
       if (!this.isDragging && !this.selectedCluster()) {
         this.rotLng.update((v) => (v + 0.14) % 360);
         this.render();
@@ -269,15 +254,23 @@ export class WorldGlobe {
     this.rafId = requestAnimationFrame(tick);
   }
 
+  private stopLoop(): void {
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = 0;
+    }
+  }
+
   private render(): void {
-    if (!isPlatformBrowser(this.platformId)) return;
+    if (!this.palette) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     drawGlobeCanvas(
       this.canvasRef().nativeElement,
       this.stageSize,
       dpr,
       this.rotLat(),
-      this.rotLng()
+      this.rotLng(),
+      this.palette
     );
   }
 }

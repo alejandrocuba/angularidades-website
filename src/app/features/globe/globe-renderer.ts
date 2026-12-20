@@ -1,20 +1,32 @@
 import { projectSphericalPoint, WORLD_LAND_DOTS } from './world-land-dots';
 
+export interface GlobePalette {
+  sphereCenter: string;
+  sphereEdge: string;
+  rimStroke: string;
+  landDot: string;
+}
+
+export function readGlobePalette(canvas: HTMLCanvasElement): GlobePalette {
+  const styles = getComputedStyle(canvas);
+  return {
+    sphereCenter: styles.getPropertyValue('--globe-sphere-center').trim() || '#3b1a07',
+    sphereEdge: styles.getPropertyValue('--globe-sphere-edge').trim() || '#241005',
+    rimStroke: styles.getPropertyValue('--globe-rim').trim() || 'rgba(234, 118, 0, 0.45)',
+    landDot: styles.getPropertyValue('--globe-land-dot').trim() || 'rgba(255, 184, 28, 0.55)'
+  };
+}
+
 export function drawGlobeCanvas(
   canvas: HTMLCanvasElement,
   size: number,
   dpr: number,
   rotLat: number,
-  rotLng: number
+  rotLng: number,
+  palette: GlobePalette
 ): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-
-  const styles = getComputedStyle(canvas);
-  const sphereCenter = styles.getPropertyValue('--globe-sphere-center').trim();
-  const sphereEdge = styles.getPropertyValue('--globe-sphere-edge').trim();
-  const rimStroke = styles.getPropertyValue('--globe-rim').trim();
-  const landDot = styles.getPropertyValue('--globe-land-dot').trim();
 
   const cx = size / 2;
   const cy = size / 2;
@@ -32,18 +44,18 @@ export function drawGlobeCanvas(
     cy,
     radius
   );
-  sphereGrad.addColorStop(0, sphereCenter);
-  sphereGrad.addColorStop(1, sphereEdge);
+  sphereGrad.addColorStop(0, palette.sphereCenter);
+  sphereGrad.addColorStop(1, palette.sphereEdge);
 
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.fillStyle = sphereGrad;
   ctx.fill();
   ctx.lineWidth = 1.25;
-  ctx.strokeStyle = rimStroke;
+  ctx.strokeStyle = palette.rimStroke;
   ctx.stroke();
 
-  ctx.fillStyle = landDot;
+  ctx.fillStyle = palette.landDot;
   for (const [lat, lng] of WORLD_LAND_DOTS) {
     const p = projectSphericalPoint(lat, lng, rotLat, rotLng, radius, cx, cy);
     if (!p.visible) continue;

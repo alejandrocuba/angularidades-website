@@ -1,17 +1,11 @@
-import {
-  afterNextRender,
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  PLATFORM_ID
-} from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { StarfieldHost } from './ui/starfield/starfield-host';
 import { SiteHeader } from './layout/site-header';
 import { SiteFooter } from './layout/site-footer';
+import { SeoHeadService } from './layout/seo-head';
 import { LanguageStore } from './i18n/language';
 
 @Component({
@@ -31,12 +25,12 @@ import { LanguageStore } from './i18n/language';
   `
 })
 export class App {
-  private readonly platformId = inject(PLATFORM_ID);
   private readonly router = inject(Router);
+  private readonly seoHead = inject(SeoHeadService);
   protected readonly lang = inject(LanguageStore);
 
   constructor() {
-    this.lang.syncFromPath(this.router.url);
+    this.syncRouteState(this.router.url);
 
     this.router.events
       .pipe(
@@ -44,14 +38,18 @@ export class App {
         takeUntilDestroyed()
       )
       .subscribe((event) => {
-        this.lang.syncFromPath(event.urlAfterRedirects);
+        this.syncRouteState(event.urlAfterRedirects);
       });
 
     afterNextRender(() => {
-      if (!isPlatformBrowser(this.platformId)) return;
       if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
         void import('@oddbird/popover-polyfill');
       }
     });
+  }
+
+  private syncRouteState(url: string): void {
+    this.lang.syncFromPath(url);
+    this.seoHead.syncLinkTags(url);
   }
 }

@@ -8,11 +8,15 @@ export class StarfieldController {
   private runtime?: StarfieldRuntime;
   private canvasEl?: HTMLCanvasElement;
   private snapshotEl: HTMLImageElement;
-  private advisoryEl?: HTMLElement;
   private isForceIgnited = false;
   private isInitializing = false;
+  private disposed = false;
+  private cancelScheduledInit?: () => void;
 
-  constructor(private readonly hostEl: HTMLElement) {
+  constructor(
+    private readonly hostEl: HTMLElement,
+    private readonly onNoticeChange: (notice: StarfieldNotice | null) => void
+  ) {
     this.snapshotEl = document.createElement('img');
     this.snapshotEl.src = '/starfield-static.svg';
     this.snapshotEl.alt = '';
@@ -23,10 +27,13 @@ export class StarfieldController {
 
     this.power = new StarfieldPowerManager(this.cleanup, {
       onNoticeTriggered: (notice) => {
-        if (!this.isForceIgnited) this.renderNotice(notice);
+        if (!this.disposed && !this.isForceIgnited) {
+          this.onNoticeChange(notice);
+        }
       },
       onNoticeCleared: () => {
-        this.clearNotice();
+        if (this.disposed) return;
+        this.onNoticeChange(null);
         if (!this.runtime?.isInitialized && !this.power.lowPowerActive) {
           this.scheduleInit();
         }
@@ -37,20 +44,17 @@ export class StarfieldController {
   }
 
   private async boot(): Promise<void> {
-    if (typeof window === 'undefined') return;
+    if (this.disposed || typeof window === 'undefined') return;
     const hasConstraint = await this.power.setupPowerMonitoring();
+    if (this.disposed) return;
+
     const motionQuery =
       typeof window.matchMedia === 'function'
         ? window.matchMedia('(prefers-reduced-motion: reduce)')
         : null;
 
     if (motionQuery?.matches && !this.isForceIgnited) {
-      this.renderNotice({
-        reason: 'reduced-motion',
-        message: 'Static Starfield',
-        instruction: 'Reduced motion active',
-        actionText: 'Ignite'
-      });
+      this.onNoticeChange({ reason: 'reduced-motion' });
       return;
     }
 
@@ -59,31 +63,52 @@ export class StarfieldController {
   }
 
   forceEnable(): void {
+    if (this.disposed) return;
     this.isForceIgnited = true;
     this.power.deactivateLowPowerMode();
-    this.clearNotice();
+    this.onNoticeChange(null);
     void this.initThree();
   }
 
+  dismissNotice(): void {
+    this.onNoticeChange(null);
+  }
+
   private scheduleInit(): void {
-    if (typeof window === 'undefined') return;
+    if (this.disposed || typeof window === 'undefined') return;
+    this.cancelScheduledInit?.();
+
     if ('requestIdleCallback' in window) {
-      (
-        window as Window & {
-          requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
-        }
-      ).requestIdleCallback(() => void this.initThree(), { timeout: 600 });
+      const win = window as Window & {
+        requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      const id = win.requestIdleCallback(
+        () => {
+          this.cancelScheduledInit = undefined;
+          void this.initThree();
+        },
+        { timeout: 600 }
+      );
+      this.cancelScheduledInit = () => win.cancelIdleCallback?.(id);
     } else {
-      setTimeout(() => void this.initThree(), 30);
+      const id = setTimeout(() => {
+        this.cancelScheduledInit = undefined;
+        void this.initThree();
+      }, 30);
+      this.cancelScheduledInit = () => clearTimeout(id);
     }
   }
 
   private async initThree(): Promise<void> {
-    if (this.runtime?.isInitialized || this.isInitializing) return;
+    if (this.disposed || this.runtime?.isInitialized || this.isInitializing) return;
     if (typeof window === 'undefined' || typeof WebGLRenderingContext === 'undefined') return;
 
     this.isInitializing = true;
     try {
+      const { StarfieldRuntime } = await import('./starfield-runtime');
+      if (this.disposed) return;
+
       if (!this.canvasEl) {
         this.canvasEl = document.createElement('canvas');
         this.canvasEl.className = 'starfield-canvas';
@@ -91,7 +116,6 @@ export class StarfieldController {
         this.hostEl.prepend(this.canvasEl);
       }
 
-      const { StarfieldRuntime } = await import('./starfield-runtime');
       if (!this.runtime) this.runtime = new StarfieldRuntime();
       const started = await this.runtime.start(
         this.canvasEl,
@@ -99,54 +123,24 @@ export class StarfieldController {
         this.power,
         this.cleanup
       );
+      if (this.disposed) {
+        this.runtime.dispose();
+        return;
+      }
       if (started) {
         this.hostEl.classList.add('has-canvas');
-        this.clearNotice();
+        this.onNoticeChange(null);
       }
     } finally {
       this.isInitializing = false;
     }
   }
 
-  private renderNotice(notice: StarfieldNotice): void {
-    this.clearNotice();
-    const aside = document.createElement('aside');
-    aside.className = 'starfield-advisory';
-    aside.setAttribute('role', 'status');
-    aside.setAttribute('aria-live', 'polite');
-
-    const pill = document.createElement('div');
-    pill.className = 'advisory-pill';
-
-    const text = document.createElement('span');
-    text.textContent = `${notice.message} · ${notice.instruction}`;
-
-    const actionBtn = document.createElement('button');
-    actionBtn.type = 'button';
-    actionBtn.className = 'advisory-action-btn';
-    actionBtn.textContent = notice.actionText;
-    actionBtn.addEventListener('click', () => this.forceEnable());
-
-    const dismissBtn = document.createElement('button');
-    dismissBtn.type = 'button';
-    dismissBtn.className = 'advisory-dismiss-btn';
-    dismissBtn.setAttribute('aria-label', 'Dismiss notice');
-    dismissBtn.textContent = '×';
-    dismissBtn.addEventListener('click', () => this.clearNotice());
-
-    pill.append(text, actionBtn, dismissBtn);
-    aside.append(pill);
-    this.hostEl.append(aside);
-    this.advisoryEl = aside;
-  }
-
-  private clearNotice(): void {
-    this.advisoryEl?.remove();
-    this.advisoryEl = undefined;
-  }
-
   dispose(): void {
-    this.clearNotice();
+    this.disposed = true;
+    this.cancelScheduledInit?.();
+    this.cancelScheduledInit = undefined;
+    this.onNoticeChange(null);
     this.cleanup.dispose();
     this.canvasEl?.remove();
     this.snapshotEl.remove();

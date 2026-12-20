@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { map } from 'rxjs';
 import {
-  ALL_EPISODES,
   buildLocationClusters,
+  EpisodesRepository,
   filterEpisodes,
   pickRandomEpisode
 } from '../../data/episodes';
@@ -93,7 +95,7 @@ import { WorldGlobe } from '../globe/world-globe';
             </span>
             <button
               type="button"
-              (click)="locationFilter.set(null)"
+              (click)="clearLocationFilter()"
               [attr.aria-label]="lang.t().archive.clearLocationFilter"
               class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--brand-orange)] px-3.5 py-2 text-xs font-bold text-[var(--ink-on-brand)] cursor-pointer"
             >
@@ -158,19 +160,24 @@ import { WorldGlobe } from '../globe/world-globe';
 })
 export class ArchiveView {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly episodesRepo = inject(EpisodesRepository);
   protected readonly lang = inject(LanguageStore);
 
   protected readonly query = signal<string>('');
-  protected readonly locationFilter = signal<string | null>(
-    this.route.snapshot.queryParamMap.get('location')
+  protected readonly locationFilter = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('location'))),
+    { initialValue: this.route.snapshot.queryParamMap.get('location') }
   );
   protected readonly mobileTab = signal<'episodes' | 'globe'>('episodes');
-  protected readonly shuffledEpisode = signal<Episode | null>(pickRandomEpisode(ALL_EPISODES));
+  protected readonly shuffledEpisode = signal<Episode | null>(null);
 
-  protected readonly locationClusters = computed(() => buildLocationClusters(ALL_EPISODES));
+  protected readonly locationClusters = computed(() =>
+    buildLocationClusters(this.episodesRepo.all())
+  );
 
   protected readonly filteredEpisodes = computed(() =>
-    filterEpisodes(ALL_EPISODES, this.query(), this.locationFilter())
+    filterEpisodes(this.episodesRepo.all(), this.query(), this.locationFilter())
   );
 
   protected onSearchInput(event: Event): void {
@@ -179,18 +186,32 @@ export class ArchiveView {
   }
 
   protected applyLocationFilter(country: string): void {
-    this.locationFilter.set(country);
+    this.updateLocationQueryParam(country);
     this.mobileTab.set('episodes');
+  }
+
+  protected clearLocationFilter(): void {
+    this.updateLocationQueryParam(null);
   }
 
   protected resetAllFilters(): void {
     this.query.set('');
-    this.locationFilter.set(null);
+    this.updateLocationQueryParam(null);
   }
 
   protected spinRandomEpisode(): void {
-    const pool = this.filteredEpisodes().length > 0 ? this.filteredEpisodes() : ALL_EPISODES;
+    const all = this.episodesRepo.all();
+    const pool = this.filteredEpisodes().length > 0 ? this.filteredEpisodes() : all;
     const currentSlug = this.shuffledEpisode()?.slug;
     this.shuffledEpisode.set(pickRandomEpisode(pool, currentSlug));
+  }
+
+  private updateLocationQueryParam(location: string | null): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { location: location || null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
   }
 }

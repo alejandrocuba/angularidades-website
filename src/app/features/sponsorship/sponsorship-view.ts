@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ALL_EPISODES } from '../../data/episodes';
+import { EpisodesRepository } from '../../data/episodes';
 import { HOST_PROFILE } from '../../data/podcast-meta';
 import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../../ui/icons/brand-icons';
@@ -31,7 +31,7 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
               {{ lang.t().sponsorship.metrics.episodesLabel }}
             </dt>
             <dd class="mt-1 text-2xl font-extrabold text-[var(--accent-gold)] tabular-meta">
-              {{ episodeCount }}+
+              {{ stats.episodeCount }}+
             </dd>
           </div>
           <div
@@ -40,7 +40,9 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
             <dt class="text-xs font-medium text-[var(--ink-muted)]">
               {{ lang.t().sponsorship.metrics.guestsLabel }}
             </dt>
-            <dd class="mt-1 text-2xl font-extrabold text-[var(--accent-gold)] tabular-meta">80+</dd>
+            <dd class="mt-1 text-2xl font-extrabold text-[var(--accent-gold)] tabular-meta">
+              {{ stats.guestCount }}+
+            </dd>
           </div>
           <div
             class="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4"
@@ -48,7 +50,9 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
             <dt class="text-xs font-medium text-[var(--ink-muted)]">
               {{ lang.t().sponsorship.metrics.countriesLabel }}
             </dt>
-            <dd class="mt-1 text-2xl font-extrabold text-[var(--accent-gold)] tabular-meta">20+</dd>
+            <dd class="mt-1 text-2xl font-extrabold text-[var(--accent-gold)] tabular-meta">
+              {{ stats.countryCount }}+
+            </dd>
           </div>
         </dl>
       </section>
@@ -115,7 +119,7 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
               <app-icon name="arrow-up-right" [size]="16" />
             </a>
             <a
-              href="https://linkedin.com/in/alejandrocuba"
+              [href]="linkedinUrl"
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-shell)] px-4 py-2 text-sm font-semibold text-[var(--ink-primary)] no-underline hover:border-[var(--border-strong)]"
@@ -130,7 +134,11 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
   `
 })
 export class SponsorshipView {
+  private readonly episodesRepo = inject(EpisodesRepository);
   protected readonly lang = inject(LanguageStore);
   protected readonly host = HOST_PROFILE;
-  protected readonly episodeCount = ALL_EPISODES.length;
+  protected readonly stats = this.episodesRepo.stats();
+  protected readonly linkedinUrl =
+    HOST_PROFILE.socials.find((s) => s.label === 'LinkedIn')?.url ??
+    'https://linkedin.com/in/alejandrocuba';
 }

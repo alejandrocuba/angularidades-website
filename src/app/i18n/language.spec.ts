@@ -1,13 +1,17 @@
+import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { LanguageStore } from './language';
+import { detectLocaleFromPath } from './localized-routes';
 
 describe('LanguageStore', () => {
   let store: LanguageStore;
+  let doc: Document;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
     store = TestBed.inject(LanguageStore);
+    doc = TestBed.inject(DOCUMENT);
   });
 
   it('generates localized route paths for ES and EN', () => {
@@ -28,5 +32,22 @@ describe('LanguageStore', () => {
     expect(store.switchLocaleUrl('/en/about', 'es')).toBe('/es/acerca');
     expect(store.switchLocaleUrl('/es/cli', 'en')).toBe('/en/cli');
     expect(store.switchLocaleUrl('/en?location=Spain', 'es')).toBe('/es?location=Spain');
+  });
+
+  it('updates document.documentElement.lang when syncing from path', () => {
+    store.syncFromPath('/en/about');
+    expect(store.locale()).toBe('en');
+    expect(doc.documentElement.lang).toBe('en');
+
+    store.syncFromPath('/es/acerca');
+    expect(store.locale()).toBe('es');
+    expect(doc.documentElement.lang).toBe('es');
+  });
+
+  it('detects locale from URL paths', () => {
+    expect(detectLocaleFromPath('/en')).toBe('en');
+    expect(detectLocaleFromPath('/en/episodes/01')).toBe('en');
+    expect(detectLocaleFromPath('/es/cli')).toBe('es');
+    expect(detectLocaleFromPath('/')).toBeNull();
   });
 });

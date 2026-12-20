@@ -1,5 +1,5 @@
 import type * as THREE_TYPES from 'three';
-import { StarfieldMeteorManager } from './starfield-meteor';
+import { StarCandidateBuckets } from './starfield.model';
 
 export function createPrng(seed: number): () => number {
   let s = seed >>> 0;
@@ -12,9 +12,8 @@ export function createPrng(seed: number): () => number {
 export function generateStarfieldGeometry(
   width: number,
   aspect: number,
-  meteors: StarfieldMeteorManager,
   THREE: typeof THREE_TYPES
-): THREE_TYPES.BufferGeometry {
+): { geometry: THREE_TYPES.BufferGeometry; candidates: StarCandidateBuckets } {
   const isMobile = width < 768;
   const cols = isMobile ? 26 : 42;
   const rows = isMobile ? 22 : 34;
@@ -25,9 +24,11 @@ export function generateStarfieldGeometry(
   const depths = new Float32Array(particleCount);
   const seeds = new Float32Array(particleCount);
 
-  meteors.candidateStarOrigins = [];
-  meteors.candidateStarsUpward = [];
-  meteors.candidateStarsDownward = [];
+  const candidates: StarCandidateBuckets = {
+    all: [],
+    upward: [],
+    downward: []
+  };
   const rand = createPrng(20261217);
 
   let idx = 0;
@@ -57,11 +58,11 @@ export function generateStarfieldGeometry(
 
       if (Math.abs(nx) < 0.78 && depth > 0.12) {
         const cand = { nx, ny, depth };
-        meteors.candidateStarOrigins.push(cand);
+        candidates.all.push(cand);
         if (ny >= -0.75 && ny <= 0.15) {
-          meteors.candidateStarsUpward.push(cand);
+          candidates.upward.push(cand);
         } else if (ny > 0.15 && ny <= 0.85) {
-          meteors.candidateStarsDownward.push(cand);
+          candidates.downward.push(cand);
         }
       }
       idx++;
@@ -74,5 +75,5 @@ export function generateStarfieldGeometry(
   geometry.setAttribute('aDepth', new THREE.BufferAttribute(depths, 1));
   geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
 
-  return geometry;
+  return { geometry, candidates };
 }

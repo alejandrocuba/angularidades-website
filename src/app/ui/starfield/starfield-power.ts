@@ -7,11 +7,16 @@ export interface PowerStateChangeCallback {
 
 export class StarfieldPowerManager {
   private isLowPower = false;
+  private disposed = false;
 
   constructor(
     private readonly cleanup: CleanupRegistry,
     private readonly callback: PowerStateChangeCallback
-  ) {}
+  ) {
+    this.cleanup.onDestroy(() => {
+      this.disposed = true;
+    });
+  }
 
   get lowPowerActive(): boolean {
     return this.isLowPower;
@@ -38,12 +43,7 @@ export class StarfieldPowerManager {
     if (!conn) return null;
 
     if (conn.saveData) {
-      return {
-        reason: 'data-saver',
-        message: 'Static Starfield',
-        instruction: 'Data saver enabled',
-        actionText: 'Ignite'
-      };
+      return { reason: 'data-saver' };
     }
 
     if (
@@ -51,19 +51,16 @@ export class StarfieldPowerManager {
       conn.effectiveType === '2g' ||
       conn.effectiveType === '3g'
     ) {
-      return {
-        reason: 'slow-connection',
-        message: 'Static Starfield',
-        instruction: 'Slow connection detected',
-        actionText: 'Ignite'
-      };
+      return { reason: 'slow-connection' };
     }
 
     return null;
   }
 
   async setupPowerMonitoring(): Promise<boolean> {
-    if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+    if (this.disposed || typeof window === 'undefined' || typeof navigator === 'undefined') {
+      return false;
+    }
 
     let hasConstraint = false;
     const connNotice = this.checkConnection();
@@ -84,6 +81,7 @@ export class StarfieldPowerManager {
 
     if (conn?.addEventListener) {
       const onConnChange = () => {
+        if (this.disposed) return;
         const notice = this.checkConnection();
         if (notice) {
           this.isLowPower = true;
@@ -115,16 +113,14 @@ export class StarfieldPowerManager {
           }
         ).getBattery();
 
+        if (this.disposed) return hasConstraint;
+
         const checkBattery = (): boolean => {
+          if (this.disposed) return false;
           const isBatteryLow = !battery.charging && battery.level <= 0.08;
           if (isBatteryLow) {
             this.isLowPower = true;
-            this.callback.onNoticeTriggered?.({
-              reason: 'battery-saver',
-              message: 'Static Starfield',
-              instruction: 'Battery below 8%',
-              actionText: 'Ignite'
-            });
+            this.callback.onNoticeTriggered?.({ reason: 'battery-saver' });
             return true;
           } else if (this.isLowPower && !this.checkConnection()) {
             this.isLowPower = false;
