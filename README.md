@@ -8,7 +8,7 @@
     <img src="https://img.shields.io/badge/Angular-v22-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular v22" />
   </a>
   <a href="https://analogjs.org/">
-    <img src="https://img.shields.io/badge/AnalogJS-v2.9-DD0031?style=for-the-badge&logo=analog&logoColor=white" alt="AnalogJS v2.9" />
+    <img src="https://img.shields.io/badge/AnalogJS-v3.2-DD0031?style=for-the-badge&logo=analog&logoColor=white" alt="AnalogJS v3.2" />
   </a>
 </p>
 
