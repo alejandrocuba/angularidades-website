@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, Plugin } from 'vite';
 import analog from '@analogjs/platform';
+import angular from '@analogjs/vite-plugin-angular';
+import nitro from '@analogjs/vite-plugin-nitro';
 import tailwindcss from '@tailwindcss/vite';
 import { parse as parseYaml } from 'yaml';
 
@@ -41,7 +43,7 @@ function episodesYamlPlugin(): Plugin {
   };
 }
 
-export default defineConfig(() => ({
+export default defineConfig(({ mode }) => ({
   build: {
     target: ['es2020'],
     sourcemap: false
@@ -52,6 +54,7 @@ export default defineConfig(() => ({
   plugins: [
     tailwindcss(),
     episodesYamlPlugin(),
+    ...(mode !== 'test' ? [nitro()] : []),
     analog({
       prerender: {
         routes: async () => {
@@ -81,7 +84,8 @@ export default defineConfig(() => ({
         }
       },
       static: true
-    })
+    }),
+    angular()
   ],
   test: {
     globals: true,

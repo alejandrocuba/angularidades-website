@@ -1,5 +1,17 @@
 # Angularidades Website
 
+<p align="center">
+  <a href="https://github.com/alejandrocuba/angularidades-website/actions/workflows/deploy.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/alejandrocuba/angularidades-website/deploy.yml?branch=main&style=for-the-badge&logo=githubpages&label=GitHub%20Pages" alt="GitHub Pages Deployment Status" />
+  </a>
+  <a href="https://angular.dev/">
+    <img src="https://img.shields.io/badge/Angular-v22-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular v22" />
+  </a>
+  <a href="https://analogjs.org/">
+    <img src="https://img.shields.io/badge/AnalogJS-v3.2-DD0031?style=for-the-badge&logo=analog&logoColor=white" alt="AnalogJS v3.2" />
+  </a>
+</p>
+
 Official web application for the **Angularidades** podcast, hosted by [Alejandro Cuba Ruiz](https://github.com/alejandrocuba). Built with AnalogJS, Angular, Tailwind CSS, Angular CDK, and Three.js, and deployed statically to GitHub Pages at [angularidades.com](https://angularidades.com).
 
 ## Features
