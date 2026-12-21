@@ -25,14 +25,16 @@ export class LanguageStore {
   );
 
   detectPreferredLocale(): Locale {
-    if (!this.isBrowser) return 'es';
+    if (!this.isBrowser) return 'en';
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved === 'es' || saved === 'en') return saved;
     } catch {
       // Ignore storage access errors
     }
-    const navLang = (typeof navigator !== 'undefined' ? navigator.language : 'es').toLowerCase();
+    const navLang = (
+      typeof navigator !== 'undefined' ? (navigator.languages?.[0] ?? navigator.language ?? '') : ''
+    ).toLowerCase();
     return navLang.startsWith('es') ? 'es' : 'en';
   }
 

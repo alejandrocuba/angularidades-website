@@ -60,27 +60,18 @@ export default defineConfig(({ mode }) => ({
         routes: async () => {
           const slugs = readEpisodeSlugs();
           return [
-            { route: '/', sitemap: { priority: '0.8' } },
-            { route: '/es', sitemap: { priority: '1.0' } },
-            { route: '/en', sitemap: { priority: '1.0' } },
-            { route: '/es/cli', sitemap: { priority: '0.8' } },
-            { route: '/en/cli', sitemap: { priority: '0.8' } },
-            { route: '/es/patrocinio', sitemap: { priority: '0.8' } },
-            { route: '/en/sponsorship', sitemap: { priority: '0.8' } },
-            { route: '/es/acerca', sitemap: { priority: '0.8' } },
-            { route: '/en/about', sitemap: { priority: '0.8' } },
-            ...slugs.map((slug) => ({
-              route: `/es/episodios/${slug}`,
-              sitemap: { priority: '0.7' }
-            })),
-            ...slugs.map((slug) => ({
-              route: `/en/episodes/${slug}`,
-              sitemap: { priority: '0.7' }
-            }))
+            '/',
+            '/es',
+            '/en',
+            '/es/cli',
+            '/en/cli',
+            '/es/patrocinio',
+            '/en/sponsorship',
+            '/es/acerca',
+            '/en/about',
+            ...slugs.map((slug) => `/es/episodios/${slug}`),
+            ...slugs.map((slug) => `/en/episodes/${slug}`)
           ];
-        },
-        sitemap: {
-          host: 'https://angularidades.com'
         }
       },
       static: true
@@ -92,6 +83,7 @@ export default defineConfig(({ mode }) => ({
     environment: 'jsdom',
     setupFiles: ['src/test-setup.ts'],
     include: ['**/*.spec.ts'],
+    exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'],
     reporters: ['default']
   }
 }));

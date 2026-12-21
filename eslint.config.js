@@ -7,7 +7,13 @@ import eslintConfigPrettier from 'eslint-config-prettier/flat';
 
 export default defineConfig([
   {
-    ignores: ['dist/**', '.angular/**', 'node_modules/**']
+    ignores: [
+      'dist/**',
+      '.angular/**',
+      'node_modules/**',
+      'playwright-report/**',
+      'test-results/**'
+    ]
   },
   {
     files: ['**/*.ts'],

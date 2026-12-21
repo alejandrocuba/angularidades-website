@@ -38,7 +38,8 @@
 }
 
 .youtube-facade-btn {
-  position: relative;
+  position: absolute;
+  inset: 0;
   display: block;
   inline-size: 100%;
   block-size: 100%;
@@ -46,6 +47,14 @@
   border: 0;
   cursor: pointer;
   background: transparent;
+}
+
+.youtube-facade > iframe {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
 }
 
 .youtube-facade-play {

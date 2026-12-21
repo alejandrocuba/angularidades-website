@@ -1,0 +1,154 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, Page, test } from '@playwright/test';
+
+interface CwvMetrics {
+  cls: number;
+  lcp: number;
+}
+
+declare global {
+  interface Window {
+    __cwvMetrics?: CwvMetrics;
+  }
+}
+
+async function attachCwvObserver(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const metrics: CwvMetrics = { cls: 0, lcp: 0 };
+    window.__cwvMetrics = metrics;
+
+    if ('PerformanceObserver' in window) {
+      try {
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            const shift = entry as PerformanceEntry & {
+              hadRecentInput?: boolean;
+              value?: number;
+            };
+            if (!shift.hadRecentInput && typeof shift.value === 'number') {
+              metrics.cls += shift.value;
+            }
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+      } catch {
+        // Ignore unsupported entry types
+      }
+
+      try {
+        new PerformanceObserver((list) => {
+          const entries = list.getEntries();
+          const last = entries[entries.length - 1];
+          if (last) {
+            metrics.lcp = last.startTime;
+          }
+        }).observe({ type: 'largest-contentful-paint', buffered: true });
+      } catch {
+        // Ignore unsupported entry types
+      }
+    }
+  });
+}
+
+async function assertRouteHealth(
+  page: Page,
+  path: string,
+  expectedLang: 'es' | 'en'
+): Promise<void> {
+  const hydrationErrors: string[] = [];
+  const onConsole = (msg: { type: () => string; text: () => string }) => {
+    if (msg.text().includes('NG0500')) {
+      hydrationErrors.push(msg.text());
+    }
+  };
+  page.on('console', onConsole);
+
+  await attachCwvObserver(page);
+  await page.goto(path, { waitUntil: 'networkidle' });
+
+  const h1Count = await page.locator('h1').count();
+  expect(h1Count).toBe(1);
+
+  const htmlLang = await page.locator('html').getAttribute('lang');
+  expect(htmlLang).toBe(expectedLang);
+
+  const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+  expect(canonical).toBe(`https://angularidades.com${path}`);
+
+  const hreflangEs = await page
+    .locator('link[rel="alternate"][hreflang="es"]')
+    .getAttribute('href');
+  const hreflangEn = await page
+    .locator('link[rel="alternate"][hreflang="en"]')
+    .getAttribute('href');
+  expect(hreflangEs).toBeTruthy();
+  expect(hreflangEn).toBeTruthy();
+
+  const axeResults = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  const blocking = axeResults.violations.filter(
+    (v) => v.impact === 'critical' || v.impact === 'serious'
+  );
+  expect(blocking, `Axe violations on ${path}: ${JSON.stringify(blocking)}`).toEqual([]);
+
+  const metrics = await page.evaluate(() => window.__cwvMetrics ?? { cls: 0, lcp: 0 });
+  expect(metrics.cls).toBeLessThan(0.1);
+  if (metrics.lcp > 0) {
+    expect(metrics.lcp).toBeLessThan(2500);
+  }
+
+  expect(hydrationErrors).toEqual([]);
+  page.off('console', onConsole);
+}
+
+test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
+  test('redirects / directly to browser locale (/en by default) without language picker', async ({
+    page
+  }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page).toHaveURL(/\/en$/);
+    await expect(page.locator('app-root-redirect-page')).toHaveCount(0);
+  });
+
+  test('passes a11y, CWV, and SEO checks on /es and /en', async ({ page }) => {
+    await assertRouteHealth(page, '/es', 'es');
+    await assertRouteHealth(page, '/en', 'en');
+  });
+
+  test('passes a11y, CWV, and SEO checks on bilingual episode detail routes', async ({ page }) => {
+    await page.goto('/es', { waitUntil: 'networkidle' });
+    const firstHref = await page.locator('a[href^="/es/episodios/"]').first().getAttribute('href');
+    expect(firstHref).toBeTruthy();
+    const slug = firstHref!.replace('/es/episodios/', '').split(/[?#]/)[0];
+
+    await assertRouteHealth(page, `/es/episodios/${slug}`, 'es');
+    await assertRouteHealth(page, `/en/episodes/${slug}`, 'en');
+  });
+
+  test('serves valid syndication and LLM discovery files', async ({ request }) => {
+    const sitemap = await request.get('/sitemap.xml');
+    expect(sitemap.status()).toBe(200);
+    const sitemapText = await sitemap.text();
+    expect(sitemapText).toContain('<urlset');
+    expect(sitemapText).toContain('xhtml:link');
+    expect(sitemapText).toContain('hreflang="en"');
+
+    const feed = await request.get('/feed.xml');
+    expect(feed.status()).toBe(200);
+    const feedText = await feed.text();
+    expect(feedText).toContain('<rss version="2.0"');
+    expect(feedText).toContain('<item>');
+
+    const llms = await request.get('/llms.txt');
+    expect(llms.status()).toBe(200);
+    expect(await llms.text()).toContain('# Angularidades Podcast');
+
+    const llmsFull = await request.get('/llms-full.txt');
+    expect(llmsFull.status()).toBe(200);
+    expect(await llmsFull.text()).toContain('## All Episodes');
+
+    const robots = await request.get('/robots.txt');
+    expect(robots.status()).toBe(200);
+    expect(await robots.text()).toContain('OAI-SearchBot');
+  });
+});
