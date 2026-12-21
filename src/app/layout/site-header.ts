@@ -67,7 +67,9 @@ interface NavItem {
             type="button"
             (click)="switchLanguage()"
             class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 text-xs font-bold tracking-wider text-[var(--accent-gold)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer"
-            [attr.aria-label]="lang.locale() === 'es' ? 'Switch to English' : 'Cambiar a español'"
+            [attr.aria-label]="
+              lang.locale() === 'es' ? 'EN — Switch to English' : 'ES — Cambiar a español'
+            "
           >
             {{ lang.t().nav.switchLanguage }}
           </button>

@@ -14,6 +14,7 @@ import { BrandIcon } from '../icons/brand-icons';
   selector: 'app-youtube-facade',
   imports: [BrandIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   template: `
     <div class="youtube-facade">
       @if (isLoaded() && safeEmbedUrl(); as embedUrl) {

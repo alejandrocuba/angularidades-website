@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageStore } from './language';
 import { detectLocaleFromPath } from './localized-routes';
 
@@ -49,5 +49,22 @@ describe('LanguageStore', () => {
     expect(detectLocaleFromPath('/en/episodes/01')).toBe('en');
     expect(detectLocaleFromPath('/es/cli')).toBe('es');
     expect(detectLocaleFromPath('/')).toBeNull();
+  });
+
+  it('detects preferred browser locale and defaults to en when unavailable', () => {
+    window.localStorage.removeItem('angularidades-lang');
+    const langSpy = vi.spyOn(navigator, 'language', 'get').mockReturnValue('');
+    const langsSpy = vi.spyOn(navigator, 'languages', 'get').mockReturnValue([]);
+    expect(store.detectPreferredLocale()).toBe('en');
+
+    langsSpy.mockReturnValue(['es-ES']);
+    expect(store.detectPreferredLocale()).toBe('es');
+
+    window.localStorage.setItem('angularidades-lang', 'en');
+    expect(store.detectPreferredLocale()).toBe('en');
+
+    langSpy.mockRestore();
+    langsSpy.mockRestore();
+    window.localStorage.removeItem('angularidades-lang');
   });
 });
