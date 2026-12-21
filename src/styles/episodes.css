@@ -1,25 +1,150 @@
 /* ==========================================================================
-   CDK Episode Feed, Content Visibility & Facade Player
+   Episode Feed, Content Visibility & Facade Player
    ========================================================================== */
+@property --feed-fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --feed-fade-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 .episode-feed-viewport {
-  scrollbar-gutter: stable;
-  scrollbar-color: var(--brand-orange) transparent;
-  scrollbar-width: thin;
+  --feed-fade-size: 4.5rem;
+  max-block-size: clamp(19.5rem, calc(100dvh - 28rem), 42rem);
+  scroll-padding-block: var(--feed-fade-size);
+  scrollbar-width: none;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to bottom, black, transparent) 0 0 / 100% var(--feed-fade-top) no-repeat no-clip,
+    linear-gradient(to bottom, transparent, black) 0 100% / 100% var(--feed-fade-bottom) no-repeat
+      no-clip;
+  animation:
+    reveal-feed-fade-top linear both,
+    hide-feed-fade-bottom linear both;
+  animation-timeline: scroll(self block);
+  animation-range:
+    0 var(--feed-fade-size),
+    calc(100% - var(--feed-fade-size)) 100%;
+}
+
+@keyframes reveal-feed-fade-top {
+  to {
+    --feed-fade-top: var(--feed-fade-size);
+  }
+}
+
+@keyframes hide-feed-fade-bottom {
+  from {
+    --feed-fade-bottom: var(--feed-fade-size);
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .episode-feed-viewport {
+    animation: none;
+    transition:
+      --feed-fade-top 200ms var(--ease-out-expo),
+      --feed-fade-bottom 200ms var(--ease-out-expo);
+  }
+
+  .episode-feed-viewport.has-scroll-top {
+    --feed-fade-top: var(--feed-fade-size);
+  }
+
+  .episode-feed-viewport.has-scroll-bottom {
+    --feed-fade-bottom: var(--feed-fade-size);
+  }
+}
+
+@keyframes scroll-cue-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2.5px);
+  }
+}
+
+.episode-scroll-cue-icon {
+  animation: scroll-cue-float 2.6s ease-in-out infinite;
+}
+
+.indicator-action:hover .episode-scroll-cue-icon,
+.indicator-action:focus-visible .episode-scroll-cue-icon {
+  animation-play-state: paused;
+}
+
+.episode-feed-viewport::-webkit-scrollbar {
+  display: none;
 }
 
 .episode-row {
-  content-visibility: auto;
-  contain-intrinsic-block-size: auto 7.5rem;
   border-block-end: 1px solid var(--border-hairline);
-  transition: background-color var(--duration-fast) var(--ease-out-expo);
+  transition:
+    background-color var(--duration-fast) var(--ease-out-expo),
+    box-shadow var(--duration-fast) var(--ease-out-expo);
 }
 
-.episode-row:hover {
+.episode-row:nth-child(n + 9) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 6.5rem;
+}
+
+.episode-row:hover,
+.episode-row:focus-within {
   background-color: var(--surface-hover);
+  box-shadow: inset 0 calc(-1 * var(--indicator-thickness)) 0 var(--brand-orange);
+}
+
+.episode-row h2 a {
+  transition: color var(--duration-fast) var(--ease-out-expo);
+}
+
+.episode-row:hover h2 a,
+.episode-row:focus-within h2 a {
+  color: var(--ink-pure);
 }
 
 .episode-row:last-child {
   border-block-end: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes scrollRevealRow {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .episode-row {
+      animation: scrollRevealRow auto linear backwards;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .episode-row,
+  .episode-row h2 a {
+    transition: none;
+  }
+
+  .episode-scroll-cue-icon {
+    animation: none;
+  }
 }
 
 .tabular-meta {

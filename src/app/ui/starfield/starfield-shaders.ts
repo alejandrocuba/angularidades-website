@@ -8,6 +8,7 @@ export const starfieldVertexShader = `
   uniform float uTime;
   uniform vec2 uMouse;
   uniform vec2 uMouseVelocity;
+  uniform vec2 uParallax;
   uniform float uMouseRadius;
   uniform float uCalmStrength;
   uniform vec2 uGravityPos;
@@ -29,11 +30,21 @@ export const starfieldVertexShader = `
   varying float vInvTotalSize;
 
   void main() {
-    vec2 pos = vec2(aBasePos.x * uAspect, aBasePos.y);
+    float driftAngle = aSeed * 6.2831853;
+    float driftSpeed = 0.024 * (0.35 + aDepth * 0.65);
+    vec2 driftOffset = vec2(cos(driftAngle), sin(driftAngle)) * (uTime * driftSpeed);
+    vec2 wrappedBase = mod(aBasePos + driftOffset + 1.14, 2.28) - 1.14;
+
+    vec2 pos = vec2(wrappedBase.x * uAspect, wrappedBase.y);
+    vec2 parallaxShift = vec2(
+      -uParallax.x * uAspect * (0.016 + aDepth * 0.095),
+      -uParallax.y * (0.016 + aDepth * 0.095)
+    );
+    pos += parallaxShift;
     vec2 toMouse = pos - uMouse;
     float distToMouse = length(toMouse);
 
-    float t = uTime * 0.36;
+    float t = uTime * 0.45;
     float flowAngle = atan(toMouse.y, toMouse.x);
     float harmonicMod = sin(flowAngle * 2.0 + t * 0.5) * 0.12 + cos(flowAngle * 3.0 - t * 0.4) * 0.08;
     float normDist = distToMouse / max(0.001, uMouseRadius);
@@ -42,8 +53,8 @@ export const starfieldVertexShader = `
     float calm = exp(-deformedR * deformedR * 1.6) * uCalmStrength;
     vCalm = calm;
 
-    float wave1 = sin(pos.y * 2.5 + t + aSeed * 6.28) * (0.013 + aDepth * 0.015);
-    float wave2 = cos(pos.x * 2.1 - t * 0.65 + aSeed * 3.14) * (0.013 + aDepth * 0.015);
+    float wave1 = sin(pos.y * 2.5 + t + aSeed * 6.28) * (0.016 + aDepth * 0.019);
+    float wave2 = cos(pos.x * 2.1 - t * 0.65 + aSeed * 3.14) * (0.016 + aDepth * 0.019);
     float waveZ = sin(pos.x * 1.8 + pos.y * 1.8 + t * 0.85) * (0.02 + aDepth * 0.03);
     vec2 ambientMotion = vec2(wave1, wave2);
 
@@ -152,96 +163,5 @@ export const starfieldFragmentShader = `
     starColor = mix(starColor, accretionColor, clamp(vAbsorption * 0.6, 0.0, 0.85));
 
     gl_FragColor = vec4(starColor, vAlpha * shape);
-  }
-`;
-
-export const meteorVertexShader = `
-  precision mediump float;
-  attribute float aProgress;
-  attribute float aSide;
-  varying float vProgress;
-  varying float vSide;
-  void main() {
-    vProgress = aProgress;
-    vSide = aSide;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-export const meteorFragmentShader = `
-  precision mediump float;
-  uniform float uLife;
-  uniform float uDepth;
-  varying float vProgress;
-  varying float vSide;
-
-  void main() {
-    float life = clamp(uLife, 0.0, 1.0);
-    float fadeIn = smoothstep(0.0, 0.24, life);
-    float fadeOut = smoothstep(1.0, 0.58, life);
-    float flare = fadeIn * fadeOut;
-
-    float flicker = 0.94 + 0.06 * sin(life * 24.0 + vProgress * 12.0);
-    float totalBrilliance = flare * flicker;
-    if (totalBrilliance < 0.003) discard;
-
-    float trailAlpha = pow(vProgress, 2.0);
-    float lateral = clamp(1.0 - abs(vSide), 0.0, 1.0);
-    float coreIntensity = pow(lateral, 2.2);
-    float haloIntensity = pow(lateral, 0.7);
-    float shape = coreIntensity * 0.75 + haloIntensity * 0.25;
-
-    vec3 deepEmber = vec3(0.92, 0.36, 0.04);
-    vec3 solarGold = vec3(1.0, 0.76, 0.22);
-    vec3 stellarWhite = vec3(1.0, 0.98, 0.90);
-
-    vec3 tailColor = mix(deepEmber, vec3(0.96, 0.52, 0.08), smoothstep(0.2, 0.8, uDepth));
-    vec3 ionColor = mix(deepEmber * 1.15, solarGold, smoothstep(0.2, 0.8, uDepth));
-    vec3 coreColor = mix(solarGold, stellarWhite, smoothstep(0.35, 0.85, uDepth));
-
-    vec3 meteorColor = mix(tailColor, ionColor, smoothstep(0.1, 0.65, vProgress));
-    meteorColor = mix(meteorColor, coreColor, smoothstep(0.65, 1.0, vProgress) * coreIntensity);
-
-    float maxAlpha = mix(0.42, 0.95, pow(clamp(uDepth, 0.0, 1.0), 0.75));
-    float finalAlpha = shape * trailAlpha * totalBrilliance * maxAlpha;
-    if (finalAlpha <= 0.003) discard;
-
-    gl_FragColor = vec4(meteorColor, finalAlpha);
-  }
-`;
-
-export const meteorHeadVertexShader = `
-  precision mediump float;
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-export const meteorHeadFragmentShader = `
-  precision mediump float;
-  uniform float uLife;
-  uniform float uDepth;
-  varying vec2 vUv;
-  void main() {
-    vec2 coord = vUv - vec2(0.5);
-    float dist = length(coord);
-    if (dist > 0.5) discard;
-
-    float life = clamp(uLife, 0.0, 1.0);
-    float fadeIn = smoothstep(0.0, 0.20, life);
-    float fadeOut = smoothstep(1.0, 0.60, life);
-    float flare = fadeIn * fadeOut;
-
-    float spark = 1.0 - smoothstep(0.0, 0.14, dist);
-    float corona = pow(clamp(1.0 - dist * 2.0, 0.0, 1.0), 2.2);
-
-    float maxAlpha = mix(0.40, 0.96, pow(clamp(uDepth, 0.0, 1.0), 0.75));
-    float alpha = (spark * 0.90 + corona * 0.45) * flare * maxAlpha;
-    if (alpha <= 0.003) discard;
-
-    vec3 headColor = mix(vec3(1.0, 0.78, 0.26), vec3(1.0, 0.99, 0.92), spark * smoothstep(0.3, 0.8, uDepth));
-    gl_FragColor = vec4(headColor, alpha);
   }
 `;

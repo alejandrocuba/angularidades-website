@@ -13,7 +13,6 @@ import {
 } from '@angular/core';
 import { GlobeLocationCluster } from '../../data/episode.model';
 import { LanguageStore } from '../../i18n/language';
-import { BrandIcon } from '../../ui/icons/brand-icons';
 import { GlobeClusterCard } from './globe-cluster-card';
 import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-renderer';
 import { projectSphericalPoint } from './world-land-dots';
@@ -27,31 +26,18 @@ interface ProjectedPin {
 
 @Component({
   selector: 'app-world-globe',
-  imports: [BrandIcon, GlobeClusterCard],
+  imports: [GlobeClusterCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
-      class="obsidian-panel relative flex flex-col gap-3 p-4 sm:p-5"
+      class="relative flex items-center justify-center"
       [attr.aria-label]="lang.t().globe.title"
     >
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h2 class="m-0 flex items-center gap-2 text-base font-bold text-[var(--ink-primary)]">
-            <app-icon name="globe" [size]="18" />
-            <span>{{ lang.t().globe.title }}</span>
-          </h2>
-          <p class="mt-0.5 text-xs text-[var(--ink-muted)]">{{ lang.t().globe.subtitle }}</p>
-        </div>
-        <span
-          class="rounded-full border border-[var(--border-subtle)] px-2.5 py-1 text-[0.7rem] font-medium text-[var(--ink-secondary)]"
-        >
-          {{ lang.t().globe.dragHint }}
-        </span>
-      </div>
-
       <div
         #stage
-        class="relative mx-auto aspect-square w-full max-w-[22rem] select-none touch-none"
+        class="relative mx-auto aspect-square w-full max-w-[30rem] select-none touch-none sm:max-w-[34rem] lg:max-w-[44rem]"
+        (pointerenter)="isHovering = true"
+        (pointerleave)="isHovering = false"
         (pointerdown)="onPointerDown($event)"
         (pointermove)="onPointerMove($event)"
         (pointerup)="onPointerUp($event)"
@@ -67,6 +53,8 @@ interface ProjectedPin {
           @if (pin.visible) {
             <button
               type="button"
+              popovertarget="location-popover"
+              popovertargetaction="show"
               (click)="selectCluster(pin.cluster)"
               [style.left.%]="pin.xPct"
               [style.top.%]="pin.yPct"
@@ -87,18 +75,14 @@ interface ProjectedPin {
         }
       </div>
 
-      @if (clusters().length === 0) {
-        <p class="m-0 text-center text-xs text-[var(--ink-muted)]">
-          {{ lang.t().globe.emptyLocations }}
-        </p>
-      }
+      <app-globe-cluster-card
+        [cluster]="selectedCluster()"
+        (closeCard)="selectedCluster.set(null)"
+        (filterByLocation)="filterByLocation.emit($event)"
+      />
 
-      @if (selectedCluster(); as active) {
-        <app-globe-cluster-card
-          [cluster]="active"
-          (closeCard)="selectedCluster.set(null)"
-          (filterByLocation)="filterByLocation.emit($event)"
-        />
+      @if (clusters().length === 0) {
+        <p class="sr-only">{{ lang.t().globe.emptyLocations }}</p>
       }
     </section>
   `
@@ -118,6 +102,8 @@ export class WorldGlobe {
   private readonly rotLng = signal<number>(-62);
 
   private isDragging = false;
+  protected isHovering = false;
+  private spinSpeed = 0.14;
   private dragStartX = 0;
   private dragStartY = 0;
   private dragStartLat = 14;
@@ -134,7 +120,7 @@ export class WorldGlobe {
     const rLat = this.rotLat();
     const rLng = this.rotLng();
     return this.clusters().map((cluster) => {
-      const p = projectSphericalPoint(cluster.lat, cluster.lng, rLat, rLng, 43, 50, 50);
+      const p = projectSphericalPoint(cluster.lat, cluster.lng, rLat, rLng, 40.5, 50, 50);
       return { cluster, xPct: p.x, yPct: p.y, visible: p.visible };
     });
   });
@@ -245,8 +231,13 @@ export class WorldGlobe {
         this.rafId = 0;
         return;
       }
-      if (!this.isDragging && !this.selectedCluster()) {
-        this.rotLng.update((v) => (v + 0.14) % 360);
+      const targetSpeed = this.isDragging || this.selectedCluster() || this.isHovering ? 0 : 0.14;
+      this.spinSpeed += (targetSpeed - this.spinSpeed) * 0.06;
+      if (Math.abs(targetSpeed - this.spinSpeed) < 0.001) {
+        this.spinSpeed = targetSpeed;
+      }
+      if (this.spinSpeed > 0.001) {
+        this.rotLng.update((v) => (v + this.spinSpeed) % 360);
         this.render();
       }
       this.rafId = requestAnimationFrame(tick);

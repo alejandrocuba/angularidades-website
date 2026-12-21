@@ -1,15 +1,3 @@
-export interface StarCandidate {
-  nx: number;
-  ny: number;
-  depth: number;
-}
-
-export interface StarCandidateBuckets {
-  all: StarCandidate[];
-  upward: StarCandidate[];
-  downward: StarCandidate[];
-}
-
 export interface CanvasRect {
   left: number;
   top: number;

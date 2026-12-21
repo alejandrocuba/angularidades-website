@@ -1,5 +1,4 @@
 import type * as THREE_TYPES from 'three';
-import { StarCandidateBuckets } from './starfield.model';
 
 export function createPrng(seed: number): () => number {
   let s = seed >>> 0;
@@ -13,10 +12,10 @@ export function generateStarfieldGeometry(
   width: number,
   aspect: number,
   THREE: typeof THREE_TYPES
-): { geometry: THREE_TYPES.BufferGeometry; candidates: StarCandidateBuckets } {
+): THREE_TYPES.BufferGeometry {
   const isMobile = width < 768;
-  const cols = isMobile ? 26 : 42;
-  const rows = isMobile ? 22 : 34;
+  const cols = isMobile ? 15 : 24;
+  const rows = isMobile ? 12 : 18;
   const particleCount = cols * rows;
 
   const positions = new Float32Array(particleCount * 3);
@@ -24,20 +23,15 @@ export function generateStarfieldGeometry(
   const depths = new Float32Array(particleCount);
   const seeds = new Float32Array(particleCount);
 
-  const candidates: StarCandidateBuckets = {
-    all: [],
-    upward: [],
-    downward: []
-  };
   const rand = createPrng(20261217);
 
   let idx = 0;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const u = ((c + 0.5) / cols) * 2.16 - 1.08;
-      const v = ((r + 0.5) / rows) * 2.16 - 1.08;
-      const nx = u + (rand() - 0.5) * (2.16 / cols) * 1.7;
-      const ny = v + (rand() - 0.5) * (2.16 / rows) * 1.7;
+      const u = ((c + 0.5) / cols) * 2.28 - 1.14;
+      const v = ((r + 0.5) / rows) * 2.28 - 1.14;
+      const nx = u + (rand() - 0.5) * (2.28 / cols) * 1.7;
+      const ny = v + (rand() - 0.5) * (2.28 / rows) * 1.7;
 
       const rDepth = rand();
       const depth =
@@ -55,16 +49,6 @@ export function generateStarfieldGeometry(
       basePos[idx * 2 + 1] = ny;
       depths[idx] = depth;
       seeds[idx] = rand();
-
-      if (Math.abs(nx) < 0.78 && depth > 0.12) {
-        const cand = { nx, ny, depth };
-        candidates.all.push(cand);
-        if (ny >= -0.75 && ny <= 0.15) {
-          candidates.upward.push(cand);
-        } else if (ny > 0.15 && ny <= 0.85) {
-          candidates.downward.push(cand);
-        }
-      }
       idx++;
     }
   }
@@ -75,5 +59,5 @@ export function generateStarfieldGeometry(
   geometry.setAttribute('aDepth', new THREE.BufferAttribute(depths, 1));
   geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
 
-  return { geometry, candidates };
+  return geometry;
 }
