@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Episode } from '../../data/episode.model';
-import { buildYoutubeThumbnailUrl } from '../../data/episodes';
+import { buildYoutubeThumbnailUrl, formatEpisodeTitle } from '../../data/episodes';
 import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 
@@ -19,7 +19,7 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
   imports: [RouterLink, BrandIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div #popoverEl id="shuffle-popover" class="shuffle-popover" popover="auto">
+    <div #popoverEl id="shuffle-popover" class="app-popover" popover="auto">
       @if (episode(); as ep) {
         <div class="flex items-center justify-between gap-2 pb-3">
           <span class="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold)]">
@@ -49,7 +49,7 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
         }
 
         <h2 class="mt-3 mb-1 text-base font-bold leading-snug text-[var(--ink-primary)]">
-          {{ lang.locale() === 'en' && ep.titleEn ? ep.titleEn : ep.title }}
+          {{ displayTitle(ep) }}
         </h2>
 
         @if (ep.guests.length > 0) {
@@ -92,6 +92,11 @@ export class ShufflePopover {
     const ep = this.episode();
     return ep ? buildYoutubeThumbnailUrl(ep.videoId, 'hqdefault') : null;
   });
+
+  protected displayTitle(ep: Episode): string {
+    const raw = this.lang.locale() === 'en' && ep.titleEn ? ep.titleEn : ep.title;
+    return formatEpisodeTitle(raw);
+  }
 
   protected close(): void {
     const el = this.popoverEl()?.nativeElement as

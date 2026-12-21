@@ -3,8 +3,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export type IconName =
   | 'search'
   | 'shuffle'
-  | 'globe'
-  | 'chevron-down'
   | 'close'
   | 'menu'
   | 'youtube'
@@ -12,6 +10,7 @@ export type IconName =
   | 'apple'
   | 'github'
   | 'arrow-up-right'
+  | 'chevron-down'
   | 'play';
 
 @Component({
@@ -52,38 +51,6 @@ export type IconName =
           <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2" />
           <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8" />
           <path d="m18 14 4 4-4 4" />
-        </svg>
-      }
-      @case ('globe') {
-        <svg
-          [attr.width]="size()"
-          [attr.height]="size()"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="10" />
-          <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-          <path d="M2 12h20" />
-        </svg>
-      }
-      @case ('chevron-down') {
-        <svg
-          [attr.width]="size()"
-          [attr.height]="size()"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="m6 9 6 6 6-6" />
         </svg>
       }
       @case ('close') {
@@ -185,6 +152,21 @@ export type IconName =
         >
           <path d="M7 17 17 7" />
           <path d="M7 7h10v10" />
+        </svg>
+      }
+      @case ('chevron-down') {
+        <svg
+          [attr.width]="size()"
+          [attr.height]="size()"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
         </svg>
       }
       @case ('play') {

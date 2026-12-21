@@ -35,18 +35,15 @@ export interface TranslationDictionary {
     watchEpisode: string;
     anotherRandom: string;
     closePopover: string;
-    resultsCount: string;
-    tabEpisodes: string;
-    tabGlobe: string;
-    expandDescription: string;
-    collapseDescription: string;
     openEpisode: string;
     loadMore: string;
+    scrollForMore: string;
     noResults: string;
     resetFilters: string;
     locationFilterPrefix: string;
     clearLocationFilter: string;
-    noDescription: string;
+    allTopics: string;
+    topicsLabel: string;
     guestsLabel: string;
   };
   globe: {
@@ -98,8 +95,10 @@ export interface TranslationDictionary {
     subtitle: string;
     metrics: {
       episodesLabel: string;
-      guestsLabel: string;
-      countriesLabel: string;
+      viewsRange: string;
+      viewsLabel: string;
+      durationRange: string;
+      durationLabel: string;
     };
     formatsTitle: string;
     formats: {
@@ -112,7 +111,6 @@ export interface TranslationDictionary {
     audienceDesc: string;
     ctaTitle: string;
     ctaDesc: string;
-    ctaEmail: string;
     ctaLinkedin: string;
   };
   about: {

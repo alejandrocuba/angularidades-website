@@ -10,107 +10,115 @@ import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
   imports: [BrandIcon, EpisodeDatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="flex flex-col gap-5">
-      <section class="obsidian-panel p-5 sm:p-7">
-        <p class="m-0 text-xs font-bold uppercase tracking-wider text-[var(--accent-gold)]">
+    <div class="mx-auto flex w-full max-w-5xl flex-col gap-20 py-10 sm:gap-28 sm:py-16">
+      <!-- Centered Editorial Hero (Static on Load) -->
+      <header class="mx-auto max-w-3xl text-center">
+        <p class="m-0 text-xs font-bold uppercase tracking-[0.18em] text-[var(--brand-orange)]">
           {{ lang.t().about.eyebrow }}
         </p>
         <h1
-          class="mt-1 mb-2 text-2xl font-extrabold tracking-tight text-[var(--ink-primary)] sm:text-4xl"
+          class="mt-3 mb-5 text-4xl font-extrabold leading-[1.04] tracking-[-0.03em] text-[var(--ink-pure)] sm:text-6xl"
         >
           {{ lang.t().about.title }}
         </h1>
-        <p class="m-0 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
+        <p class="m-0 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-xl">
           {{ lang.t().about.subtitle }}
         </p>
+      </header>
+
+      <!-- Story (Open Asymmetric Editorial Section) -->
+      <section
+        class="reveal-on-scroll grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)] md:gap-16"
+      >
+        <div>
+          <h2 class="m-0 text-2xl font-bold tracking-tight text-[var(--ink-pure)] sm:text-3xl">
+            {{ lang.t().about.originTitle }}
+          </h2>
+          @if (firstEpisodeDate; as launched) {
+            <p
+              class="mt-4 mb-0 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]"
+            >
+              {{ lang.t().about.launchLabel }}
+            </p>
+            <time
+              [attr.datetime]="launched"
+              class="mt-1 block text-lg font-semibold text-[var(--accent-gold)] tabular-meta"
+            >
+              {{ launched | episodeDate: lang.locale() }}
+            </time>
+          }
+        </div>
+        <div>
+          <p
+            class="m-0 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg"
+          >
+            {{ lang.t().about.originBody }}
+          </p>
+        </div>
       </section>
 
-      <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <section class="obsidian-panel flex flex-col justify-between gap-4 p-5 sm:p-6">
-          <div>
-            <h2 class="mt-0 mb-2 text-lg font-bold text-[var(--ink-primary)]">
-              {{ lang.t().about.originTitle }}
-            </h2>
-            <p class="m-0 max-w-[65ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
-              {{ lang.t().about.originBody }}
-            </p>
-          </div>
+      <!-- Host (Open Asymmetric Editorial Section) -->
+      <section
+        class="reveal-on-scroll grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)] md:gap-16"
+      >
+        <div>
+          <span class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand-orange)]">
+            {{ lang.t().about.hostTitle }}
+          </span>
+          <h2
+            class="mt-2 mb-1 text-2xl font-extrabold tracking-tight text-[var(--ink-pure)] sm:text-3xl"
+          >
+            {{ host.name }}
+          </h2>
+          <p class="m-0 text-sm font-medium text-[var(--accent-gold)]">
+            {{ lang.t().about.hostRole }}
+          </p>
+        </div>
+        <div>
+          <p
+            class="m-0 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg"
+          >
+            {{ lang.t().about.hostBio }}
+          </p>
+          <ul class="mt-6 mb-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0" role="list">
+            @for (social of host.socials; track social.label) {
+              <li>
+                <a
+                  [href]="social.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="indicator-action inline-flex min-h-11 items-center gap-1 text-sm font-medium no-underline"
+                >
+                  <span>{{ social.label }}</span>
+                  <app-icon name="arrow-up-right" [size]="14" />
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
 
-          @if (firstEpisodeDate; as launched) {
-            <div
-              class="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4"
-            >
-              <span class="block text-xs font-medium text-[var(--ink-muted)]">
-                {{ lang.t().about.launchLabel }}
-              </span>
-              <time
-                [attr.datetime]="launched"
-                class="mt-0.5 block text-lg font-extrabold text-[var(--accent-gold)] tabular-meta"
-              >
-                {{ launched | episodeDate: lang.locale() }}
-              </time>
-            </div>
-          }
-        </section>
+      <!-- Tech Stack (Open Typographic Grid, Zero Border Lines) -->
+      <section class="reveal-on-scroll pb-4">
+        <div class="mb-10 max-w-2xl">
+          <h2
+            class="mt-0 mb-2 text-2xl font-bold tracking-tight text-[var(--ink-pure)] sm:text-3xl"
+          >
+            {{ lang.t().about.stackTitle }}
+          </h2>
+          <p class="m-0 text-base leading-relaxed text-[var(--ink-secondary)]">
+            {{ lang.t().about.stackDesc }}
+          </p>
+        </div>
 
-        <section class="obsidian-panel flex flex-col justify-between gap-4 p-5 sm:p-6">
-          <div>
-            <h2 class="mt-0 mb-1 text-lg font-bold text-[var(--ink-primary)]">
-              {{ lang.t().about.hostTitle }}
-            </h2>
-            <p class="mt-0 mb-1 text-base font-extrabold text-[var(--accent-gold)]">
-              {{ host.name }}
-            </p>
-            <p class="mt-0 mb-3 text-xs font-semibold text-[var(--ink-muted)]">
-              {{ lang.t().about.hostRole }}
-            </p>
-            <p class="m-0 max-w-[65ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
-              {{ lang.t().about.hostBio }}
-            </p>
-          </div>
-
-          <div>
-            <h3
-              class="mt-0 mb-2 text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]"
-            >
-              {{ lang.t().about.socialsTitle }}
-            </h3>
-            <ul class="m-0 flex list-none flex-wrap gap-2 p-0" role="list">
-              @for (social of host.socials; track social.label) {
-                <li>
-                  <a
-                    [href]="social.url"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 py-2 text-xs font-semibold text-[var(--ink-primary)] no-underline hover:border-[var(--border-strong)]"
-                  >
-                    <span>{{ social.label }}</span>
-                    <app-icon name="arrow-up-right" [size]="14" />
-                  </a>
-                </li>
-              }
-            </ul>
-          </div>
-        </section>
-      </div>
-
-      <section class="obsidian-panel p-5 sm:p-6">
-        <h2 class="mt-0 mb-1 text-lg font-bold text-[var(--ink-primary)]">
-          {{ lang.t().about.stackTitle }}
-        </h2>
-        <p class="mt-0 mb-4 text-sm text-[var(--ink-secondary)]">
-          {{ lang.t().about.stackDesc }}
-        </p>
         <ul
-          class="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-5"
+          class="m-0 grid list-none grid-cols-1 gap-8 p-0 sm:grid-cols-2 lg:grid-cols-5"
           role="list"
         >
           @for (item of lang.t().about.stackItems; track item.name) {
-            <li
-              class="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-3.5"
-            >
-              <p class="m-0 text-sm font-bold text-[var(--accent-gold)]">{{ item.name }}</p>
-              <p class="mt-1 mb-0 text-xs leading-relaxed text-[var(--ink-secondary)]">
+            <li>
+              <p class="m-0 text-base font-bold text-[var(--ink-pure)]">{{ item.name }}</p>
+              <p class="mt-2 mb-0 text-sm leading-relaxed text-[var(--ink-secondary)]">
                 {{ item.role }}
               </p>
             </li>

@@ -6,6 +6,7 @@ import {
   buildYoutubeEmbedUrl,
   buildYoutubeThumbnailUrl,
   filterEpisodes,
+  formatEpisodeTitle,
   getAdjacentEpisodes,
   getCatalogStats,
   getEpisodeBySlug,
@@ -76,6 +77,20 @@ describe('episodes data selectors', () => {
 
     const byLocation = filterEpisodes(FIXTURE_EPISODES, '', 'espana');
     expect(byLocation.map((e) => e.slug)).toEqual(['03', '02']);
+
+    const byTopic = filterEpisodes(FIXTURE_EPISODES, '', null, 'architecture');
+    expect(byTopic.map((e) => e.slug)).toEqual(['02']);
+
+    const byTopicAndQuery = filterEpisodes(FIXTURE_EPISODES, 'Ana', null, 'signals');
+    expect(byTopicAndQuery.map((e) => e.slug)).toEqual(['03']);
+
+    const releaseEpisodes: Episode[] = [
+      { ...FIXTURE_EPISODES[0], title: "What's New in Angular 22.3" },
+      { ...FIXTURE_EPISODES[1], title: 'Lo nuevo de Angular 21' },
+      { ...FIXTURE_EPISODES[2], title: 'Primer episodio' }
+    ];
+    const byReleases = filterEpisodes(releaseEpisodes, '', null, 'releases');
+    expect(byReleases.map((e) => e.slug)).toEqual(['03', '02']);
   });
 
   it('computes adjacent previous and next episodes accurately', () => {
@@ -118,5 +133,21 @@ describe('episodes data selectors', () => {
     );
     expect(buildYoutubeThumbnailUrl('../bad-id')).toBeNull();
     expect(buildYoutubeEmbedUrl('javascript:alert(1)')).toBeNull();
+  });
+
+  it('truncates episode titles after suffix and guest phrases', () => {
+    expect(formatEpisodeTitle('From Vision to Product with Alex Villibord - Episode 86')).toBe(
+      'From Vision to Product'
+    );
+    expect(formatEpisodeTitle('Forms with GolemUI thanks to Raúl Jiménez - Episode 82')).toBe(
+      'Forms with GolemUI'
+    );
+    expect(formatEpisodeTitle('Signal Forms con Arcadio Quintero - Angularidades #75')).toBe(
+      'Signal Forms'
+    );
+    expect(
+      formatEpisodeTitle('The Future of Angular and AI with Mark Thompson – Episode #71')
+    ).toBe('The Future of Angular and AI');
+    expect(formatEpisodeTitle('Standalone Episode Title')).toBe('Standalone Episode Title');
   });
 });

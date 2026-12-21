@@ -5,35 +5,36 @@ import { Episode } from '../../data/episode.model';
 import { EPISODES_CATALOG } from '../../data/episodes';
 import { ArchiveView } from './archive-view';
 
-const FIXTURE_EPISODES: Episode[] = [
-  {
-    number: 2,
-    slug: '02',
+function makeEpisode(num: number, title: string, country = 'España'): Episode {
+  const slug = String(num).padStart(2, '0');
+  return {
+    number: num,
+    slug,
     videoId: 'dQw4w9WgXcQ',
-    title: 'Angular Signals Deep Dive',
-    publishedAt: '2025-02-01',
+    title,
+    publishedAt: `2025-01-0${Math.min(num, 9)}`,
     youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     spotifyUrl: '',
     guests: ['Ana Pérez'],
-    locations: [{ country: 'España', city: 'Madrid', lat: 40.4168, lng: -3.7038 }],
-    description: 'Reactividad.'
-  },
-  {
-    number: 1,
-    slug: '01',
-    videoId: 'jNQXAC9IVRw',
-    title: 'AnalogJS SSR',
-    publishedAt: '2025-01-01',
-    youtubeUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
-    spotifyUrl: '',
-    guests: ['Carlos Ruiz'],
-    locations: [{ country: 'Colombia', city: 'Bogotá', lat: 4.711, lng: -74.0721 }],
-    description: 'Prerender.'
-  }
+    locations: [{ country, city: 'Madrid', lat: 40.4168, lng: -3.7038 }],
+    description: title
+  };
+}
+
+const FIXTURE_EPISODES: Episode[] = [
+  makeEpisode(9, 'Angular Signals Deep Dive - Episode 09'),
+  makeEpisode(8, 'AnalogJS SSR - Episode 08'),
+  makeEpisode(7, 'Arquitectura Frontend - Episode 07', 'Colombia'),
+  makeEpisode(6, 'Testing con Playwright - Episode 06'),
+  makeEpisode(5, 'RxJS Patterns - Episode 05'),
+  makeEpisode(4, 'Microfrontends - Episode 04'),
+  makeEpisode(3, 'Performance en Angular - Episode 03'),
+  makeEpisode(2, 'Comunidad Angular - Episode 02'),
+  makeEpisode(1, 'Primer episodio - Episode 01')
 ];
 
 describe('ArchiveView', () => {
-  it('starts with no pre-selected shuffle episode and filters by search query', () => {
+  it('renders frameless hero, globe, open episode rows with thumbnails and truncated titles', () => {
     TestBed.configureTestingModule({
       imports: [ArchiveView],
       providers: [provideRouter([]), { provide: EPISODES_CATALOG, useValue: FIXTURE_EPISODES }]
@@ -42,16 +43,46 @@ describe('ArchiveView', () => {
     const fixture = TestBed.createComponent(ArchiveView);
     fixture.detectChanges();
 
+    expect(fixture.nativeElement.querySelector('h1')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('app-world-globe')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('#shuffle-popover img')).toBeNull();
-    expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(8);
+
+    const firstTitle = fixture.nativeElement
+      .querySelector('.episode-row h2 a')
+      ?.textContent?.trim();
+    expect(firstTitle).toBe('Angular Signals Deep Dive');
+    expect(fixture.nativeElement.querySelector('.episode-row img')).not.toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('Invitados:');
+
+    const viewMoreBtn = fixture.nativeElement.querySelector(
+      'app-episode-list button'
+    ) as HTMLButtonElement;
+    expect(viewMoreBtn).not.toBeNull();
+    viewMoreBtn.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(9);
+
+    const topicButtons = Array.from(
+      fixture.nativeElement.querySelectorAll('[role="group"] button')
+    ) as HTMLButtonElement[];
+    const signalsBtn = topicButtons.find((btn) => btn.textContent?.trim() === 'Signals');
+    expect(signalsBtn).toBeDefined();
+    signalsBtn!.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(1);
+
+    const allBtn = topicButtons[0];
+    allBtn.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(8);
 
     const searchInput = fixture.nativeElement.querySelector(
       '#episode-search-input'
     ) as HTMLInputElement;
-    searchInput.value = 'Signals';
+    searchInput.value = 'Playwright';
     searchInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-
     expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(1);
 
     const shuffleBtn = fixture.nativeElement.querySelector(
@@ -59,7 +90,6 @@ describe('ArchiveView', () => {
     ) as HTMLButtonElement;
     shuffleBtn.click();
     fixture.detectChanges();
-
     expect(fixture.nativeElement.querySelector('#shuffle-popover img')).not.toBeNull();
   });
 });

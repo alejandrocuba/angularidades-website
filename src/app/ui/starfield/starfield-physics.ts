@@ -12,6 +12,8 @@ export class StarfieldPhysics {
 
   readonly targetMouse = { x: 0.0, y: 0.0 };
   readonly currentMouse = { x: 0.0, y: 0.0 };
+  readonly targetParallax = { x: 0.0, y: 0.0 };
+  readonly currentParallax = { x: 0.0, y: 0.0 };
   readonly mouseVelocity = { x: 0.0, y: 0.0 };
   targetCalmStrength = 0.0;
   currentCalmStrength = 0.0;
@@ -87,5 +89,14 @@ export class StarfieldPhysics {
     this.mouseVelocity.y += (instVy - this.mouseVelocity.y) * 0.22;
 
     this.currentCalmStrength += (this.targetCalmStrength - this.currentCalmStrength) * 0.08;
+    this.currentParallax.x += (this.targetParallax.x - this.currentParallax.x) * 0.07;
+    this.currentParallax.y += (this.targetParallax.y - this.currentParallax.y) * 0.07;
+  }
+
+  isParallaxSettling(): boolean {
+    return (
+      Math.abs(this.targetParallax.x - this.currentParallax.x) > 0.002 ||
+      Math.abs(this.targetParallax.y - this.currentParallax.y) > 0.002
+    );
   }
 }

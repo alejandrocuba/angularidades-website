@@ -27,15 +27,17 @@ export class StarfieldPointerManager {
       this.physics.targetCalmStrength = 1.0;
       this.lastInteractionTime = performance.now();
 
-      const pageX =
-        'touches' in e && e.touches.length > 0 ? e.touches[0].pageX : (e as MouseEvent).pageX;
-      const pageY =
-        'touches' in e && e.touches.length > 0 ? e.touches[0].pageY : (e as MouseEvent).pageY;
+      const clientX =
+        'touches' in e && e.touches.length > 0 ? e.touches[0].clientX : (e as MouseEvent).clientX;
+      const clientY =
+        'touches' in e && e.touches.length > 0 ? e.touches[0].clientY : (e as MouseEvent).clientY;
 
       const { canvasRect, aspect } = this.getContext();
-      const coords = this.physics.convertPointerToNDC(pageX, pageY, canvasRect, aspect);
+      const coords = this.physics.convertPointerToNDC(clientX, clientY, canvasRect, aspect);
       this.physics.targetMouse.x = coords.aspectX;
       this.physics.targetMouse.y = coords.ndcY;
+      this.physics.targetParallax.x = coords.ndcX;
+      this.physics.targetParallax.y = coords.ndcY;
 
       if (this.physics.currentCalmStrength <= 0.01) {
         this.physics.currentMouse.x = this.physics.targetMouse.x;
@@ -53,21 +55,26 @@ export class StarfieldPointerManager {
       if (target?.closest('button, a, input, textarea, select, canvas, [role="button"]')) return;
 
       this.lastInteractionTime = performance.now();
-      const pageX =
-        'touches' in e && e.touches.length > 0 ? e.touches[0].pageX : (e as MouseEvent).pageX;
-      const pageY =
-        'touches' in e && e.touches.length > 0 ? e.touches[0].pageY : (e as MouseEvent).pageY;
-      if (pageX === undefined || pageY === undefined) return;
+      const clientX =
+        'touches' in e && e.touches.length > 0 ? e.touches[0].clientX : (e as MouseEvent).clientX;
+      const clientY =
+        'touches' in e && e.touches.length > 0 ? e.touches[0].clientY : (e as MouseEvent).clientY;
+      if (clientX === undefined || clientY === undefined) return;
 
       const ctx = this.getContext();
       ctx.updateRect();
       const w = ctx.canvasRect.width || ctx.width || 1;
       const h = ctx.canvasRect.height || ctx.height || 1;
-      const relX = pageX - ctx.canvasRect.left;
-      const relY = pageY - ctx.canvasRect.top;
+      const relX = clientX - ctx.canvasRect.left;
+      const relY = clientY - ctx.canvasRect.top;
 
       if (relX >= -100 && relX <= w + 100 && relY >= -100 && relY <= h + 100) {
-        const coords = this.physics.convertPointerToNDC(pageX, pageY, ctx.canvasRect, ctx.aspect);
+        const coords = this.physics.convertPointerToNDC(
+          clientX,
+          clientY,
+          ctx.canvasRect,
+          ctx.aspect
+        );
         this.physics.engageGravity(coords.aspectX, coords.ndcY);
       }
     };
@@ -79,6 +86,8 @@ export class StarfieldPointerManager {
 
     const onPointerLeave = () => {
       this.physics.targetCalmStrength = 0.0;
+      this.physics.targetParallax.x = 0.0;
+      this.physics.targetParallax.y = 0.0;
       this.physics.releaseGravity();
     };
 

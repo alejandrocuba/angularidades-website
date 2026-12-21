@@ -1,6 +1,5 @@
 import { CanvasRect, CleanupRegistry } from './starfield.model';
 import { StarfieldPhysics } from './starfield-physics';
-import { StarfieldMeteorManager } from './starfield-meteor';
 import { StarfieldPowerManager } from './starfield-power';
 import { generateStarfieldGeometry } from './starfield-generator';
 import { StarfieldEngine } from './starfield-engine';
@@ -8,7 +7,6 @@ import { StarfieldPointerManager } from './starfield-pointer';
 
 export class StarfieldRuntime {
   private readonly physics = new StarfieldPhysics();
-  private readonly meteors = new StarfieldMeteorManager();
   private readonly engine = new StarfieldEngine();
   private pointer!: StarfieldPointerManager;
 
@@ -68,8 +66,7 @@ export class StarfieldRuntime {
     this.aspect = this.width / this.height;
 
     const dpr = this.power.getOptimalPixelRatio(this.width);
-    const { geometry, candidates } = generateStarfieldGeometry(this.width, this.aspect, THREE);
-    this.meteors.setCandidates(candidates);
+    const geometry = generateStarfieldGeometry(this.width, this.aspect, THREE);
 
     const initialized = this.engine.init(
       canvas,
@@ -78,7 +75,6 @@ export class StarfieldRuntime {
       this.aspect,
       dpr,
       geometry,
-      this.meteors,
       THREE
     );
     if (!initialized) return false;
@@ -119,33 +115,11 @@ export class StarfieldRuntime {
     const g = this.physics.gravityState;
     const isBlackHoleActive = g.currentStrength > 0.005 || g.isHolding;
 
-    if (
-      !this.meteors.isMeteorActive &&
-      !isBlackHoleActive &&
-      this.isIntersecting &&
-      now >= this.meteors.nextMeteorTime
-    ) {
-      this.meteors.spawnMeteor(now, this.aspect);
-    }
-
-    if (this.meteors.isMeteorActive) {
-      const elapsed = (now - this.meteors.meteorStartTime) * 0.001;
-      const progress = elapsed / this.meteors.meteorDuration;
-      if (progress >= 1.0) {
-        this.meteors.isMeteorActive = false;
-        if (this.meteors.meteorMesh) this.meteors.meteorMesh.visible = false;
-        if (this.meteors.meteorHeadMesh) this.meteors.meteorHeadMesh.visible = false;
-        this.meteors.scheduleNextMeteor(now);
-      } else {
-        this.meteors.updateMeteorGeometry(progress);
-      }
-    }
-
     const isInteracting =
       now - this.pointer.lastInteraction < 1800 ||
       this.physics.targetCalmStrength > 0.05 ||
-      isBlackHoleActive ||
-      this.meteors.isMeteorActive;
+      this.physics.isParallaxSettling() ||
+      isBlackHoleActive;
 
     const targetInterval = this.power.getTargetFrameInterval(isInteracting);
     const deltaFrame = now - this.lastFrameTime;
@@ -165,8 +139,8 @@ export class StarfieldRuntime {
     if (!this.hostEl) return;
     const r = this.hostEl.getBoundingClientRect();
     this.canvasRect = {
-      left: r.left + (window.scrollX || 0),
-      top: r.top + (window.scrollY || 0),
+      left: r.left,
+      top: r.top,
       width: r.width,
       height: r.height
     };
@@ -231,6 +205,6 @@ export class StarfieldRuntime {
     for (const cleanup of this.unregisterCleanups) cleanup();
     this.unregisterCleanups = [];
     this.canvas?.classList.remove('is-ready');
-    this.engine.dispose(this.meteors);
+    this.engine.dispose();
   }
 }

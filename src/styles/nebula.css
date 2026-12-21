@@ -30,6 +30,15 @@
     );
 }
 
+.starfield-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-color: rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
 .starfield-canvas,
 .starfield-canvas-snapshot {
   position: absolute;

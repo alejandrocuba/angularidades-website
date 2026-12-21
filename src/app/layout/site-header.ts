@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -6,10 +7,13 @@ import {
   inject,
   viewChild
 } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter } from 'rxjs';
 import { LanguageStore } from '../i18n/language';
 import { LocalizedSection } from '../i18n/localized-routes';
 import { BrandIcon } from '../ui/icons/brand-icons';
+import { SlidingIndicatorController } from '../ui/sliding-indicator/sliding-indicator';
 
 interface NavItem {
   section: Exclude<LocalizedSection, 'episode'>;
@@ -46,7 +50,12 @@ interface NavItem {
         </a>
 
         <nav class="site-nav" [attr.aria-label]="lang.t().nav.primaryLabel">
-          <ul class="hidden items-center gap-1 md:flex" role="list">
+          <ul
+            #desktopList
+            class="relative hidden items-center gap-1 md:flex"
+            role="list"
+            (mouseleave)="syncIndicatorToActive()"
+          >
             @for (item of navItems(); track item.section) {
               <li>
                 <a
@@ -56,30 +65,29 @@ interface NavItem {
                   [routerLinkActiveOptions]="{ exact: item.exact }"
                   #rla="routerLinkActive"
                   [attr.aria-current]="rla.isActive ? 'page' : null"
+                  (mouseenter)="indicator.moveTo($event.currentTarget, 10)"
+                  (focus)="indicator.moveTo($event.currentTarget, 10)"
                 >
                   {{ item.label }}
                 </a>
               </li>
             }
+            <li
+              class="nav-sliding-indicator"
+              [class.is-animated]="indicator.ready()"
+              aria-hidden="true"
+              [style.opacity]="indicator.visible() ? 1 : 0"
+              [style.inline-size.px]="indicator.width()"
+              [style.transform]="'translateX(' + indicator.left() + 'px)'"
+            ></li>
           </ul>
-
-          <button
-            type="button"
-            (click)="switchLanguage()"
-            class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 text-xs font-bold tracking-wider text-[var(--accent-gold)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer"
-            [attr.aria-label]="
-              lang.locale() === 'es' ? 'EN — Switch to English' : 'ES — Cambiar a español'
-            "
-          >
-            {{ lang.t().nav.switchLanguage }}
-          </button>
 
           <button
             type="button"
             popovertarget="mobile-site-menu"
             popovertargetaction="toggle"
             aria-controls="mobile-site-menu"
-            class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 text-sm font-semibold text-[var(--ink-primary)] md:hidden cursor-pointer"
+            class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-[var(--ink-primary)] md:hidden cursor-pointer"
           >
             <app-icon name="menu" [size]="18" />
             <span>{{ lang.t().nav.menu }}</span>
@@ -117,8 +125,10 @@ export class SiteHeader {
   protected readonly lang = inject(LanguageStore);
   private readonly router = inject(Router);
   private readonly mobileMenu = viewChild<ElementRef<HTMLElement>>('mobileMenu');
+  private readonly desktopList = viewChild<ElementRef<HTMLElement>>('desktopList');
 
-  protected readonly nextLang = computed(() => this.lang.oppositeLocale());
+  protected readonly indicator = new SlidingIndicatorController();
+
   protected readonly navItems = computed<NavItem[]>(() => {
     const nav = this.lang.t().nav;
     return [
@@ -134,11 +144,29 @@ export class SiteHeader {
     ];
   });
 
-  protected switchLanguage(): void {
-    const target = this.nextLang();
-    const nextUrl = this.lang.switchLocaleUrl(this.router.url, target);
-    this.lang.setLocale(target, true);
-    void this.router.navigateByUrl(nextUrl);
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => this.syncIndicatorToActive());
+        }
+      });
+
+    afterNextRender(() => {
+      this.syncIndicatorToActive();
+    });
+  }
+
+  protected syncIndicatorToActive(): void {
+    this.indicator.syncToActive(
+      this.desktopList()?.nativeElement,
+      'a.nav-link[aria-current="page"]',
+      10
+    );
   }
 
   protected closeMobileMenu(): void {

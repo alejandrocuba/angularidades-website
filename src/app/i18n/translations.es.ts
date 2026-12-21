@@ -6,7 +6,7 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
     tagline: 'Conversaciones alrededor de Angular en español',
     homeTitle: 'Angularidades | Episodios, invitados y mapa de la comunidad Angular',
     homeDescription:
-      'Explora todos los episodios del podcast Angularidades. Busca por tema, invitado o país en el globo interactivo.',
+      'Podcast con invitados hispanohablantes compartiendo aprendizajes para desarrolladores Angular. Busca episodios por tema, invitado o país.',
     cliTitle: 'angularidades-cli | Automatización del podcast Angularidades',
     cliDescription:
       'Herramienta CLI para planificar, estructurar, validar y publicar episodios de Angularidades en YouTube.',
@@ -29,28 +29,26 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
     primaryLabel: 'Navegación principal'
   },
   archive: {
-    heroTitle: 'Archivo de episodios',
-    heroSubtitle: 'Conversaciones alrededor de Angular en español',
+    heroTitle: 'Un podcast sobre Angular en español.',
+    heroSubtitle:
+      'Conversaciones con Google Developer Experts, ingenieros frontend, arquitectos de software y voces de la comunidad hispanohablante.',
     searchLabel: 'Buscar episodios, invitados o países',
-    searchPlaceholder: 'Buscar por tema, número, invitado o país...',
+    searchPlaceholder: 'Buscar por tema, invitado o país...',
     clearSearch: 'Limpiar búsqueda',
     shuffle: 'Aleatorio',
     shuffleTitle: 'Episodio al azar',
     watchEpisode: 'Ver episodio',
     anotherRandom: 'Otro al azar',
     closePopover: 'Cerrar',
-    resultsCount: 'episodios',
-    tabEpisodes: 'Episodios',
-    tabGlobe: 'Mapa global',
-    expandDescription: 'Ver descripción',
-    collapseDescription: 'Ocultar descripción',
     openEpisode: 'Abrir episodio',
-    loadMore: 'Cargar más episodios',
+    loadMore: 'Ver más',
+    scrollForMore: 'Desliza para ver más episodios',
     noResults: 'No se encontraron episodios con ese criterio.',
     resetFilters: 'Restablecer filtros',
     locationFilterPrefix: 'Ubicación:',
     clearLocationFilter: 'Quitar filtro de ubicación',
-    noDescription: 'Descripción disponible en la ficha del episodio.',
+    allTopics: 'Todos',
+    topicsLabel: 'Filtrar por tema',
     guestsLabel: 'Invitados:'
   },
   globe: {
@@ -80,7 +78,7 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
     notFoundBody: 'El número de episodio solicitado no existe en el archivo actual.'
   },
   cli: {
-    eyebrow: 'Open Source Tooling',
+    eyebrow: 'Herramienta de publicación de episodios',
     title: 'angularidades-cli',
     subtitle:
       'La herramienta de línea de comandos que impulsa la planificación, postproducción y publicación de cada episodio de Angularidades.',
@@ -94,11 +92,11 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
         desc: 'Crea la estructura de carpetas del episodio y descarga subtítulos iniciales desde YouTube.'
       },
       {
-        cmd: 'angularidades doctor latest',
+        cmd: 'angularidades doctor <episode>',
         desc: 'Ejecuta diagnósticos de conectividad, credenciales OAuth2 y alineación de metadatos.'
       },
       {
-        cmd: 'angularidades publish latest --dry-run',
+        cmd: 'angularidades publish <episode> --dry-run',
         desc: 'Previsualiza el payload exacto antes de sincronizar títulos, notas y transcripciones.'
       },
       {
@@ -128,8 +126,10 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
       'Llega directamente a desarrolladores senior, arquitectos frontend y líderes técnicos hispanohablantes que construyen productos con Angular cada día.',
     metrics: {
       episodesLabel: 'Episodios publicados',
-      guestsLabel: 'Invitados de la comunidad',
-      countriesLabel: 'Países representados'
+      viewsRange: '150-1.2K',
+      viewsLabel: 'Vistas promedio en YouTube',
+      durationRange: '45-60m',
+      durationLabel: 'Duración técnica promedio'
     },
     formatsTitle: 'Formatos de patrocinio',
     formats: [
@@ -170,17 +170,16 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
     ctaTitle: 'Hablemos de tu próximo lanzamiento',
     ctaDesc:
       'Escríbeme con tus objetivos y fechas clave para armar una propuesta a medida para tu equipo.',
-    ctaEmail: 'Enviar correo',
     ctaLinkedin: 'Conectar en LinkedIn'
   },
   about: {
-    eyebrow: 'Historia y tecnología',
-    title: 'Sobre Angularidades',
+    eyebrow: 'El podcast',
+    title: 'Acerca de Angularidades',
     subtitle:
       'Un espacio abierto para conversar sin prisa sobre ingeniería frontend, arquitectura y comunidad Angular en español.',
     originTitle: 'Cómo empezó todo',
     originBody:
-      'Angularidades nació con una idea simple: documentar conversaciones honestas entre quienes construyen la comunidad de Angular en español. Desde contribuidores del core hasta ingenieros resolviendo retos en producción, cada episodio busca compartir criterio técnico práctico más allá del changelog.',
+      'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
     launchLabel: 'Primer episodio publicado',
     hostTitle: 'El host',
     hostRole: 'Principal Frontend Engineer y Google Developer Expert en Angular',

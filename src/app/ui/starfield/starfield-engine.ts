@@ -1,7 +1,6 @@
 import type * as THREE_TYPES from 'three';
 import { starfieldFragmentShader, starfieldVertexShader } from './starfield-shaders';
 import { StarfieldPhysics } from './starfield-physics';
-import { StarfieldMeteorManager } from './starfield-meteor';
 
 export class StarfieldEngine {
   private renderer: THREE_TYPES.WebGLRenderer | null = null;
@@ -23,7 +22,6 @@ export class StarfieldEngine {
     aspect: number,
     dpr: number,
     geometry: THREE_TYPES.BufferGeometry,
-    meteors: StarfieldMeteorManager,
     THREE: typeof THREE_TYPES
   ): boolean {
     try {
@@ -60,6 +58,7 @@ export class StarfieldEngine {
         uTime: { value: 0 },
         uMouse: { value: new THREE.Vector2(0, 0) },
         uMouseVelocity: { value: new THREE.Vector2(0, 0) },
+        uParallax: { value: new THREE.Vector2(0, 0) },
         uMouseRadius: { value: width < 768 ? 0.48 : 0.6 },
         uCalmStrength: { value: 0.0 },
         uGravityPos: { value: new THREE.Vector2(0, 0) },
@@ -75,9 +74,6 @@ export class StarfieldEngine {
 
     this.points = new THREE.Points(this.geometry, this.material);
     this.scene.add(this.points);
-
-    meteors.initMeshes(THREE, this.scene);
-    meteors.scheduleNextMeteor(performance.now() - 500);
 
     this.startTime = performance.now();
     this.renderer.render(this.scene, this.camera);
@@ -107,6 +103,11 @@ export class StarfieldEngine {
     };
     uMouseVel?.set?.(physics.mouseVelocity.x, physics.mouseVelocity.y);
 
+    const uParallax = this.material.uniforms['uParallax']?.value as {
+      set: (x: number, y: number) => void;
+    };
+    uParallax?.set?.(physics.currentParallax.x, physics.currentParallax.y);
+
     this.material.uniforms['uCalmStrength'].value = physics.currentCalmStrength;
   }
 
@@ -132,14 +133,13 @@ export class StarfieldEngine {
     this.render();
   }
 
-  dispose(meteors: StarfieldMeteorManager): void {
+  dispose(): void {
     this.geometry?.dispose();
     this.material?.dispose();
     if (this.points && this.scene) this.scene.remove(this.points);
     this.geometry = null;
     this.material = null;
     this.points = null;
-    meteors.dispose();
     if (this.renderer) {
       this.renderer.dispose();
       this.renderer.forceContextLoss();

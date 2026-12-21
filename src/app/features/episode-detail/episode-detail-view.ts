@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { EpisodesRepository } from '../../data/episodes';
+import { EpisodesRepository, formatEpisodeTitle } from '../../data/episodes';
 import { PODCAST_LINKS } from '../../data/podcast-meta';
 import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../../ui/icons/brand-icons';
@@ -13,74 +13,91 @@ import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (episode(); as ep) {
-      <article class="flex flex-col gap-5">
-        <div class="flex items-center justify-between gap-3">
-          <a
-            [routerLink]="lang.routeFor('home')"
-            class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-shell)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-secondary)] no-underline hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-          >
-            <span>&larr;</span>
-            <span>{{ lang.t().detail.backToArchive }}</span>
-          </a>
-
+      <article class="mx-auto flex w-full max-w-4xl flex-col gap-8 py-4 sm:py-6">
+        <!-- Top Bar: #slug badge (matching Home) + Prev/Next on the right (no divider line) -->
+        <nav
+          class="flex flex-wrap items-center justify-between gap-3"
+          [attr.aria-label]="lang.t().detail.episodePrefix"
+        >
           <span
-            class="rounded-full bg-[var(--brand-orange)] px-3 py-1 text-xs font-extrabold text-[var(--ink-on-brand)] tabular-meta"
+            class="rounded-md bg-[var(--brand-orange)] px-2.5 py-1 text-xs font-bold text-[var(--ink-on-brand)] tabular-meta"
           >
-            {{ lang.t().detail.episodePrefix }} #{{ ep.slug }}
+            #{{ ep.slug }}
           </span>
-        </div>
 
-        <section class="obsidian-panel p-4 sm:p-6">
-          <header class="mb-4">
-            @if (ep.publishedAt) {
-              <p class="m-0 text-xs font-medium text-[var(--ink-muted)] tabular-meta">
-                {{ lang.t().detail.publishedOn }}
-                <time [attr.datetime]="ep.publishedAt">
-                  {{ ep.publishedAt | episodeDate: lang.locale() }}
-                </time>
-              </p>
+          <div class="flex items-center gap-4">
+            @if (adjacent().previous; as prev) {
+              <a
+                [routerLink]="lang.routeFor('episode', prev.slug)"
+                class="indicator-action inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-medium no-underline"
+              >
+                <span aria-hidden="true">&larr;</span>
+                <span>{{ lang.t().detail.previousEpisode }}</span>
+              </a>
             }
 
-            <h1
-              class="mt-1.5 mb-0 text-xl font-extrabold tracking-tight text-[var(--ink-primary)] sm:text-3xl"
-            >
-              {{ displayTitle() }}
-            </h1>
+            @if (adjacent().next; as nextEp) {
+              <a
+                [routerLink]="lang.routeFor('episode', nextEp.slug)"
+                class="indicator-action inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-medium no-underline"
+              >
+                <span>{{ lang.t().detail.nextEpisode }}</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            }
+          </div>
+        </nav>
 
-            @if (ep.guests.length > 0 || ep.locations.length > 0) {
-              <div class="mt-3 flex flex-wrap items-center gap-2">
+        <!-- Frameless Episode Header + Platform Actions Above the Player -->
+        <header class="flex flex-col gap-4">
+          @if (ep.publishedAt) {
+            <p class="m-0 text-sm text-[var(--ink-muted)] tabular-meta">
+              {{ lang.t().detail.publishedOn }}
+              <time [attr.datetime]="ep.publishedAt">
+                {{ ep.publishedAt | episodeDate: lang.locale() }}
+              </time>
+            </p>
+          }
+
+          <h1
+            class="m-0 text-3xl font-extrabold leading-[1.1] tracking-[-0.02em] text-[var(--ink-primary)] sm:text-4xl"
+          >
+            {{ displayTitle() }}
+          </h1>
+
+          @if (ep.guests.length > 0 || ep.locations.length > 0) {
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              @if (ep.guests.length > 0) {
+                <span class="text-[var(--ink-muted)]">{{ guestsHeading() }}</span>
                 @for (guest of ep.guests; track guest) {
-                  <span
-                    class="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2.5 py-1 text-xs font-medium text-[var(--ink-primary)]"
-                  >
-                    {{ guest }}
-                  </span>
-                }
-                @for (loc of ep.locations; track loc.country) {
                   <a
                     [routerLink]="lang.routeFor('home')"
-                    [queryParams]="{ location: loc.country }"
-                    class="rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-gold)] no-underline hover:bg-[var(--surface-hover)]"
+                    [queryParams]="{ q: guest }"
+                    class="indicator-action inline-flex min-h-9 items-center font-semibold text-[var(--ink-primary)] no-underline"
                   >
-                    {{ loc.country }}
+                    {{ guest }}
                   </a>
                 }
-              </div>
-            }
-          </header>
+              }
 
-          <app-youtube-facade
-            [videoId]="ep.videoId"
-            [title]="displayTitle()"
-            [playLabel]="lang.t().detail.playVideoLabel"
-          />
+              @for (loc of ep.locations; track loc.country) {
+                <a
+                  [routerLink]="lang.routeFor('home')"
+                  [queryParams]="{ location: loc.country }"
+                  class="indicator-action inline-flex min-h-9 items-center font-semibold text-[var(--accent-gold)] no-underline"
+                >
+                  {{ loc.country }}
+                </a>
+              }
+            </div>
+          }
 
-          <div class="mt-4 flex flex-wrap items-center gap-2.5">
+          <div class="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2">
             <a
               [href]="ep.youtubeUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--brand-orange)] px-4 py-2 text-sm font-bold text-[var(--ink-on-brand)] no-underline hover:bg-[var(--brand-orange-hover)]"
+              class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--brand-orange)] px-4 py-2 text-sm font-bold text-[var(--ink-on-brand)] no-underline transition-colors hover:bg-[var(--brand-orange-hover)]"
             >
               <app-icon name="youtube" [size]="18" />
               <span>{{ lang.t().detail.watchOnYoutube }}</span>
@@ -90,7 +107,7 @@ import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
               [href]="ep.spotifyUrl || links.spotify"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-4 py-2 text-sm font-semibold text-[var(--ink-primary)] no-underline hover:border-[var(--border-strong)]"
+              class="indicator-action inline-flex min-h-11 items-center gap-2 px-1 text-sm font-medium no-underline"
             >
               <app-icon name="spotify" [size]="18" />
               <span>{{ lang.t().detail.listenOnSpotify }}</span>
@@ -100,73 +117,46 @@ import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
               [href]="links.apple"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-4 py-2 text-sm font-semibold text-[var(--ink-primary)] no-underline hover:border-[var(--border-strong)]"
+              class="indicator-action inline-flex min-h-11 items-center gap-2 px-1 text-sm font-medium no-underline"
             >
               <app-icon name="apple" [size]="18" />
               <span>{{ lang.t().detail.listenOnApple }}</span>
             </a>
           </div>
-        </section>
+        </header>
 
+        <!-- Video Facade -->
+        <app-youtube-facade
+          [videoId]="ep.videoId"
+          [title]="displayTitle()"
+          [playLabel]="lang.t().detail.playVideoLabel"
+        />
+
+        <!-- Frameless Episode Notes -->
         @if (ep.description) {
-          <section class="obsidian-panel p-4 sm:p-6">
-            <h2 class="mt-0 mb-3 text-base font-bold text-[var(--accent-gold)]">
+          <section class="reveal-on-scroll border-t border-[var(--border-hairline)] pt-8 pb-4">
+            <h2 class="mt-0 mb-4 text-lg font-bold tracking-tight text-[var(--ink-primary)]">
               {{ lang.t().detail.descriptionTitle }}
             </h2>
             <p
-              class="m-0 max-w-[65ch] whitespace-pre-line text-sm leading-relaxed text-[var(--ink-secondary)]"
+              class="m-0 max-w-[65ch] whitespace-pre-line text-base leading-relaxed text-[var(--ink-secondary)]"
             >
               {{ ep.description }}
             </p>
           </section>
         }
-
-        <nav
-          class="grid grid-cols-1 gap-3 sm:grid-cols-2"
-          [attr.aria-label]="lang.t().detail.episodePrefix"
-        >
-          @if (adjacent().previous; as prev) {
-            <a
-              [routerLink]="lang.routeFor('episode', prev.slug)"
-              class="obsidian-panel flex flex-col gap-1 p-4 no-underline transition-colors hover:border-[var(--border-strong)]"
-            >
-              <span class="text-xs font-semibold text-[var(--ink-muted)]">
-                &larr; {{ lang.t().detail.previousEpisode }} (#{{ prev.slug }})
-              </span>
-              <span class="text-sm font-bold text-[var(--ink-primary)]">
-                {{ lang.locale() === 'en' && prev.titleEn ? prev.titleEn : prev.title }}
-              </span>
-            </a>
-          } @else {
-            <div></div>
-          }
-
-          @if (adjacent().next; as nextEp) {
-            <a
-              [routerLink]="lang.routeFor('episode', nextEp.slug)"
-              class="obsidian-panel flex flex-col gap-1 p-4 text-end no-underline transition-colors hover:border-[var(--border-strong)]"
-            >
-              <span class="text-xs font-semibold text-[var(--ink-muted)]">
-                {{ lang.t().detail.nextEpisode }} (#{{ nextEp.slug }}) &rarr;
-              </span>
-              <span class="text-sm font-bold text-[var(--ink-primary)]">
-                {{ lang.locale() === 'en' && nextEp.titleEn ? nextEp.titleEn : nextEp.title }}
-              </span>
-            </a>
-          }
-        </nav>
       </article>
     } @else {
-      <section class="obsidian-panel p-8 text-center">
-        <h1 class="mt-0 text-2xl font-extrabold text-[var(--ink-primary)]">
+      <section class="mx-auto max-w-2xl py-16 text-center">
+        <h1 class="mt-0 text-3xl font-extrabold text-[var(--ink-primary)]">
           {{ lang.t().detail.notFoundTitle }}
         </h1>
-        <p class="mt-2 text-sm text-[var(--ink-secondary)]">
+        <p class="mt-3 text-base text-[var(--ink-secondary)]">
           {{ lang.t().detail.notFoundBody }}
         </p>
         <a
           [routerLink]="lang.routeFor('home')"
-          class="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[var(--brand-orange)] px-4 py-2 text-sm font-bold text-[var(--ink-on-brand)] no-underline"
+          class="mt-6 inline-flex min-h-11 items-center rounded-lg bg-[var(--brand-orange)] px-5 py-2 text-sm font-bold text-[var(--ink-on-brand)] no-underline hover:bg-[var(--brand-orange-hover)]"
         >
           {{ lang.t().detail.backToArchive }}
         </a>
@@ -188,9 +178,18 @@ export class EpisodeDetailView {
       : { previous: null, next: null }
   );
 
+  protected readonly guestsHeading = computed(() => {
+    const count = this.episode()?.guests.length ?? 0;
+    if (this.lang.locale() === 'es') {
+      return count === 1 ? 'Invitado:' : 'Invitados:';
+    }
+    return count === 1 ? 'Guest:' : 'Guests:';
+  });
+
   protected readonly displayTitle = computed(() => {
     const ep = this.episode();
     if (!ep) return '';
-    return this.lang.locale() === 'en' && ep.titleEn ? ep.titleEn : ep.title;
+    const raw = this.lang.locale() === 'en' && ep.titleEn ? ep.titleEn : ep.title;
+    return formatEpisodeTitle(raw);
   });
 }

@@ -89,7 +89,7 @@
   inline-size: 100%;
   max-inline-size: var(--max-w);
   margin-inline: auto;
-  padding-block: clamp(1rem, 2.5cqi, 1.75rem);
+  padding-block: clamp(0.75rem, 2cqi, 1.25rem);
   padding-inline: clamp(1rem, 3cqi, 2rem);
 }
 
@@ -97,6 +97,27 @@
   background-color: var(--surface-shell);
   border: 1px solid var(--border-subtle);
   border-radius: 1rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes scrollReveal {
+      from {
+        opacity: 0;
+        transform: translateY(32px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal-on-scroll {
+      animation: scrollReveal auto linear backwards;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 90%;
+    }
+  }
 }
 
 @media (forced-colors: active) {

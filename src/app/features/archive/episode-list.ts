@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -12,29 +13,33 @@ import {
   signal,
   viewChild
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { auditTime } from 'rxjs';
 import { Episode } from '../../data/episode.model';
+import { buildYoutubeThumbnailUrl, formatEpisodeTitle } from '../../data/episodes';
 import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
 
-const BATCH_SIZE = 18;
+const INITIAL_BATCH = 8;
+const LOAD_MORE_STEP = 8;
 
 @Component({
   selector: 'app-episode-list',
-  imports: [RouterLink, CdkScrollable, BrandIcon, EpisodeDatePipe],
+  imports: [RouterLink, CdkScrollable, EpisodeDatePipe, BrandIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
       #scrollContainer
       cdkScrollable
-      class="episode-feed-viewport obsidian-panel max-h-[68dvh] overflow-y-auto"
+      class="episode-feed-viewport overflow-y-auto"
+      [class.has-scroll-top]="canScrollUp()"
+      [class.has-scroll-bottom]="canScrollDown()"
     >
       @if (episodes().length === 0) {
-        <div class="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center">
+        <div class="flex flex-col items-center justify-center gap-3 px-4 py-12 text-center">
           <p class="m-0 text-sm text-[var(--ink-secondary)]">{{ lang.t().archive.noResults }}</p>
           <button
             type="button"
@@ -47,87 +52,58 @@ const BATCH_SIZE = 18;
       } @else {
         <ul class="m-0 list-none p-0" role="list">
           @for (ep of visibleEpisodes(); track ep.slug) {
-            <li class="episode-row px-4 py-3.5 sm:px-5 sm:py-4">
-              <article class="flex flex-col gap-2">
-                <div class="flex items-start justify-between gap-3">
-                  <div class="min-w-0 flex-1">
-                    <div
-                      class="mb-1 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-muted)] tabular-meta"
+            <li class="episode-row px-2 py-4 sm:px-3 sm:py-5">
+              <article class="flex items-center justify-between gap-4">
+                <div class="min-w-0 flex-1">
+                  <div
+                    class="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-muted)] tabular-meta"
+                  >
+                    <span
+                      class="rounded-md bg-[var(--brand-orange)] px-2 py-0.5 font-bold text-[var(--ink-on-brand)]"
                     >
+                      #{{ ep.slug }}
+                    </span>
+                    @if (ep.publishedAt) {
+                      <time [attr.datetime]="ep.publishedAt">
+                        {{ ep.publishedAt | episodeDate: lang.locale() }}
+                      </time>
+                    }
+                    @for (loc of ep.locations; track loc.country) {
                       <span
-                        class="rounded-md bg-[var(--brand-orange)] px-2 py-0.5 font-bold text-[var(--ink-on-brand)]"
+                        class="rounded-md border border-[var(--border-subtle)] px-2 py-0.5 text-[0.7rem] text-[var(--accent-gold)]"
                       >
-                        #{{ ep.slug }}
+                        {{ loc.country }}
                       </span>
-                      @if (ep.publishedAt) {
-                        <time [attr.datetime]="ep.publishedAt">
-                          {{ ep.publishedAt | episodeDate: lang.locale() }}
-                        </time>
-                      }
-                      @for (loc of ep.locations; track loc.country) {
-                        <span
-                          class="rounded-md border border-[var(--border-subtle)] px-2 py-0.5 text-[0.7rem] text-[var(--accent-gold)]"
-                        >
-                          {{ loc.country }}
-                        </span>
-                      }
-                    </div>
-
-                    <h2 class="m-0 text-base font-bold leading-snug sm:text-[1.0625rem]">
-                      <a
-                        [routerLink]="lang.routeFor('episode', ep.slug)"
-                        class="text-[var(--ink-primary)] no-underline hover:text-[var(--accent-gold)]"
-                      >
-                        {{ lang.locale() === 'en' && ep.titleEn ? ep.titleEn : ep.title }}
-                      </a>
-                    </h2>
-
-                    @if (ep.guests.length > 0) {
-                      <p class="mt-1 mb-0 text-xs text-[var(--ink-secondary)]">
-                        {{ lang.t().archive.guestsLabel }} {{ ep.guests.join(', ') }}
-                      </p>
                     }
                   </div>
 
-                  <button
-                    type="button"
-                    (click)="toggleExpand(ep.slug)"
-                    [attr.aria-expanded]="isExpanded(ep.slug)"
-                    [attr.aria-label]="
-                      (isExpanded(ep.slug)
-                        ? lang.t().archive.collapseDescription
-                        : lang.t().archive.expandDescription) +
-                      ' #' +
-                      ep.slug
-                    "
-                    class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
-                  >
-                    <span
-                      class="inline-flex transition-transform duration-200"
-                      [class.rotate-180]="isExpanded(ep.slug)"
+                  <h2 class="m-0 text-base font-bold leading-snug sm:text-lg">
+                    <a
+                      [routerLink]="lang.routeFor('episode', ep.slug)"
+                      class="text-[var(--ink-primary)] no-underline transition-colors duration-150 hover:text-[var(--ink-pure)]"
                     >
-                      <app-icon name="chevron-down" [size]="18" />
-                    </span>
-                  </button>
+                      {{ displayTitle(ep) }}
+                    </a>
+                  </h2>
                 </div>
 
-                @if (isExpanded(ep.slug)) {
-                  <div
-                    class="mt-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-code)] p-3 text-xs leading-relaxed text-[var(--ink-secondary)]"
+                @if (thumbnailUrl(ep); as thumb) {
+                  <a
+                    [routerLink]="lang.routeFor('episode', ep.slug)"
+                    tabindex="-1"
+                    aria-hidden="true"
+                    class="block shrink-0 overflow-hidden rounded-lg"
                   >
-                    <p class="m-0 whitespace-pre-line">
-                      {{ ep.description || lang.t().archive.noDescription }}
-                    </p>
-                    <div class="mt-2.5 flex justify-end">
-                      <a
-                        [routerLink]="lang.routeFor('episode', ep.slug)"
-                        class="inline-flex items-center gap-1 font-semibold text-[var(--accent-gold)] no-underline hover:underline"
-                      >
-                        <span>{{ lang.t().archive.openEpisode }}</span>
-                        <app-icon name="arrow-up-right" [size]="14" />
-                      </a>
-                    </div>
-                  </div>
+                    <img
+                      [src]="thumb"
+                      alt=""
+                      width="160"
+                      height="90"
+                      loading="lazy"
+                      decoding="async"
+                      class="aspect-video w-28 object-cover transition-transform duration-200 hover:scale-105 sm:w-36"
+                    />
+                  </a>
                 }
               </article>
             </li>
@@ -135,11 +111,11 @@ const BATCH_SIZE = 18;
         </ul>
 
         @if (hasMore()) {
-          <div class="flex justify-center border-t border-[var(--border-hairline)] p-3">
+          <div class="flex justify-center py-4">
             <button
               type="button"
               (click)="loadMore()"
-              class="inline-flex min-h-11 items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-4 py-2 text-xs font-semibold text-[var(--accent-gold)] hover:border-[var(--border-strong)] cursor-pointer"
+              class="inline-flex min-h-11 items-center rounded-xl border border-[var(--border-subtle)] bg-black/30 px-5 py-2 text-xs font-semibold text-[var(--accent-gold)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer"
             >
               {{ lang.t().archive.loadMore }}
             </button>
@@ -147,6 +123,23 @@ const BATCH_SIZE = 18;
         }
       }
     </div>
+
+    @if (episodes().length > 0 && canScrollDown()) {
+      <div class="mt-2 flex justify-center">
+        <button
+          type="button"
+          (click)="scrollDownMore()"
+          class="indicator-action inline-flex min-h-11 items-center gap-2 px-3 text-xs font-medium tracking-[0.04em] cursor-pointer"
+        >
+          <app-icon
+            name="chevron-down"
+            [size]="15"
+            class="episode-scroll-cue-icon text-[var(--brand-orange)]"
+          />
+          <span>{{ lang.t().archive.scrollForMore }}</span>
+        </button>
+      </div>
+    }
   `
 })
 export class EpisodeList {
@@ -159,11 +152,13 @@ export class EpisodeList {
   private readonly scrollContainer = viewChild<ElementRef<HTMLElement>>('scrollContainer');
   private readonly scrollable = viewChild(CdkScrollable);
 
+  protected readonly canScrollUp = signal(false);
+  protected readonly canScrollDown = signal(false);
+
   private readonly visibleCount = linkedSignal({
     source: this.episodes,
-    computation: () => BATCH_SIZE
+    computation: () => INITIAL_BATCH
   });
-  private readonly expandedSlugs = signal<Set<string>>(new Set());
 
   protected readonly visibleEpisodes = computed(() =>
     this.episodes().slice(0, this.visibleCount())
@@ -172,14 +167,30 @@ export class EpisodeList {
   protected readonly hasMore = computed(() => this.visibleCount() < this.episodes().length);
 
   constructor() {
+    afterRenderEffect(() => {
+      this.episodes();
+      this.visibleCount();
+      this.updateScrollState();
+    });
+
     afterNextRender(() => {
+      this.updateScrollState();
+
+      const el = this.scrollContainer()?.nativeElement;
+      if (el && typeof ResizeObserver !== 'undefined') {
+        const observer = new ResizeObserver(() => this.updateScrollState());
+        observer.observe(el);
+        this.destroyRef.onDestroy(() => observer.disconnect());
+      }
+
       this.scrollable()
         ?.elementScrolled()
         .pipe(auditTime(60), takeUntilDestroyed(this.destroyRef))
         .subscribe(() => {
-          const el = this.scrollContainer()?.nativeElement;
-          if (!el || !this.hasMore()) return;
-          const remaining = el.scrollHeight - el.scrollTop - el.clientHeight;
+          this.updateScrollState();
+          const container = this.scrollContainer()?.nativeElement;
+          if (!container || !this.hasMore()) return;
+          const remaining = container.scrollHeight - container.scrollTop - container.clientHeight;
           if (remaining < 240) {
             this.loadMore();
           }
@@ -187,20 +198,40 @@ export class EpisodeList {
     });
   }
 
-  protected loadMore(): void {
-    this.visibleCount.update((c) => Math.min(c + BATCH_SIZE, this.episodes().length));
-  }
-
-  protected isExpanded(slug: string): boolean {
-    return this.expandedSlugs().has(slug);
-  }
-
-  protected toggleExpand(slug: string): void {
-    this.expandedSlugs.update((prev) => {
-      const next = new Set(prev);
-      if (next.has(slug)) next.delete(slug);
-      else next.add(slug);
-      return next;
+  protected scrollDownMore(): void {
+    const el = this.scrollContainer()?.nativeElement;
+    if (!el) return;
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollBy({
+      top: Math.max(200, Math.round(el.clientHeight * 0.75)),
+      behavior: reducedMotion ? 'auto' : 'smooth'
     });
+  }
+
+  private updateScrollState(): void {
+    const el = this.scrollContainer()?.nativeElement;
+    if (!el) {
+      this.canScrollUp.set(false);
+      this.canScrollDown.set(false);
+      return;
+    }
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    this.canScrollUp.set(el.scrollTop > 8);
+    this.canScrollDown.set(this.hasMore() || maxScroll - el.scrollTop > 12);
+  }
+
+  protected displayTitle(ep: Episode): string {
+    const raw = this.lang.locale() === 'en' && ep.titleEn ? ep.titleEn : ep.title;
+    return formatEpisodeTitle(raw);
+  }
+
+  protected thumbnailUrl(ep: Episode): string | null {
+    return buildYoutubeThumbnailUrl(ep.videoId, 'hqdefault');
+  }
+
+  protected loadMore(): void {
+    this.visibleCount.update((c) => Math.min(c + LOAD_MORE_STEP, this.episodes().length));
   }
 }

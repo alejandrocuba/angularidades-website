@@ -1,19 +1,22 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import episodesData from '../../content/episodes.yaml';
 import { Episode, EpisodesCatalog, GlobeLocationCluster } from './episode.model';
+import { matchesEpisodeTopic, TOPIC_FILTERS } from './episode-topics';
+
+export { TOPIC_FILTERS, type TopicFilter } from './episode-topics';
 
 const VIDEO_ID_PATTERN = /^[a-zA-Z0-9_-]{11}$/;
 
 const DATE_FORMATTERS: Record<'es' | 'en', Intl.DateTimeFormat> = {
   es: new Intl.DateTimeFormat('es-ES', {
     year: 'numeric',
-    month: 'short',
+    month: 'long',
     day: 'numeric',
     timeZone: 'UTC'
   }),
   en: new Intl.DateTimeFormat('en-US', {
     year: 'numeric',
-    month: 'short',
+    month: 'long',
     day: 'numeric',
     timeZone: 'UTC'
   })
@@ -119,10 +122,12 @@ export function getAdjacentEpisodes(
 export function filterEpisodes(
   episodes: readonly Episode[],
   query: string,
-  locationFilter: string | null
+  locationFilter: string | null,
+  topicId: string | null = null
 ): Episode[] {
   const q = normalizeSearchText(query);
   const loc = locationFilter ? normalizeSearchText(locationFilter) : null;
+  const topic = topicId ? (TOPIC_FILTERS.find((t) => t.id === topicId) ?? null) : null;
 
   return episodes.filter((ep) => {
     if (loc) {
@@ -130,6 +135,10 @@ export function filterEpisodes(
         (l) => normalizeSearchText(l.country) === loc || normalizeSearchText(l.city ?? '') === loc
       );
       if (!hasLocation) return false;
+    }
+
+    if (topic && !matchesEpisodeTopic(ep, topic, normalizeSearchText)) {
+      return false;
     }
 
     if (!q) return true;
@@ -212,6 +221,16 @@ export function getCatalogStats(episodes: readonly Episode[]): CatalogStats {
     guestCount: guests.size,
     countryCount: countries.size
   };
+}
+
+export function formatEpisodeTitle(title: string): string {
+  const withoutSuffix = title.split(/\s+[–—-]\s+/)[0].trim();
+  const thanksMatch = withoutSuffix.match(/^(.+?)\s+(?:thanks to|gracias a)\s+.+$/i);
+  if (thanksMatch) {
+    return thanksMatch[1].trim();
+  }
+  const guestMatch = withoutSuffix.match(/^(.+?)\s+(?:with|con)\s+.+$/i);
+  return guestMatch ? guestMatch[1].trim() : withoutSuffix;
 }
 
 export function formatEpisodeDate(isoDate: string, locale: 'es' | 'en'): string {
