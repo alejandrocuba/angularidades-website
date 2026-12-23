@@ -34,7 +34,7 @@ export function projectSphericalPoint(
     x: cx + x0 * radius,
     y: cy - y1 * radius,
     z: z1,
-    visible: z1 > 0.05
+    visible: z1 > 0.08
   };
 }
 

@@ -50,12 +50,29 @@ import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
 
         <!-- Frameless Episode Header + Platform Actions Above the Player -->
         <header class="flex flex-col gap-4">
-          @if (ep.publishedAt) {
-            <p class="m-0 text-sm text-[var(--ink-muted)] tabular-meta">
-              {{ lang.t().detail.publishedOn }}
-              <time [attr.datetime]="ep.publishedAt">
-                {{ ep.publishedAt | episodeDate: lang.locale() }}
-              </time>
+          @if (ep.recordedAt || ep.publishedAt) {
+            <p
+              class="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--ink-muted)] tabular-meta"
+            >
+              @if (ep.recordedAt) {
+                <span>
+                  {{ lang.t().detail.recordedOn }}
+                  <time [attr.datetime]="ep.recordedAt">
+                    {{ ep.recordedAt | episodeDate: lang.locale() }}
+                  </time>
+                </span>
+              }
+              @if (ep.recordedAt && ep.publishedAt) {
+                <span aria-hidden="true">·</span>
+              }
+              @if (ep.publishedAt) {
+                <span>
+                  {{ lang.t().detail.publishedOn }}
+                  <time [attr.datetime]="ep.publishedAt">
+                    {{ ep.publishedAt | episodeDate: lang.locale() }}
+                  </time>
+                </span>
+              }
             </p>
           }
 

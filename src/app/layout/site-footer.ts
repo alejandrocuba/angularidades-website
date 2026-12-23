@@ -10,54 +10,47 @@ import { BrandIcon } from '../ui/icons/brand-icons';
   imports: [BrandIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <footer class="relative z-10 bg-[var(--surface-shell)] py-5">
+    <footer class="relative z-10 bg-[var(--surface-shell)] py-6">
       <div
-        class="mx-auto flex max-w-[var(--max-w)] flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-8"
+        class="mx-auto flex max-w-[var(--max-w)] flex-wrap items-center justify-start gap-x-4 gap-y-2 px-4 sm:flex-nowrap sm:justify-between sm:px-8"
       >
-        <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
-          <p class="m-0 text-sm text-[var(--ink-muted)]">
-            &copy; {{ currentYear }} {{ lang.t().footer.rights }} · {{ lang.t().footer.tagline }}
-          </p>
+        <p class="order-3 m-0 basis-full text-sm text-[var(--ink-muted)] sm:order-1 sm:basis-auto">
+          &copy; {{ currentYear }} {{ lang.t().footer.rights }} · {{ lang.t().footer.tagline }}
+        </p>
 
-          <span
-            class="hidden h-3.5 w-px bg-[var(--border-hairline)] sm:inline-block"
-            aria-hidden="true"
-          ></span>
-
-          <div
-            class="flex items-center gap-1 text-sm"
-            role="group"
-            [attr.aria-label]="lang.locale() === 'es' ? 'Idioma' : 'Language'"
+        <div
+          class="order-2 flex items-center gap-1 text-sm sm:order-2 sm:me-auto"
+          role="group"
+          [attr.aria-label]="lang.locale() === 'es' ? 'Idioma' : 'Language'"
+        >
+          <button
+            type="button"
+            (click)="selectLanguage('es')"
+            [attr.aria-pressed]="lang.locale() === 'es'"
+            class="inline-flex min-h-11 items-center rounded px-1.5 transition-colors cursor-pointer"
+            [class.font-semibold]="lang.locale() === 'es'"
+            [class.text-[var(--ink-primary)]]="lang.locale() === 'es'"
+            [class.text-[var(--ink-muted)]]="lang.locale() !== 'es'"
+            [class.hover:text-[var(--ink-primary)]]="lang.locale() !== 'es'"
           >
-            <button
-              type="button"
-              (click)="selectLanguage('es')"
-              [attr.aria-pressed]="lang.locale() === 'es'"
-              class="inline-flex min-h-11 items-center rounded px-1.5 transition-colors cursor-pointer"
-              [class.font-semibold]="lang.locale() === 'es'"
-              [class.text-[var(--ink-primary)]]="lang.locale() === 'es'"
-              [class.text-[var(--ink-muted)]]="lang.locale() !== 'es'"
-              [class.hover:text-[var(--ink-primary)]]="lang.locale() !== 'es'"
-            >
-              Español
-            </button>
-            <span class="text-[var(--ink-muted)]" aria-hidden="true">|</span>
-            <button
-              type="button"
-              (click)="selectLanguage('en')"
-              [attr.aria-pressed]="lang.locale() === 'en'"
-              class="inline-flex min-h-11 items-center rounded px-1.5 transition-colors cursor-pointer"
-              [class.font-semibold]="lang.locale() === 'en'"
-              [class.text-[var(--ink-primary)]]="lang.locale() === 'en'"
-              [class.text-[var(--ink-muted)]]="lang.locale() !== 'en'"
-              [class.hover:text-[var(--ink-primary)]]="lang.locale() !== 'en'"
-            >
-              English
-            </button>
-          </div>
+            Español
+          </button>
+          <span class="text-[var(--ink-muted)]" aria-hidden="true">|</span>
+          <button
+            type="button"
+            (click)="selectLanguage('en')"
+            [attr.aria-pressed]="lang.locale() === 'en'"
+            class="inline-flex min-h-11 items-center rounded px-1.5 transition-colors cursor-pointer"
+            [class.font-semibold]="lang.locale() === 'en'"
+            [class.text-[var(--ink-primary)]]="lang.locale() === 'en'"
+            [class.text-[var(--ink-muted)]]="lang.locale() !== 'en'"
+            [class.hover:text-[var(--ink-primary)]]="lang.locale() !== 'en'"
+          >
+            English
+          </button>
         </div>
 
-        <ul class="flex items-center gap-1.5" role="list">
+        <ul class="order-1 m-0 flex list-none items-center gap-1 p-0 sm:order-3" role="list">
           <li>
             <a
               [href]="links.youtube"

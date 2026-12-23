@@ -208,6 +208,7 @@ async function main() {
         slug,
         videoId,
         title,
+        ...(existing.recordedAt ? { recordedAt: existing.recordedAt } : {}),
         publishedAt,
         ...(durationSeconds ? { durationSeconds } : {}),
         youtubeUrl: `https://www.youtube.com/watch?v=${videoId}`,
@@ -227,7 +228,7 @@ async function main() {
   const header = [
     '# Angularidades Podcast Episode Catalog',
     '# Auto-synced from YouTube via `pnpm run sync:episodes`.',
-    '# Manual edits to `guests`, `locations`, `spotifyUrl`, `titleEn`, and `summaryEn` are preserved.',
+    '# Manual edits to `recordedAt`, `guests`, `locations`, `spotifyUrl`, `titleEn`, and `summaryEn` are preserved.',
     ''
   ].join('\n');
 

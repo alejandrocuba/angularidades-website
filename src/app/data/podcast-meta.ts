@@ -9,12 +9,6 @@ export const PODCAST_LINKS = {
 export const HOST_PROFILE = {
   name: 'Alejandro Cuba Ruiz',
   email: 'alejandrocubaruiz@gmail.com',
-  socials: [
-    { label: 'GitHub', url: 'https://github.com/alejandrocuba' },
-    { label: 'LinkedIn', url: 'https://linkedin.com/in/alejandrocuba' },
-    { label: 'Medium', url: 'https://medium.com/@alejandrocuba' },
-    { label: 'Sessionize', url: 'https://sessionize.com/alejandrocubaruiz' },
-    { label: 'ADPList', url: 'https://adplist.org/mentors/alejandro-cuba-ruiz' },
-    { label: 'Bluesky', url: 'https://bsky.app/profile/alejandrocuba.com' }
-  ]
+  website: 'https://alejandrocuba.com',
+  linkedin: 'https://linkedin.com/in/alejandrocuba'
 } as const;

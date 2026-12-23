@@ -109,11 +109,33 @@ describe('episodes data selectors', () => {
     expect(picked?.slug).not.toBe('03');
   });
 
-  it('aggregates location clusters without duplicate guests', () => {
+  it('aggregates city-level location clusters without duplicate or leaked guests', () => {
     const clusters = buildLocationClusters(FIXTURE_EPISODES);
-    expect(clusters).toHaveLength(2);
-    expect(clusters[0].country).toBe('España');
-    expect(clusters[0].guests).toEqual(['Ana Pérez', 'Luis Gómez']);
+    expect(clusters).toHaveLength(3);
+    const madrid = clusters.find((c) => c.city === 'Madrid');
+    const barcelona = clusters.find((c) => c.city === 'Barcelona');
+    expect(madrid?.guests).toEqual(['Ana Pérez']);
+    expect(barcelona?.guests).toEqual(['Ana Pérez', 'Luis Gómez']);
+
+    const multiLocation: Episode[] = [
+      {
+        ...FIXTURE_EPISODES[0],
+        guests: ['Invitado A', 'Invitado B'],
+        locations: [
+          {
+            country: 'México',
+            city: 'Monterrey',
+            lat: 25.68,
+            lng: -100.31,
+            guests: ['Invitado A']
+          },
+          { country: 'España', city: 'Barcelona', lat: 41.38, lng: 2.16, guests: ['Invitado B'] }
+        ]
+      }
+    ];
+    const multiClusters = buildLocationClusters(multiLocation);
+    expect(multiClusters.find((c) => c.city === 'Monterrey')?.guests).toEqual(['Invitado A']);
+    expect(multiClusters.find((c) => c.city === 'Barcelona')?.guests).toEqual(['Invitado B']);
   });
 
   it('computes unique guest and country stats', () => {

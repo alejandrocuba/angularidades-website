@@ -3,6 +3,9 @@ export interface EpisodeLocation {
   city?: string;
   lat: number;
   lng: number;
+  inPerson?: boolean;
+  event?: string;
+  guests?: string[];
 }
 
 export interface Episode {
@@ -10,6 +13,7 @@ export interface Episode {
   slug: string;
   videoId: string;
   title: string;
+  recordedAt?: string;
   publishedAt: string;
   durationSeconds?: number;
   youtubeUrl: string;
@@ -31,6 +35,8 @@ export interface GlobeLocationCluster {
   city?: string;
   lat: number;
   lng: number;
+  inPerson?: boolean;
+  event?: string;
   guests: string[];
   episodes: Episode[];
 }
