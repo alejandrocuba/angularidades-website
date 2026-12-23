@@ -59,6 +59,7 @@ export interface TranslationDictionary {
   detail: {
     backToArchive: string;
     episodePrefix: string;
+    recordedOn: string;
     publishedOn: string;
     guestsTitle: string;
     locationsTitle: string;
@@ -117,19 +118,22 @@ export interface TranslationDictionary {
     eyebrow: string;
     title: string;
     subtitle: string;
+    originEyebrow: string;
     originTitle: string;
-    originBody: string;
-    launchLabel: string;
+    originBodyStart: string;
+    originBodyAfterLink: string;
     hostTitle: string;
     hostRole: string;
     hostBio: string;
-    stackTitle: string;
-    stackDesc: string;
-    stackItems: {
+    hostWebsiteLabel: string;
+    productionEyebrow: string;
+    productionTitle: string;
+    productionDesc: string;
+    productionItems: {
       name: string;
       role: string;
+      cliLinkLabel?: string;
     }[];
-    socialsTitle: string;
   };
   footer: {
     tagline: string;

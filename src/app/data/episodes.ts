@@ -67,6 +67,10 @@ export class EpisodesRepository {
     return getCatalogStats(this.episodes);
   }
 
+  firstEpisode(): Episode | undefined {
+    return this.episodes[this.episodes.length - 1];
+  }
+
   firstPublishedAt(fallback = '2023-08-13'): string {
     return this.episodes[this.episodes.length - 1]?.publishedAt || fallback;
   }
@@ -175,11 +179,19 @@ export function buildLocationClusters(episodes: readonly Episode[]): GlobeLocati
 
   for (const ep of episodes) {
     for (const loc of ep.locations) {
-      const key = loc.country;
+      const key = loc.inPerson
+        ? `event:${loc.city ?? loc.country}`
+        : `${loc.country}:${loc.city ?? ''}`;
+      const locGuests = loc.guests && loc.guests.length > 0 ? loc.guests : ep.guests;
       const existing = map.get(key);
       if (existing) {
-        existing.episodes.push(ep);
-        for (const guest of ep.guests) {
+        if (!existing.episodes.some((item) => item.slug === ep.slug)) {
+          existing.episodes.push(ep);
+        }
+        if (loc.event && !existing.event) {
+          existing.event = loc.event;
+        }
+        for (const guest of locGuests) {
           if (!existing.guests.includes(guest)) {
             existing.guests.push(guest);
           }
@@ -191,14 +203,21 @@ export function buildLocationClusters(episodes: readonly Episode[]): GlobeLocati
           city: loc.city,
           lat: loc.lat,
           lng: loc.lng,
-          guests: [...ep.guests],
+          ...(loc.inPerson ? { inPerson: true } : {}),
+          ...(loc.event ? { event: loc.event } : {}),
+          guests: [...locGuests],
           episodes: [ep]
         });
       }
     }
   }
 
-  return Array.from(map.values()).sort((a, b) => b.episodes.length - a.episodes.length);
+  return Array.from(map.values()).sort((a, b) => {
+    if (Boolean(a.inPerson) !== Boolean(b.inPerson)) {
+      return a.inPerson ? 1 : -1;
+    }
+    return b.episodes.length - a.episodes.length;
+  });
 }
 
 export function getCatalogStats(episodes: readonly Episode[]): CatalogStats {

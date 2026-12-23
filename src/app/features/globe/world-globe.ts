@@ -13,20 +13,14 @@ import {
 } from '@angular/core';
 import { GlobeLocationCluster } from '../../data/episode.model';
 import { LanguageStore } from '../../i18n/language';
+import { BrandIcon } from '../../ui/icons/brand-icons';
 import { GlobeClusterCard } from './globe-cluster-card';
+import { buildExpandedGeometry, buildGlobeGroups, GlobeGroup } from './globe-clustering';
 import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-renderer';
-import { projectSphericalPoint } from './world-land-dots';
-
-interface ProjectedPin {
-  cluster: GlobeLocationCluster;
-  xPct: number;
-  yPct: number;
-  visible: boolean;
-}
 
 @Component({
   selector: 'app-world-globe',
-  imports: [GlobeClusterCard],
+  imports: [GlobeClusterCard, BrandIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -49,26 +43,128 @@ interface ProjectedPin {
           aria-hidden="true"
         ></canvas>
 
-        @for (pin of projectedPins(); track pin.cluster.key) {
-          @if (pin.visible) {
+        @if (expandedGeometry(); as geo) {
+          <svg
+            class="pointer-events-none absolute inset-0 z-10 h-full w-full"
+            viewBox="0 0 100 100"
+            aria-hidden="true"
+          >
+            @for (v of geo.vertices; track v.cluster.key) {
+              <line
+                [attr.x1]="geo.centerX"
+                [attr.y1]="geo.centerY"
+                [attr.x2]="v.xPct"
+                [attr.y2]="v.yPct"
+                stroke="var(--brand-orange)"
+                stroke-width="0.24"
+                stroke-opacity="0.5"
+              />
+            }
+          </svg>
+        }
+
+        @for (group of globeGroups(); track group.key) {
+          @if (group.members.length === 1) {
+            @let single = group.members[0];
             <button
               type="button"
               popovertarget="location-popover"
               popovertargetaction="show"
-              (click)="selectCluster(pin.cluster)"
-              [style.left.%]="pin.xPct"
-              [style.top.%]="pin.yPct"
-              [attr.aria-label]="pin.cluster.country + ' (' + pin.cluster.episodes.length + ')'"
-              [attr.aria-pressed]="selectedCluster()?.key === pin.cluster.key"
-              class="absolute -translate-x-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-transform hover:scale-110"
+              (click)="selectCluster(single)"
+              [style.left.%]="group.xPct"
+              [style.top.%]="group.yPct"
+              [attr.aria-label]="
+                (single.event ? single.event + ' · ' : '') +
+                (single.city ? single.city + ', ' : '') +
+                single.country +
+                ' (' +
+                single.episodes.length +
+                ')'
+              "
+              [attr.aria-pressed]="selectedCluster()?.key === single.key"
+              class="absolute -translate-x-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-transform hover:scale-110"
+              [class.-translate-y-3/4]="single.inPerson"
+              [class.-translate-y-1/2]="!single.inPerson"
+              [class.z-10]="single.inPerson"
+            >
+              @if (single.inPerson) {
+                <app-icon
+                  name="map-pin"
+                  [size]="24"
+                  class="drop-shadow-[0_4px_10px_rgba(0,0,0,0.65)] transition-transform"
+                  [class.text-[var(--accent-gold)]]="selectedCluster()?.key === single.key"
+                  [class.scale-110]="selectedCluster()?.key === single.key"
+                  [class.text-[var(--brand-orange)]]="selectedCluster()?.key !== single.key"
+                />
+              } @else {
+                <span
+                  class="flex h-4 w-4 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] shadow-md"
+                  [class.bg-[var(--accent-gold)]]="selectedCluster()?.key === single.key"
+                  [class.scale-125]="selectedCluster()?.key === single.key"
+                  [class.bg-[var(--brand-orange)]]="selectedCluster()?.key !== single.key"
+                >
+                  <span class="h-1.5 w-1.5 rounded-full bg-[var(--ink-on-brand)]"></span>
+                </span>
+              }
+            </button>
+          } @else {
+            <button
+              type="button"
+              (click)="toggleGroup(group)"
+              [style.left.%]="group.xPct"
+              [style.top.%]="group.yPct"
+              [attr.aria-expanded]="expandedGroupKey() === group.key"
+              [attr.aria-label]="group.members.length + ' locations'"
+              class="absolute z-20 -translate-x-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-transform hover:scale-110"
             >
               <span
-                class="flex h-4 w-4 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] shadow-md"
-                [class.bg-[var(--accent-gold)]]="selectedCluster()?.key === pin.cluster.key"
-                [class.scale-125]="selectedCluster()?.key === pin.cluster.key"
-                [class.bg-[var(--brand-orange)]]="selectedCluster()?.key !== pin.cluster.key"
+                class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] text-xs font-extrabold text-[var(--ink-on-brand)] shadow-lg tabular-meta"
+                [class.bg-[var(--accent-gold)]]="expandedGroupKey() === group.key"
+                [class.bg-[var(--brand-orange)]]="expandedGroupKey() !== group.key"
               >
-                <span class="h-1.5 w-1.5 rounded-full bg-[var(--ink-on-brand)]"></span>
+                @if (expandedGroupKey() === group.key) {
+                  <app-icon name="close" [size]="12" />
+                } @else {
+                  {{ group.members.length }}
+                }
+              </span>
+            </button>
+          }
+        }
+
+        @if (expandedGeometry(); as geo) {
+          @for (v of geo.vertices; track v.cluster.key) {
+            <button
+              type="button"
+              popovertarget="location-popover"
+              popovertargetaction="show"
+              (click)="selectCluster(v.cluster)"
+              [style.left.%]="v.xPct"
+              [style.top.%]="v.yPct"
+              [attr.aria-label]="
+                (v.cluster.event ? v.cluster.event + ' · ' : '') +
+                (v.cluster.city ? v.cluster.city + ', ' : '') +
+                v.cluster.country
+              "
+              class="absolute z-30 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 cursor-pointer transition-transform hover:scale-110"
+            >
+              @if (v.cluster.inPerson) {
+                <app-icon
+                  name="map-pin"
+                  [size]="22"
+                  class="text-[var(--accent-gold)] drop-shadow-[0_4px_10px_rgba(0,0,0,0.75)]"
+                />
+              } @else {
+                <span
+                  class="flex h-4 w-4 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] bg-[var(--brand-orange)] shadow-md"
+                >
+                  <span class="h-1.5 w-1.5 rounded-full bg-[var(--ink-on-brand)]"></span>
+                </span>
+              }
+              <span
+                class="whitespace-nowrap text-[0.6875rem] font-semibold leading-none text-[var(--ink-pure)] [text-shadow:0_1px_4px_rgba(0,0,0,0.95)]"
+              >
+                {{ v.cluster.event || v.cluster.city || v.cluster.country }}
               </span>
             </button>
           }
@@ -77,6 +173,8 @@ interface ProjectedPin {
 
       <app-globe-cluster-card
         [cluster]="selectedCluster()"
+        [nearbyClusters]="nearbyClusters()"
+        (selectCluster)="selectCluster($event)"
         (closeCard)="selectedCluster.set(null)"
         (filterByLocation)="filterByLocation.emit($event)"
       />
@@ -98,6 +196,7 @@ export class WorldGlobe {
   private readonly stageRef = viewChild.required<ElementRef<HTMLElement>>('stage');
 
   protected readonly selectedCluster = signal<GlobeLocationCluster | null>(null);
+  protected readonly expandedGroupKey = signal<string | null>(null);
   private readonly rotLat = signal<number>(14);
   private readonly rotLng = signal<number>(-62);
 
@@ -116,13 +215,28 @@ export class WorldGlobe {
   private resizeObserver?: ResizeObserver;
   private intersectionObserver?: IntersectionObserver;
 
-  protected readonly projectedPins = computed<ProjectedPin[]>(() => {
-    const rLat = this.rotLat();
-    const rLng = this.rotLng();
-    return this.clusters().map((cluster) => {
-      const p = projectSphericalPoint(cluster.lat, cluster.lng, rLat, rLng, 40.5, 50, 50);
-      return { cluster, xPct: p.x, yPct: p.y, visible: p.visible };
+  protected readonly globeGroups = computed<GlobeGroup[]>(() =>
+    buildGlobeGroups(this.clusters(), this.rotLat(), this.rotLng())
+  );
+
+  protected readonly expandedGeometry = computed(() => {
+    const key = this.expandedGroupKey();
+    if (!key) return null;
+    const group = this.globeGroups().find((g) => g.key === key);
+    if (!group || group.members.length < 2) return null;
+    return buildExpandedGeometry(group);
+  });
+
+  protected readonly nearbyClusters = computed<GlobeLocationCluster[]>(() => {
+    const active = this.selectedCluster();
+    if (!active) return [];
+    const near = this.clusters().filter((c) => {
+      if (c.inPerson !== active.inPerson && c.country !== active.country) return false;
+      const dLat = c.lat - active.lat;
+      const dLng = c.lng - active.lng;
+      return Math.hypot(dLat, dLng) <= 5.5;
     });
+    return near.length > 1 ? near : [];
   });
 
   constructor() {
@@ -142,8 +256,13 @@ export class WorldGlobe {
     });
   }
 
+  protected toggleGroup(group: GlobeGroup): void {
+    this.expandedGroupKey.update((current) => (current === group.key ? null : group.key));
+  }
+
   protected selectCluster(cluster: GlobeLocationCluster): void {
     this.selectedCluster.set(cluster);
+    this.expandedGroupKey.set(null);
     this.rotLng.set(cluster.lng);
     this.rotLat.set(Math.max(-45, Math.min(45, cluster.lat)));
     this.render();
@@ -151,6 +270,7 @@ export class WorldGlobe {
 
   protected onPointerDown(event: PointerEvent): void {
     if ((event.target as HTMLElement)?.closest('button')) return;
+    this.expandedGroupKey.set(null);
     this.isDragging = true;
     this.dragStartX = event.clientX;
     this.dragStartY = event.clientY;
@@ -231,7 +351,10 @@ export class WorldGlobe {
         this.rafId = 0;
         return;
       }
-      const targetSpeed = this.isDragging || this.selectedCluster() || this.isHovering ? 0 : 0.14;
+      const targetSpeed =
+        this.isDragging || this.selectedCluster() || this.expandedGroupKey() || this.isHovering
+          ? 0
+          : 0.14;
       this.spinSpeed += (targetSpeed - this.spinSpeed) * 0.06;
       if (Math.abs(targetSpeed - this.spinSpeed) < 0.001) {
         this.spinSpeed = targetSpeed;

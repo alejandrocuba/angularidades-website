@@ -64,6 +64,7 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
   detail: {
     backToArchive: 'Back to archive',
     episodePrefix: 'Episode',
+    recordedOn: 'Recorded on',
     publishedOn: 'Published on',
     guestsTitle: 'Guests',
     locationsTitle: 'Location',
@@ -177,28 +178,35 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
     title: 'About Angularidades',
     subtitle:
       'An open space for unhurried conversations on frontend engineering, architecture, and the Spanish-speaking Angular community.',
+    originEyebrow: 'The origin',
     originTitle: 'How it started',
-    originBody:
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
-    launchLabel: 'First episode published',
-    hostTitle: 'The Host',
-    hostRole: 'Principal Frontend Engineer & Google Developer Expert in Angular',
+    originBodyStart:
+      'Lorem ipsum dolor sit amet, consectetur adipiscing elit, starting with our first episode on ',
+    originBodyAfterLink:
+      '. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+    hostTitle: 'Behind the mic',
+    hostRole: 'Principal Frontend Engineer, Google Developer Expert in Angular & ng-Champion',
     hostBio:
-      'Alejandro Cuba Ruiz connects global engineering communities through international talks, ADPList mentorship, technical writing, and Angularidades.',
-    stackTitle: 'How this site is built',
-    stackDesc:
-      'A statically prerendered web app running over an interactive solar-orange starfield.',
-    stackItems: [
-      { name: 'AnalogJS + Angular', role: 'Bilingual static routes, Signals, and SSG' },
-      { name: 'Angular CDK', role: 'Efficient infinite scrolling over the episode archive' },
-      { name: 'Three.js', role: 'Interactive starfield with adaptive FPS and power governor' },
-      { name: 'Tailwind CSS', role: 'Solar obsidian design system with WCAG AA contrast' },
-      { name: 'angularidades-cli', role: 'Automated YouTube-to-YAML episode sync pipeline' }
-    ],
-    socialsTitle: 'Connect with Alejandro'
+      'Miami Beach-based frontend engineer focused on modern web architecture and performance optimization. Beyond hosting Angularidades, he is an international speaker, technical mentor, and sci-fi writer.',
+    hostWebsiteLabel: 'Personal website',
+    productionEyebrow: 'Behind the scenes',
+    productionTitle: 'How it is produced',
+    productionDesc:
+      'The recording tools, hardware, and editorial workflow behind every Angularidades episode and this site.',
+    productionItems: [
+      { name: 'Riverside', role: 'High-quality remote recording and online production.' },
+      { name: 'Insta360', role: 'Primary camera for video capture across episodes.' },
+      { name: 'Audio-Technica', role: 'Microphone for clear, consistent vocal audio.' },
+      { name: 'Notion', role: 'Editorial database, episode planning, and guest tracking.' },
+      {
+        name: 'angularidades-cli',
+        role: 'Content management, YouTube structuring, and automated publishing via ',
+        cliLinkLabel: 'the CLI section'
+      }
+    ]
   },
   footer: {
-    tagline: 'Conversations around Angular in Spanish.',
+    tagline: 'Conversations about Angular',
     rights: 'Angularidades Podcast'
   },
   starfield: {

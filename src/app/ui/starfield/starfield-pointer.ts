@@ -23,17 +23,18 @@ export class StarfieldPointerManager {
   setup(): void {
     if (typeof window === 'undefined') return;
 
-    const onPointerMove = (e: MouseEvent | TouchEvent) => {
+    const isFinePointerDesktop =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(hover: hover) and (pointer: fine)').matches
+        : true;
+    if (!isFinePointerDesktop) return;
+
+    const onPointerMove = (e: MouseEvent) => {
       this.physics.targetCalmStrength = 1.0;
       this.lastInteractionTime = performance.now();
 
-      const clientX =
-        'touches' in e && e.touches.length > 0 ? e.touches[0].clientX : (e as MouseEvent).clientX;
-      const clientY =
-        'touches' in e && e.touches.length > 0 ? e.touches[0].clientY : (e as MouseEvent).clientY;
-
       const { canvasRect, aspect } = this.getContext();
-      const coords = this.physics.convertPointerToNDC(clientX, clientY, canvasRect, aspect);
+      const coords = this.physics.convertPointerToNDC(e.clientX, e.clientY, canvasRect, aspect);
       this.physics.targetMouse.x = coords.aspectX;
       this.physics.targetMouse.y = coords.ndcY;
       this.physics.targetParallax.x = coords.ndcX;
@@ -50,28 +51,22 @@ export class StarfieldPointerManager {
       }
     };
 
-    const onPointerDown = (e: MouseEvent | TouchEvent) => {
+    const onPointerDown = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (target?.closest('button, a, input, textarea, select, canvas, [role="button"]')) return;
 
       this.lastInteractionTime = performance.now();
-      const clientX =
-        'touches' in e && e.touches.length > 0 ? e.touches[0].clientX : (e as MouseEvent).clientX;
-      const clientY =
-        'touches' in e && e.touches.length > 0 ? e.touches[0].clientY : (e as MouseEvent).clientY;
-      if (clientX === undefined || clientY === undefined) return;
-
       const ctx = this.getContext();
       ctx.updateRect();
       const w = ctx.canvasRect.width || ctx.width || 1;
       const h = ctx.canvasRect.height || ctx.height || 1;
-      const relX = clientX - ctx.canvasRect.left;
-      const relY = clientY - ctx.canvasRect.top;
+      const relX = e.clientX - ctx.canvasRect.left;
+      const relY = e.clientY - ctx.canvasRect.top;
 
       if (relX >= -100 && relX <= w + 100 && relY >= -100 && relY <= h + 100) {
         const coords = this.physics.convertPointerToNDC(
-          clientX,
-          clientY,
+          e.clientX,
+          e.clientY,
           ctx.canvasRect,
           ctx.aspect
         );
@@ -92,23 +87,15 @@ export class StarfieldPointerManager {
     };
 
     window.addEventListener('mousemove', onPointerMove, { passive: true });
-    window.addEventListener('touchmove', onPointerMove, { passive: true });
     window.addEventListener('mousedown', onPointerDown, { passive: true });
-    window.addEventListener('touchstart', onPointerDown, { passive: true });
     window.addEventListener('mouseup', onPointerUp, { passive: true });
-    window.addEventListener('touchend', onPointerUp, { passive: true });
-    window.addEventListener('touchcancel', onPointerUp, { passive: true });
     document.documentElement.addEventListener('mouseleave', onPointerLeave);
     window.addEventListener('blur', onPointerLeave);
 
     this.cleanup.onDestroy(() => {
       window.removeEventListener('mousemove', onPointerMove);
-      window.removeEventListener('touchmove', onPointerMove);
       window.removeEventListener('mousedown', onPointerDown);
-      window.removeEventListener('touchstart', onPointerDown);
       window.removeEventListener('mouseup', onPointerUp);
-      window.removeEventListener('touchend', onPointerUp);
-      window.removeEventListener('touchcancel', onPointerUp);
       document.documentElement.removeEventListener('mouseleave', onPointerLeave);
       window.removeEventListener('blur', onPointerLeave);
     });

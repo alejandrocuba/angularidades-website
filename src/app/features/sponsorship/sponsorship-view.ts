@@ -145,7 +145,5 @@ export class SponsorshipView {
   private readonly episodesRepo = inject(EpisodesRepository);
   protected readonly lang = inject(LanguageStore);
   protected readonly stats = this.episodesRepo.stats();
-  protected readonly linkedinUrl =
-    HOST_PROFILE.socials.find((s) => s.label === 'LinkedIn')?.url ??
-    'https://linkedin.com/in/alejandrocuba';
+  protected readonly linkedinUrl = HOST_PROFILE.linkedin;
 }

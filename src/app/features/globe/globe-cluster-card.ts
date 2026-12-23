@@ -20,12 +20,22 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
     <div #popoverEl id="location-popover" class="app-popover" popover="auto">
       @if (cluster(); as active) {
         <div class="flex items-center justify-between gap-2 pb-3">
-          <span class="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold)]">
-            {{ active.country }}
-            @if (active.city) {
-              <span> · {{ active.city }}</span>
+          <div class="flex flex-col gap-0.5">
+            @if (active.event) {
+              <span
+                class="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[var(--brand-orange)]"
+              >
+                <app-icon name="map-pin" [size]="14" />
+                <span>{{ active.event }}</span>
+              </span>
             }
-          </span>
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold)]">
+              {{ active.country }}
+              @if (active.city) {
+                <span> · {{ active.city }}</span>
+              }
+            </span>
+          </div>
           <button
             type="button"
             popovertarget="location-popover"
@@ -37,19 +47,47 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
           </button>
         </div>
 
+        @if (nearbyClusters().length > 1) {
+          <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+            @for (item of nearbyClusters(); track item.key) {
+              <button
+                type="button"
+                (click)="selectCluster.emit(item)"
+                class="indicator-action inline-flex min-h-9 items-center px-0.5 text-sm font-medium cursor-pointer"
+                [class.text-[var(--ink-pure)]]="item.key === active.key"
+                [class.font-semibold]="item.key === active.key"
+                [attr.aria-pressed]="item.key === active.key"
+              >
+                {{ item.city || item.country }}
+              </button>
+            }
+          </div>
+        }
+
         <p class="m-0 text-xs text-[var(--ink-muted)] tabular-meta">
           {{ active.episodes.length }} {{ lang.t().globe.episodesCount }}
         </p>
 
         @if (active.guests.length > 0) {
           <p
-            class="mt-3 mb-1 text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]"
+            class="mt-3 mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]"
           >
             {{ lang.t().globe.guestsTitle }}
           </p>
-          <p class="m-0 text-sm leading-relaxed text-[var(--ink-primary)]">
-            {{ active.guests.slice(0, 8).join(', ') }}
-          </p>
+          <ul class="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0" role="list">
+            @for (guest of active.guests; track guest) {
+              <li>
+                <a
+                  [routerLink]="lang.routeFor('home')"
+                  [queryParams]="{ q: guest }"
+                  (click)="close()"
+                  class="indicator-action inline-flex min-h-9 items-center text-base font-medium text-[var(--ink-primary)] no-underline"
+                >
+                  {{ guest }}
+                </a>
+              </li>
+            }
+          </ul>
         }
 
         <div class="mt-4 flex flex-wrap items-center gap-2.5">
@@ -66,7 +104,7 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
 
           <button
             type="button"
-            (click)="onFilter(active.country)"
+            (click)="onFilter(active.city || active.country)"
             class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-shell)] px-3.5 py-2 text-sm font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer"
           >
             <span>{{ lang.t().globe.filterByLocation }}</span>
@@ -80,6 +118,8 @@ export class GlobeClusterCard {
   protected readonly lang = inject(LanguageStore);
 
   readonly cluster = input<GlobeLocationCluster | null>(null);
+  readonly nearbyClusters = input<GlobeLocationCluster[]>([]);
+  readonly selectCluster = output<GlobeLocationCluster>();
   readonly closeCard = output<void>();
   readonly filterByLocation = output<string>();
 

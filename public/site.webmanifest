@@ -1,7 +1,7 @@
 {
   "name": "Angularidades",
   "short_name": "Angularidades",
-  "description": "Conversaciones alrededor de Angular en español / Conversations around Angular in Spanish",
+  "description": "Conversaciones alrededor de Angular / Conversations about Angular",
   "start_url": "/",
   "display": "standalone",
   "theme_color": "#1A0B02",
