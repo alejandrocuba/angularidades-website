@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.1.0...v1.2.0) (2026-12-23)
+
+
+### Features
+
+* **about,globe:** enrich Notion episode data, organic globe clusters, and About refinements ([#9](https://github.com/alejandrocuba/angularidades-website/issues/9)) ([4628a53](https://github.com/alejandrocuba/angularidades-website/commit/4628a5380ce05dea9491ad94a07faf98ba6599e5))
+* **ui:** redesign landing hero, globe, editorial pages, and scroll experience ([#7](https://github.com/alejandrocuba/angularidades-website/issues/7)) ([175a445](https://github.com/alejandrocuba/angularidades-website/commit/175a4457a1b1ee5f906099712d353a89eb0d11d3))
+
 ## [1.1.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.0.0...v1.1.0) (2026-12-21)
 
 
