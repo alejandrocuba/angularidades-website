@@ -90,7 +90,7 @@ import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
                   <a
                     [routerLink]="lang.routeFor('home')"
                     [queryParams]="{ q: guest }"
-                    class="indicator-action inline-flex min-h-9 items-center font-semibold text-[var(--ink-primary)] no-underline"
+                    class="indicator-action inline-flex min-h-9 items-center"
                   >
                     {{ guest }}
                   </a>
@@ -101,7 +101,7 @@ import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
                 <a
                   [routerLink]="lang.routeFor('home')"
                   [queryParams]="{ location: loc.country }"
-                  class="indicator-action inline-flex min-h-9 items-center font-semibold text-[var(--accent-gold)] no-underline"
+                  class="indicator-action inline-flex min-h-9 items-center"
                 >
                   {{ loc.country }}
                 </a>

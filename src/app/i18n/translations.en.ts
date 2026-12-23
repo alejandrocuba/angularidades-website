@@ -185,14 +185,12 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
     originBodyAfterLink:
       '. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
     hostTitle: 'Behind the mic',
-    hostRole: 'Principal Frontend Engineer, Google Developer Expert in Angular & ng-Champion',
     hostBio:
       'Miami Beach-based frontend engineer focused on modern web architecture and performance optimization. Beyond hosting Angularidades, he is an international speaker, technical mentor, and sci-fi writer.',
-    hostWebsiteLabel: 'Personal website',
+    hostWebsiteLabel: 'alejandrocuba.com',
     productionEyebrow: 'Behind the scenes',
     productionTitle: 'How it is produced',
-    productionDesc:
-      'The recording tools, hardware, and editorial workflow behind every Angularidades episode and this site.',
+    productionDesc: 'Recording tools and editorial workflow',
     productionItems: [
       { name: 'Riverside', role: 'High-quality remote recording and online production.' },
       { name: 'Insta360', role: 'Primary camera for video capture across episodes.' },

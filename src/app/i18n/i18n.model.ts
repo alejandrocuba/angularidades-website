@@ -123,7 +123,6 @@ export interface TranslationDictionary {
     originBodyStart: string;
     originBodyAfterLink: string;
     hostTitle: string;
-    hostRole: string;
     hostBio: string;
     hostWebsiteLabel: string;
     productionEyebrow: string;

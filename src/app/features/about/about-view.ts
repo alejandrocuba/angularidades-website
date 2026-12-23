@@ -49,7 +49,7 @@ import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
             @if (firstEpisode; as first) {
               <a
                 [routerLink]="lang.routeFor('episode', first.slug)"
-                class="indicator-action font-medium text-[var(--ink-primary)] no-underline"
+                class="indicator-action indicator-action--inline"
               >
                 <time [attr.datetime]="first.publishedAt">
                   {{ first.publishedAt | episodeDate: lang.locale() }}
@@ -74,27 +74,33 @@ import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
           >
             {{ lang.t().about.productionTitle }}
           </h2>
-          <p class="mt-3 mb-0 max-w-[34ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
-            {{ lang.t().about.productionDesc }}
-          </p>
         </div>
 
-        <ul class="m-0 grid list-none grid-cols-1 gap-x-10 gap-y-8 p-0 sm:grid-cols-2" role="list">
-          @for (item of lang.t().about.productionItems; track item.name) {
-            <li>
-              <p class="m-0 text-base font-bold text-[var(--ink-pure)]">{{ item.name }}</p>
-              <p class="mt-2 mb-0 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                {{ item.role }}
-                @if (item.cliLinkLabel; as linkLabel) {
-                  <a
-                    [routerLink]="lang.routeFor('cli')"
-                    class="indicator-action font-medium text-[var(--ink-primary)] no-underline"
-                    >{{ linkLabel }}</a>.
-                }
-              </p>
-            </li>
-          }
-        </ul>
+        <div class="flex flex-col gap-6">
+          <p class="m-0 text-base font-medium leading-relaxed text-[var(--ink-secondary)]">
+            {{ lang.t().about.productionDesc }}
+          </p>
+
+          <ul
+            class="m-0 grid list-none grid-cols-1 gap-x-10 gap-y-8 p-0 sm:grid-cols-2"
+            role="list"
+          >
+            @for (item of lang.t().about.productionItems; track item.name) {
+              <li>
+                <p class="m-0 text-base font-bold text-[var(--ink-pure)]">{{ item.name }}</p>
+                <p class="mt-2 mb-0 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  {{ item.role }}
+                  @if (item.cliLinkLabel; as linkLabel) {
+                    <a
+                      [routerLink]="lang.routeFor('cli')"
+                      class="indicator-action indicator-action--inline"
+                      >{{ linkLabel }}</a>.
+                  }
+                </p>
+              </li>
+            }
+          </ul>
+        </div>
       </section>
 
       <!-- Behind the mic (Open Asymmetric Editorial Section) -->
@@ -106,13 +112,10 @@ import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
             {{ lang.t().about.hostTitle }}
           </span>
           <h2
-            class="mt-2 mb-1 text-2xl font-extrabold tracking-tight text-[var(--ink-pure)] sm:text-3xl"
+            class="mt-2 mb-0 text-2xl font-extrabold tracking-tight text-[var(--ink-pure)] sm:text-3xl"
           >
             {{ host.name }}
           </h2>
-          <p class="m-0 text-sm font-medium text-[var(--accent-gold)]">
-            {{ lang.t().about.hostRole }}
-          </p>
         </div>
         <div>
           <p
@@ -125,10 +128,10 @@ import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
               [href]="host.website"
               target="_blank"
               rel="noopener noreferrer"
-              class="indicator-action inline-flex min-h-11 items-center gap-1 text-sm font-medium no-underline"
+              class="indicator-action inline-flex min-h-11 items-center gap-1 text-sm"
             >
               <span>{{ lang.t().about.hostWebsiteLabel }}</span>
-              <app-icon name="arrow-up-right" [size]="14" />
+              <app-icon name="arrow-up-right" [size]="14" class="text-[var(--ink-muted)]" />
             </a>
           </div>
         </div>

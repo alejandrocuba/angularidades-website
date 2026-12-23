@@ -37,14 +37,14 @@ import { ShufflePopover } from './shuffle-popover';
         <div
           class="relative grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(24rem,1fr)] lg:gap-8"
         >
-          <div class="relative z-10">
+          <div class="relative z-10 text-center lg:text-start">
             <h1
-              class="m-0 max-w-[16ch] text-4xl font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl lg:text-[3.25rem]"
+              class="mx-auto my-0 max-w-[16ch] text-4xl font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl lg:mx-0 lg:text-[3.25rem]"
             >
               {{ lang.t().archive.heroTitle }}
             </h1>
             <p
-              class="mt-5 mb-0 max-w-[46ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-[1.125rem]"
+              class="mx-auto mt-5 mb-0 max-w-[46ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-[1.125rem] lg:mx-0"
             >
               {{ lang.t().archive.heroSubtitle }}
             </p>
@@ -100,7 +100,7 @@ import { ShufflePopover } from './shuffle-popover';
               popovertarget="shuffle-popover"
               popovertargetaction="show"
               (click)="spinRandomEpisode()"
-              class="indicator-action inline-flex min-h-11 shrink-0 items-center gap-1.5 px-2 text-sm font-medium cursor-pointer"
+              class="indicator-action indicator-action--flush inline-flex min-h-11 shrink-0 items-center gap-1.5 px-2 text-sm font-medium cursor-pointer"
             >
               <app-icon name="shuffle" [size]="15" />
               <span>{{ lang.t().archive.shuffle }}</span>
@@ -121,12 +121,9 @@ import { ShufflePopover } from './shuffle-popover';
               (mouseenter)="topicIndicator.moveTo($event.currentTarget)"
               (focus)="topicIndicator.moveTo($event.currentTarget)"
               [attr.aria-pressed]="selectedTopic() === null"
-              class="inline-flex min-h-11 items-center px-1 text-sm transition-colors cursor-pointer"
+              class="inline-flex min-h-11 items-center px-1 text-sm text-[var(--ink-pure)] transition-colors cursor-pointer"
               [class.font-semibold]="selectedTopic() === null"
-              [class.text-[var(--ink-pure)]]="selectedTopic() === null"
               [class.font-medium]="selectedTopic() !== null"
-              [class.text-[var(--ink-secondary)]]="selectedTopic() !== null"
-              [class.hover:text-[var(--ink-pure)]]="selectedTopic() !== null"
             >
               {{ lang.t().archive.allTopics }}
             </button>
@@ -138,12 +135,9 @@ import { ShufflePopover } from './shuffle-popover';
                 (mouseenter)="topicIndicator.moveTo($event.currentTarget)"
                 (focus)="topicIndicator.moveTo($event.currentTarget)"
                 [attr.aria-pressed]="selectedTopic() === topic.id"
-                class="inline-flex min-h-11 items-center px-1 text-sm transition-colors cursor-pointer"
+                class="inline-flex min-h-11 items-center px-1 text-sm text-[var(--ink-pure)] transition-colors cursor-pointer"
                 [class.font-semibold]="selectedTopic() === topic.id"
-                [class.text-[var(--ink-pure)]]="selectedTopic() === topic.id"
                 [class.font-medium]="selectedTopic() !== topic.id"
-                [class.text-[var(--ink-secondary)]]="selectedTopic() !== topic.id"
-                [class.hover:text-[var(--ink-pure)]]="selectedTopic() !== topic.id"
               >
                 {{ lang.locale() === 'en' ? topic.labelEn : topic.labelEs }}
               </button>

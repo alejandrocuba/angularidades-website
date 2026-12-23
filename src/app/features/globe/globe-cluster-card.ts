@@ -53,9 +53,7 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
               <button
                 type="button"
                 (click)="selectCluster.emit(item)"
-                class="indicator-action inline-flex min-h-9 items-center px-0.5 text-sm font-medium cursor-pointer"
-                [class.text-[var(--ink-pure)]]="item.key === active.key"
-                [class.font-semibold]="item.key === active.key"
+                class="indicator-action inline-flex min-h-9 items-center px-0.5 text-sm cursor-pointer"
                 [attr.aria-pressed]="item.key === active.key"
               >
                 {{ item.city || item.country }}
@@ -81,7 +79,7 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
                   [routerLink]="lang.routeFor('home')"
                   [queryParams]="{ q: guest }"
                   (click)="close()"
-                  class="indicator-action inline-flex min-h-9 items-center text-base font-medium text-[var(--ink-primary)] no-underline"
+                  class="indicator-action inline-flex min-h-9 items-center text-base"
                 >
                   {{ guest }}
                 </a>
