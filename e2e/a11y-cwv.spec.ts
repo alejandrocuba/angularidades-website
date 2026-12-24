@@ -110,9 +110,50 @@ test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
     await expect(page.locator('app-root-redirect-page')).toHaveCount(0);
   });
 
-  test('passes a11y, CWV, and SEO checks on /es and /en', async ({ page }) => {
-    await assertRouteHealth(page, '/es', 'es');
-    await assertRouteHealth(page, '/en', 'en');
+  test('passes a11y, CWV, and SEO checks on all static bilingual routes', async ({ page }) => {
+    const routes: [string, 'es' | 'en'][] = [
+      ['/es', 'es'],
+      ['/en', 'en'],
+      ['/es/cli', 'es'],
+      ['/en/cli', 'en'],
+      ['/es/patrocinio', 'es'],
+      ['/en/sponsorship', 'en'],
+      ['/es/acerca', 'es'],
+      ['/en/about', 'en']
+    ];
+    for (const [route, lang] of routes) {
+      await assertRouteHealth(page, route, lang);
+    }
+  });
+
+  test('supports topic filter populating search input and sponsorship form validation', async ({
+    page
+  }) => {
+    await page.goto('/es', { waitUntil: 'networkidle' });
+    const searchInput = page.locator('#episode-search-input');
+    const signalsBtn = page.getByRole('button', { name: 'Signals' });
+    await signalsBtn.click();
+    await expect(searchInput).toHaveValue('Signals');
+
+    await page.goto('/es/patrocinio', { waitUntil: 'networkidle' });
+    await page.locator('label').first().click();
+    await expect(page.locator('#sponsor-inquiry-form')).toBeVisible();
+    await page.getByRole('button', { name: 'Enviar' }).click();
+    await expect(
+      page.locator('#sponsor-inquiry-form').getByText('obligatorio').first()
+    ).toBeVisible();
+  });
+
+  test('globe popover light-dismisses on Escape and clears aria-pressed', async ({ page }) => {
+    await page.goto('/es', { waitUntil: 'networkidle' });
+    const pinBtn = page.locator('app-world-globe button[popovertarget="location-popover"]').first();
+    if ((await pinBtn.count()) > 0) {
+      await pinBtn.click();
+      await expect(page.locator('#location-popover')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#location-popover')).not.toBeVisible();
+      await expect(pinBtn).toHaveAttribute('aria-pressed', 'false');
+    }
   });
 
   test('passes a11y, CWV, and SEO checks on bilingual episode detail routes', async ({ page }) => {

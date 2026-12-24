@@ -3,13 +3,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   viewChild
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { filter } from 'rxjs';
 import { LanguageStore } from '../i18n/language';
 import { LocalizedSection } from '../i18n/localized-routes';
 import { BrandIcon } from '../ui/icons/brand-icons';
@@ -127,6 +127,8 @@ export class SiteHeader {
   private readonly mobileMenu = viewChild<ElementRef<HTMLElement>>('mobileMenu');
   private readonly desktopList = viewChild<ElementRef<HTMLElement>>('desktopList');
 
+  private readonly routerEvent = toSignal(this.router.events, { initialValue: null });
+
   protected readonly indicator = new SlidingIndicatorController();
 
   protected readonly navItems = computed<NavItem[]>(() => {
@@ -145,16 +147,14 @@ export class SiteHeader {
   });
 
   constructor() {
-    this.router.events
-      .pipe(
-        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        takeUntilDestroyed()
-      )
-      .subscribe(() => {
-        if (typeof requestAnimationFrame === 'function') {
-          requestAnimationFrame(() => this.syncIndicatorToActive());
-        }
-      });
+    effect(() => {
+      if (
+        this.routerEvent() instanceof NavigationEnd &&
+        typeof requestAnimationFrame === 'function'
+      ) {
+        requestAnimationFrame(() => this.syncIndicatorToActive());
+      }
+    });
 
     afterNextRender(() => {
       this.syncIndicatorToActive();

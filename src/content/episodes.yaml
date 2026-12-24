@@ -3,14 +3,14 @@
 # Manual edits to `recordedAt`, `guests`, `locations`, `spotifyUrl`, `titleEn`, and `summaryEn` are preserved.
 episodes:
   - number: 87
-    slug: "87"
+    slug: '87'
     videoId: grgTvT3VF2Q
     title: "What's New in Angular 22.3 with Dany Walls and Eduardo Roth - Angularidades #87"
     recordedAt: 2026-11-19
     publishedAt: 2026-11-20
     durationSeconds: 2136
     youtubeUrl: https://www.youtube.com/watch?v=grgTvT3VF2Q
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Dany Paredes (Dany Walls)
       - Eduardo Roth
@@ -73,14 +73,14 @@ episodes:
 
       Angularidades en LinkedIn: https://www.linkedin.com/company/angularidades/
   - number: 86
-    slug: "86"
+    slug: '86'
     videoId: onA3UOEPWig
     title: From Vision to Product with Alex Villibord - Episode 86
     recordedAt: 2026-11-03
     publishedAt: 2026-11-11
     durationSeconds: 1710
     youtubeUrl: https://www.youtube.com/watch?v=onA3UOEPWig
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Alex Villibord
     locations: &a2
@@ -126,14 +126,14 @@ episodes:
 
       Angularidades en LinkedIn: https://www.linkedin.com/company/angularidades/
   - number: 85
-    slug: "85"
+    slug: '85'
     videoId: 5ruG1wq5Q_A
     title: What's New in Angular 22.2 with Damián Siré - Episode 85
     recordedAt: 2026-09-24
     publishedAt: 2026-09-28
     durationSeconds: 2776
     youtubeUrl: https://www.youtube.com/watch?v=5ruG1wq5Q_A
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Damián Siré
     locations:
@@ -167,14 +167,14 @@ episodes:
 
       Angularidades en LinkedIn: https://www.linkedin.com/company/angularidades/
   - number: 84
-    slug: "84"
+    slug: '84'
     videoId: XwkSfUxWHRk
     title: Vulnerability Remediation in Angular with Jaime Burgos - Episode 84
     recordedAt: 2026-08-21
     publishedAt: 2026-08-25
     durationSeconds: 3194
     youtubeUrl: https://www.youtube.com/watch?v=XwkSfUxWHRk
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Jaime Burgos Tejada (SkyZeroZx)
     locations:
@@ -216,14 +216,14 @@ episodes:
 
       Angularidades en LinkedIn: https://www.linkedin.com/company/angularidades/
   - number: 83
-    slug: "83"
+    slug: '83'
     videoId: J3CApzKtcCU
     title: What's New in Angular 22.1 with Nicobytes - Episode 83
     recordedAt: 2026-07-30
     publishedAt: 2026-07-31
     durationSeconds: 2650
     youtubeUrl: https://www.youtube.com/watch?v=J3CApzKtcCU
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Nicolás Molina Monroy (Nicobytes)
     locations: &a5
@@ -258,14 +258,14 @@ episodes:
 
       Angularidades en LinkedIn: https://www.linkedin.com/company/angularidades/
   - number: 82
-    slug: "82"
+    slug: '82'
     videoId: BQfM_5IzoaE
     title: Forms with GolemUI thanks to Raúl Jiménez - Episode 82
     recordedAt: 2026-07-22
     publishedAt: 2026-07-24
     durationSeconds: 1821
     youtubeUrl: https://www.youtube.com/watch?v=BQfM_5IzoaE
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Raúl Jiménez
     locations:
@@ -308,14 +308,14 @@ episodes:
 
       Angularidades en LinkedIn: https://www.linkedin.com/company/angularidades/
   - number: 81
-    slug: "81"
+    slug: '81'
     videoId: XMMzoqvEvOE
     title: "What's new in Angular 22 with Jorge Cano - Angularidades #81"
     recordedAt: 2026-05-29
     publishedAt: 2026-06-01
     durationSeconds: 3042
     youtubeUrl: https://www.youtube.com/watch?v=XMMzoqvEvOE
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Jorge Cano
     locations: &a1
@@ -370,14 +370,14 @@ episodes:
 
       Angularidades en LinkedIn: https://www.linkedin.com/company/angularidades/
   - number: 80
-    slug: "80"
+    slug: '80'
     videoId: bE6Ip5NNbck
     title: Analog with Luis Castro - Episode 80
     recordedAt: 2026-05-08
     publishedAt: 2026-05-25
     durationSeconds: 2611
     youtubeUrl: https://www.youtube.com/watch?v=bE6Ip5NNbck
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Luis Castro
     locations:
@@ -425,14 +425,14 @@ episodes:
 
       Angularidades en LinkedIn: https://www.linkedin.com/company/angularidades/
   - number: 79
-    slug: "79"
+    slug: '79'
     videoId: wIaThYaieUA
     title: Angular SSR Deployment with Antonio Cárdenas and Ricardo Chavarría - Episode 79
     recordedAt: 2026-04-22
     publishedAt: 2026-05-11
     durationSeconds: 1067
     youtubeUrl: https://www.youtube.com/watch?v=wIaThYaieUA
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Ricardo Chavarría
       - Antonio Cárdenas
@@ -480,14 +480,14 @@ episodes:
 
       Angularidades en LinkedIn: https://www.linkedin.com/company/angularidades/
   - number: 78
-    slug: "78"
+    slug: '78'
     videoId: RNloEbj6BDU
-    title: "Angular Technical Interviews (Part 5) with Eduardo Roth - Episode #78"
+    title: 'Angular Technical Interviews (Part 5) with Eduardo Roth - Episode #78'
     recordedAt: 2026-04-20
     publishedAt: 2026-05-06
     durationSeconds: 1332
     youtubeUrl: https://www.youtube.com/watch?v=RNloEbj6BDU
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Eduardo Roth
     locations:
@@ -526,14 +526,14 @@ episodes:
 
       Síguenos en LinkedIn: https://www.linkedin.com/company/angularidades
   - number: 77
-    slug: "77"
+    slug: '77'
     videoId: YrY3tgbkJkY
-    title: "CSS in Angular with Raúl Jiménez and Rafael Mestre - Episode #77"
+    title: 'CSS in Angular with Raúl Jiménez and Rafael Mestre - Episode #77'
     recordedAt: 2026-03-06
     publishedAt: 2026-03-20
     durationSeconds: 3758
     youtubeUrl: https://www.youtube.com/watch?v=YrY3tgbkJkY
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Raúl Jiménez
       - Rafael Mestre
@@ -588,14 +588,14 @@ episodes:
 
       Síguenos en LinkedIn: https://www.linkedin.com/company/angularidades/
   - number: 76
-    slug: "76"
+    slug: '76'
     videoId: Dt5rw1UCh5Q
-    title: "Extended Diagnostics of the Angular Compiler with Jaime Burgos Tejada - Episode #76"
+    title: 'Extended Diagnostics of the Angular Compiler with Jaime Burgos Tejada - Episode #76'
     recordedAt: 2026-02-06
     publishedAt: 2026-02-13
     durationSeconds: 4023
     youtubeUrl: https://www.youtube.com/watch?v=Dt5rw1UCh5Q
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Jaime Burgos Tejada (SkyZeroZx)
     locations:
@@ -640,14 +640,14 @@ episodes:
 
       Síguenos en LinkedIn: https://www.linkedin.com/company/angularidades/
   - number: 75
-    slug: "75"
+    slug: '75'
     videoId: 3AD-vIqvCgs
-    title: "Signal Forms con Arcadio Quintero - Episodio #75"
+    title: 'Signal Forms con Arcadio Quintero - Episodio #75'
     recordedAt: 2026-01-23
     publishedAt: 2026-02-02
     durationSeconds: 3594
     youtubeUrl: https://www.youtube.com/watch?v=3AD-vIqvCgs
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Arcadio Quintero
     locations:
@@ -673,14 +673,14 @@ episodes:
       00:54:21 Testing en Signal Forms
       00:58:39 Conclusiones
   - number: 74
-    slug: "74"
+    slug: '74'
     videoId: xzaXVSrzuTs
-    title: "Predicciones de Angular para 2026 con varios Google Developer Experts - Episodio #74"
+    title: 'Predicciones de Angular para 2026 con varios Google Developer Experts - Episodio #74'
     recordedAt: 2025-12-22
     publishedAt: 2026-01-01
     durationSeconds: 3539
     youtubeUrl: https://www.youtube.com/watch?v=xzaXVSrzuTs
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Eduardo Roth
       - Ricardo Chavarría
@@ -748,14 +748,14 @@ episodes:
       00:35:56 Migración hacia Vitest y el fin de Karma/Jasmine
       00:48:33 Angular Aria
   - number: 73
-    slug: "73"
+    slug: '73'
     videoId: ub69Np2ya-c
-    title: "Angular y la Web Platform Baseline con Joel Humberto Gómez Paredes - Episodio #73"
+    title: 'Angular y la Web Platform Baseline con Joel Humberto Gómez Paredes - Episodio #73'
     recordedAt: 2025-12-12
     publishedAt: 2025-12-18
     durationSeconds: 4356
     youtubeUrl: https://www.youtube.com/watch?v=ub69Np2ya-c
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Joel Humberto Gómez Paredes
     locations:
@@ -778,14 +778,14 @@ episodes:
       00:58:15 Abstracciones de Angular vs. APIs nativas
       01:06:50 Reflexiones finales y mantenibilidad del software
   - number: 72
-    slug: "72"
+    slug: '72'
     videoId: ThK58diiUyA
-    title: "Lo nuevo de Angular 21 con Jorge Cano - Episodio #72"
+    title: 'Lo nuevo de Angular 21 con Jorge Cano - Episodio #72'
     recordedAt: 2025-11-21
     publishedAt: 2025-11-24
     durationSeconds: 4105
     youtubeUrl: https://www.youtube.com/watch?v=ThK58diiUyA
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Jorge Cano
     locations: *a1
@@ -805,14 +805,14 @@ episodes:
       00:55:01 Regex en plantillas en Angular 21
       00:56:41 Angular 21 Watch Party
   - number: 71
-    slug: "71"
+    slug: '71'
     videoId: GoPtZ9-RKCY
-    title: "The Future of Angular and AI with Mark Thompson – Episode #71"
+    title: 'The Future of Angular and AI with Mark Thompson – Episode #71'
     recordedAt: 2025-10-18
     publishedAt: 2025-10-27
     durationSeconds: 607
     youtubeUrl: https://www.youtube.com/watch?v=GoPtZ9-RKCY
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Mark Thompson
     locations:
@@ -832,14 +832,14 @@ episodes:
       00:06:19 Consejos para modernizar bases de código
       00:08:17 Mensaje final de Mark
   - number: 70
-    slug: "70"
+    slug: '70'
     videoId: doi_5ZEGwHI
-    title: "ng-conf 2025 con Giovanni Rivas and Nicolás Contreras - Episodio #70"
+    title: 'ng-conf 2025 con Giovanni Rivas and Nicolás Contreras - Episodio #70'
     recordedAt: 2025-10-18
     publishedAt: 2025-10-19
     durationSeconds: 1079
     youtubeUrl: https://www.youtube.com/watch?v=doi_5ZEGwHI
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Giovanni Rivas
       - Nicolás Contreras
@@ -866,14 +866,14 @@ episodes:
       14:16 La comunidad Angular y la energía de ngConf 2025  
       17:12 Reflexiones finales
   - number: 69
-    slug: "69"
+    slug: '69'
     videoId: Lm39W_8HLvA
-    title: "Microfrontends en Angular con Mauricio Arce Torrez - Episodio #69"
+    title: 'Microfrontends en Angular con Mauricio Arce Torrez - Episodio #69'
     recordedAt: 2025-10-03
     publishedAt: 2025-10-06
     durationSeconds: 1831
     youtubeUrl: https://www.youtube.com/watch?v=Lm39W_8HLvA
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Mauricio Arce Torrez
     locations: &a13
@@ -914,14 +914,14 @@ episodes:
 
       36:48 Cierre y conclusiones
   - number: 68
-    slug: "68"
+    slug: '68'
     videoId: IOyS6KYepbA
-    title: "Productividad y Rendimiento en Angular con Alan Buscaglia - Episodio #68"
+    title: 'Productividad y Rendimiento en Angular con Alan Buscaglia - Episodio #68'
     recordedAt: 2025-09-05
     publishedAt: 2025-09-12
     durationSeconds: 4480
     youtubeUrl: https://www.youtube.com/watch?v=IOyS6KYepbA
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Alan Buscaglia (Gentleman Programming)
     locations: &a6
@@ -951,14 +951,14 @@ episodes:
       01:02:20 Balance entre aspiraciones técnicas, negocio y productividad  
       01:13:47 Reflexiones finales y cierre del episodio
   - number: 67
-    slug: "67"
+    slug: '67'
     videoId: SWrQ2XkCjPM
-    title: "Angular Signals con Carlos Caballero - Episodio #67"
+    title: 'Angular Signals con Carlos Caballero - Episodio #67'
     recordedAt: 2025-08-08
     publishedAt: 2025-08-11
     durationSeconds: 3905
     youtubeUrl: https://www.youtube.com/watch?v=SWrQ2XkCjPM
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Carlos Caballero González (DotTech-ES)
     locations:
@@ -981,14 +981,14 @@ episodes:
       00:48:14 Buenas prácticas (evitar el uso excesivo)
       00:57:20 API experimental Resources para asincronía
   - number: 66
-    slug: "66"
+    slug: '66'
     videoId: ZTSfCWwYymo
-    title: "El efecto dominó digital con Maureen Barahona - Episodio #66"
+    title: 'El efecto dominó digital con Maureen Barahona - Episodio #66'
     recordedAt: 2025-07-11
     publishedAt: 2025-07-21
     durationSeconds: 3143
     youtubeUrl: https://www.youtube.com/watch?v=ZTSfCWwYymo
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Maureen Barahona
     locations:
@@ -1010,14 +1010,14 @@ episodes:
       00:27:12 Ingeniería del caos y el factor humano
       00:32:43 Uso responsable de la IA en el desarrollo de software
   - number: 65
-    slug: "65"
+    slug: '65'
     videoId: mVhUf1k-xTQ
-    title: "Signal Graph con Eduardo Roth - Episodio #65"
+    title: 'Signal Graph con Eduardo Roth - Episodio #65'
     recordedAt: 2025-06-27
     publishedAt: 2025-07-04
     durationSeconds: 2895
     youtubeUrl: https://www.youtube.com/watch?v=mVhUf1k-xTQ
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Eduardo Roth
     locations: &a7
@@ -1046,14 +1046,14 @@ episodes:
       36:22 Estado actual de OnPush y sincronización moderna  
       44:34 Despedida y próximos temas
   - number: 64
-    slug: "64"
+    slug: '64'
     videoId: Gjw274guZlw
     title: "Google I/O 2025 con Ricardo Chavarría y Andrés 'El Pana' Villanueva - Episodio #64"
     recordedAt: 2025-05-22
     publishedAt: 2025-05-27
     durationSeconds: 925
     youtubeUrl: https://www.youtube.com/watch?v=Gjw274guZlw
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Andrés 'El Pana' Villanueva
       - Ricardo Chavarría
@@ -1082,14 +1082,14 @@ episodes:
       12:11 Integración de AI con Angular: nueva documentación y recursos
       14:01 Conclusiones y anticipación a Angular 20
   - number: 63
-    slug: "63"
+    slug: '63'
     videoId: q34OHFV5Jn4
-    title: "Lo nuevo de Angular 20 con Jorge Cano - Episodio #63"
+    title: 'Lo nuevo de Angular 20 con Jorge Cano - Episodio #63'
     recordedAt: 2025-05-09
     publishedAt: 2025-05-12
     durationSeconds: 3056
     youtubeUrl: https://www.youtube.com/watch?v=q34OHFV5Jn4
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Jorge Cano
     locations: *a1
@@ -1112,14 +1112,14 @@ episodes:
       30:03 CSS Animations vs Angular Animations  
       33:25 Expectativas para Google I/O 2025 y cierre
   - number: 62
-    slug: "62"
+    slug: '62'
     videoId: ApbxFFJ5sGU
-    title: "Entrevistas técnicas de Angular (4ta parte) con Eduardo Roth - Episodio #62"
+    title: 'Entrevistas técnicas de Angular (4ta parte) con Eduardo Roth - Episodio #62'
     recordedAt: 2025-04-21
     publishedAt: 2025-04-28
     durationSeconds: 3765
     youtubeUrl: https://www.youtube.com/watch?v=ApbxFFJ5sGU
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Eduardo Roth
     locations:
@@ -1129,14 +1129,14 @@ episodes:
         lng: -100.3161
     description: Read the episode summary in English at https://medium.com/angularidades/7e400c58e348
   - number: 61
-    slug: "61"
+    slug: '61'
     videoId: qPnwl88A-cE
-    title: "Kubernetes y Angular con Ángel Ramírez - Episodio #61"
+    title: 'Kubernetes y Angular con Ángel Ramírez - Episodio #61'
     recordedAt: 2025-03-21
     publishedAt: 2025-03-31
     durationSeconds: 2289
     youtubeUrl: https://www.youtube.com/watch?v=qPnwl88A-cE
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Ángel Ramírez
     locations:
@@ -1146,14 +1146,14 @@ episodes:
         lng: -80.0728
     description: Read the episode summary in English at https://medium.com/angularidades/513e059f66fe
   - number: 60
-    slug: "60"
+    slug: '60'
     videoId: atOqImqm6Z0
-    title: "Cápsulas de JavaScript con Vanessa Marely - Episodio #60"
+    title: 'Cápsulas de JavaScript con Vanessa Marely - Episodio #60'
     recordedAt: 2025-03-14
     publishedAt: 2025-03-18
     durationSeconds: 4064
     youtubeUrl: https://www.youtube.com/watch?v=atOqImqm6Z0
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Vanessa Marely Aristizabal Angel
     locations:
@@ -1163,14 +1163,14 @@ episodes:
         lng: -75.6166
     description: Read the episode summary in English at https://medium.com/angularidades/07aa6d1df621
   - number: 59
-    slug: "59"
+    slug: '59'
     videoId: IiDYVySEGU4
-    title: "Puntos de intersección entre Android y la Plataforma Web con Aldo Socarrás - Episodio #59"
+    title: 'Puntos de intersección entre Android y la Plataforma Web con Aldo Socarrás - Episodio #59'
     recordedAt: 2025-01-10
     publishedAt: 2025-02-11
     durationSeconds: 2484
     youtubeUrl: https://www.youtube.com/watch?v=IiDYVySEGU4
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Aldo Socarras
     locations:
@@ -1180,14 +1180,14 @@ episodes:
         lng: -81.3792
     description: Read the episode summary in English at https://medium.com/angularidades/b5faa5d04736
   - number: 58
-    slug: "58"
+    slug: '58'
     videoId: 1-NglZzQhzk
-    title: "Selección de frameworks basados en JavaScript con Carlos Chao - Episodio #58"
+    title: 'Selección de frameworks basados en JavaScript con Carlos Chao - Episodio #58'
     recordedAt: 2025-01-03
     publishedAt: 2025-01-28
     durationSeconds: 2245
     youtubeUrl: https://www.youtube.com/watch?v=1-NglZzQhzk
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Carlos Osvaldo Chao Cortés (El Frontend)
     locations: &a4
@@ -1197,14 +1197,14 @@ episodes:
         lng: -82.3666
     description: Read the episode summary in English at https://medium.com/angularidades/2f9c3d2350cf
   - number: 57
-    slug: "57"
+    slug: '57'
     videoId: Qg7zw6N1FnU
-    title: "Optimización de aplicaciones nativas e híbridas con Kevin Morales - Episodio #57"
+    title: 'Optimización de aplicaciones nativas e híbridas con Kevin Morales - Episodio #57'
     recordedAt: 2024-12-27
     publishedAt: 2025-01-13
     durationSeconds: 1821
     youtubeUrl: https://www.youtube.com/watch?v=Qg7zw6N1FnU
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Kevin Morales
     locations:
@@ -1214,14 +1214,14 @@ episodes:
         lng: -79.1754
     description: Read the episode summary in English at https://medium.com/angularidades/280150699f81
   - number: 56
-    slug: "56"
+    slug: '56'
     videoId: f-H9NqyK5ik
-    title: "El proceso de aprendizaje de Angular con Kensy Ayala - Episodio #56"
+    title: 'El proceso de aprendizaje de Angular con Kensy Ayala - Episodio #56'
     recordedAt: 2024-12-06
     publishedAt: 2024-12-23
     durationSeconds: 2136
     youtubeUrl: https://www.youtube.com/watch?v=f-H9NqyK5ik
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Kensy Josabeth Ayala Cárcamo
     locations:
@@ -1231,14 +1231,14 @@ episodes:
         lng: -88
     description: Read the episode summary in English at https://medium.com/angularidades/94538cff578d
   - number: 55
-    slug: "55"
+    slug: '55'
     videoId: syt6-OwVbqQ
-    title: "Entrevistas en Big Tech con Manuela Castrillón - Episodio #55"
+    title: 'Entrevistas en Big Tech con Manuela Castrillón - Episodio #55'
     recordedAt: 2024-11-08
     publishedAt: 2024-12-02
     durationSeconds: 4003
     youtubeUrl: https://www.youtube.com/watch?v=syt6-OwVbqQ
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Manuela Castrillón
     locations:
@@ -1248,41 +1248,41 @@ episodes:
         lng: 4.9041
     description: Read the episode summary in English at https://medium.com/angularidades/9a80956dbaca
   - number: 54
-    slug: "54"
+    slug: '54'
     videoId: gJAS1CFJyGY
-    title: "Lo nuevo de Angular 19 con Jorge Cano - Episodio #54"
+    title: 'Lo nuevo de Angular 19 con Jorge Cano - Episodio #54'
     recordedAt: 2024-11-15
     publishedAt: 2024-11-18
     durationSeconds: 3372
     youtubeUrl: https://www.youtube.com/watch?v=gJAS1CFJyGY
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Jorge Cano
     locations: *a1
     description: Read the episode summary in English at https://medium.com/angularidades/c4f0bf1e60c0
   - number: 53
-    slug: "53"
+    slug: '53'
     videoId: iiCcW9woma4
-    title: "Preparándonos para el futuro de la IA y la computación en la nube con Camila Alonso -
-      Episodio #53"
+    title: 'Preparándonos para el futuro de la IA y la computación en la nube con Camila Alonso -
+      Episodio #53'
     recordedAt: 2024-11-06
     publishedAt: 2024-11-11
     durationSeconds: 3100
     youtubeUrl: https://www.youtube.com/watch?v=iiCcW9woma4
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Camila Alonso
     locations: *a2
     description: Read the episode summary in English at https://medium.com/angularidades/d6ec94876901
   - number: 52
-    slug: "52"
+    slug: '52'
     videoId: KGYaBEkYGIE
-    title: "Chrome DevTools con Leonidas Esteban - Episodio #52"
+    title: 'Chrome DevTools con Leonidas Esteban - Episodio #52'
     recordedAt: 2024-11-01
     publishedAt: 2024-11-04
     durationSeconds: 2042
     youtubeUrl: https://www.youtube.com/watch?v=KGYaBEkYGIE
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Leonidas Esteban
     locations:
@@ -1292,14 +1292,14 @@ episodes:
         lng: -99.1332
     description: Read the episode summary in English at https://medium.com/angularidades/2f1db82da83d
   - number: 51
-    slug: "51"
+    slug: '51'
     videoId: nR_k2gEPV98
-    title: "La migración hacia EE. UU. como desarrollador frontend con Abdón Rodríguez - Episodio #51"
+    title: 'La migración hacia EE. UU. como desarrollador frontend con Abdón Rodríguez - Episodio #51'
     recordedAt: 2024-08-16
     publishedAt: 2024-09-03
     durationSeconds: 2053
     youtubeUrl: https://www.youtube.com/watch?v=nR_k2gEPV98
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Abdón Rodríguez
     locations:
@@ -1309,14 +1309,14 @@ episodes:
         lng: -74.006
     description: Read the episode summary in English at https://medium.com/angularidades/90419d0e304e
   - number: 50
-    slug: "50"
+    slug: '50'
     videoId: D-Sc5BhhVs4
-    title: "Firebase y Angular con Tomás Piaggio - Episodio #50"
+    title: 'Firebase y Angular con Tomás Piaggio - Episodio #50'
     recordedAt: 2024-08-09
     publishedAt: 2024-08-19
     durationSeconds: 1856
     youtubeUrl: https://www.youtube.com/watch?v=D-Sc5BhhVs4
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Tomás Piaggio
     locations:
@@ -1326,14 +1326,14 @@ episodes:
         lng: -56.1645
     description: Read the episode summary in English at https://medium.com/angularidades/614d75775635
   - number: 49
-    slug: "49"
+    slug: '49'
     videoId: zbEhihQOxwU
-    title: "Angular Hispano con Ricardo Chavarría - Episodio #49"
+    title: 'Angular Hispano con Ricardo Chavarría - Episodio #49'
     recordedAt: 2024-08-02
     publishedAt: 2024-08-12
     durationSeconds: 2084
     youtubeUrl: https://www.youtube.com/watch?v=zbEhihQOxwU
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Ricardo Chavarría
     locations:
@@ -1343,27 +1343,27 @@ episodes:
         lng: -88.025
     description: Read the episode summary in English at https://medium.com/angularidades/f91fcec8054c
   - number: 48
-    slug: "48"
+    slug: '48'
     videoId: 9F3n-S3foYk
-    title: "CI/CD con Alejandro Pérez Malagón - Episodio #48"
+    title: 'CI/CD con Alejandro Pérez Malagón - Episodio #48'
     recordedAt: 2024-07-25
     publishedAt: 2024-08-05
     durationSeconds: 2093
     youtubeUrl: https://www.youtube.com/watch?v=9F3n-S3foYk
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Alejandro Pérez Malagón
     locations: *a4
     description: Read the episode summary in English at https://medium.com/angularidades/048cf1fc986c
   - number: 47
-    slug: "47"
+    slug: '47'
     videoId: z_3EV8_22SU
-    title: "Optimización del rendimiento de GenAI desde el front-end con Lesly Sandra - Episodio #47"
+    title: 'Optimización del rendimiento de GenAI desde el front-end con Lesly Sandra - Episodio #47'
     recordedAt: 2024-07-26
     publishedAt: 2024-07-29
     durationSeconds: 2325
     youtubeUrl: https://www.youtube.com/watch?v=z_3EV8_22SU
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Lesly Sandra
     locations:
@@ -1373,15 +1373,16 @@ episodes:
         lng: -68.1193
     description: Read the episode summary in English at https://medium.com/angularidades/09c2386365d4
   - number: 46
-    slug: "46"
+    slug: '46'
     videoId: 2eQLabUNQig
-    title: "La selección de herramientas en el desarrollo de aplicaciones web con Tim Hoover - Episodio
-      #46"
+    title:
+      'La selección de herramientas en el desarrollo de aplicaciones web con Tim Hoover - Episodio
+      #46'
     recordedAt: 2024-06-12
     publishedAt: 2024-07-01
     durationSeconds: 4434
     youtubeUrl: https://www.youtube.com/watch?v=2eQLabUNQig
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Tim Hoover
     locations: &a10
@@ -1391,27 +1392,27 @@ episodes:
         lng: -80.13
     description: Read the episode summary in English at https://medium.com/angularidades/c6199d1a7cbd
   - number: 45
-    slug: "45"
+    slug: '45'
     videoId: vdubshVH48g
-    title: "Cloudflare y Angular con Nicobytes - Episodio #45"
+    title: 'Cloudflare y Angular con Nicobytes - Episodio #45'
     recordedAt: 2024-06-14
     publishedAt: 2024-06-17
     durationSeconds: 4398
     youtubeUrl: https://www.youtube.com/watch?v=vdubshVH48g
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Nicolás Molina Monroy (Nicobytes)
     locations: *a5
     description: Read the episode summary in English at https://medium.com/angularidades/74a35822c2d0
   - number: 44
-    slug: "44"
+    slug: '44'
     videoId: SltZ7G5KJB0
-    title: "El desarrollo de videojuegos con Angular y tecnologías Web con Álvaro Herrero - Episodio #44"
+    title: 'El desarrollo de videojuegos con Angular y tecnologías Web con Álvaro Herrero - Episodio #44'
     recordedAt: 2024-05-31
     publishedAt: 2024-06-10
     durationSeconds: 4063
     youtubeUrl: https://www.youtube.com/watch?v=SltZ7G5KJB0
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Álvaro Herrero Couto
     locations:
@@ -1421,15 +1422,16 @@ episodes:
         lng: -3.8099
     description: Read the episode summary in English at https://medium.com/angularidades/290cd0d8f0fd
   - number: 43
-    slug: "43"
+    slug: '43'
     videoId: XOcLi-dNOGc
-    title: "El rol de la física en el desarrollo computacional con Vicente Luis Díaz Melián - Episodio
-      #43"
+    title:
+      'El rol de la física en el desarrollo computacional con Vicente Luis Díaz Melián - Episodio
+      #43'
     recordedAt: 2024-05-01
     publishedAt: 2024-06-03
     durationSeconds: 5329
     youtubeUrl: https://www.youtube.com/watch?v=XOcLi-dNOGc
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Vicente Luis Díaz Melián
     locations:
@@ -1439,14 +1441,14 @@ episodes:
         lng: 16.3738
     description: Read the episode summary in English at https://medium.com/angularidades/669a4691a29e
   - number: 42
-    slug: "42"
+    slug: '42'
     videoId: VOXF1vM1Zn8
-    title: "Monorepos con Sergio León - Episodio #42"
+    title: 'Monorepos con Sergio León - Episodio #42'
     recordedAt: 2024-05-03
     publishedAt: 2024-05-23
     durationSeconds: 4886
     youtubeUrl: https://www.youtube.com/watch?v=VOXF1vM1Zn8
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Sergio León
     locations:
@@ -1456,14 +1458,14 @@ episodes:
         lng: -80.1918
     description: Read the episode summary in English at https://medium.com/angularidades/681ff8a374fd
   - number: 41
-    slug: "41"
+    slug: '41'
     videoId: 0TNmYscRejA
-    title: "React y Angular con Alfonso Andrés López Molina - Episodio #41"
+    title: 'React y Angular con Alfonso Andrés López Molina - Episodio #41'
     recordedAt: 2024-05-08
     publishedAt: 2024-05-20
     durationSeconds: 4077
     youtubeUrl: https://www.youtube.com/watch?v=0TNmYscRejA
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Alfonso Andrés López Molina
     locations: &a8
@@ -1473,14 +1475,14 @@ episodes:
         lng: -74.0721
     description: Read the episode summary in English at https://medium.com/angularidades/9800b7da66b3
   - number: 40
-    slug: "40"
+    slug: '40'
     videoId: Lb0mS2uIFs4
-    title: "NGXS con Joaquín Cid - Episodio #40"
+    title: 'NGXS con Joaquín Cid - Episodio #40'
     recordedAt: 2024-05-06
     publishedAt: 2024-05-13
     durationSeconds: 3309
     youtubeUrl: https://www.youtube.com/watch?v=Lb0mS2uIFs4
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Joaquín Cid
     locations:
@@ -1490,14 +1492,14 @@ episodes:
         lng: -60.6505
     description: Read the episode summary in English at https://medium.com/angularidades/2cc5e02c7174
   - number: 39
-    slug: "39"
+    slug: '39'
     videoId: PJVoGzLnbFU
-    title: "La evolución de ng-conf y HeroDevs con Aaron Frost - Episodio #39"
+    title: 'La evolución de ng-conf y HeroDevs con Aaron Frost - Episodio #39'
     recordedAt: 2024-04-29
     publishedAt: 2024-05-06
     durationSeconds: 3214
     youtubeUrl: https://www.youtube.com/watch?v=PJVoGzLnbFU
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Aaron Frost
     locations:
@@ -1507,27 +1509,27 @@ episodes:
         lng: -111.6946
     description: Read the episode summary in English at https://medium.com/angularidades/24ecd48c41d1
   - number: 38
-    slug: "38"
+    slug: '38'
     videoId: 05cL1n52aEY
-    title: "Lo nuevo de Angular 18 con Jorge Cano - Episodio #38"
+    title: 'Lo nuevo de Angular 18 con Jorge Cano - Episodio #38'
     recordedAt: 2024-04-26
     publishedAt: 2024-04-29
     durationSeconds: 4888
     youtubeUrl: https://www.youtube.com/watch?v=05cL1n52aEY
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Jorge Cano
     locations: *a1
     description: Read the episode summary in English at https://medium.com/angularidades/a8acc5a61185
   - number: 37
-    slug: "37"
+    slug: '37'
     videoId: jJxI-6WKmVA
-    title: "La comunicación con hardware desde aplicaciones web con Hansy Schmitt - Episodio #37"
+    title: 'La comunicación con hardware desde aplicaciones web con Hansy Schmitt - Episodio #37'
     recordedAt: 2024-04-10
     publishedAt: 2024-04-22
     durationSeconds: 2549
     youtubeUrl: https://www.youtube.com/watch?v=jJxI-6WKmVA
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Hansy Schmitt
     locations:
@@ -1537,53 +1539,53 @@ episodes:
         lng: -75.7286
     description: Read the episode summary in English at https://medium.com/angularidades/e42d322f969a
   - number: 36
-    slug: "36"
+    slug: '36'
     videoId: Roz6RSpxpos
-    title: "Microfrontends en Angular con Bezael Pérez - Episodio #36"
+    title: 'Microfrontends en Angular con Bezael Pérez - Episodio #36'
     recordedAt: 2024-04-12
     publishedAt: 2024-04-15
     durationSeconds: 3339
     youtubeUrl: https://www.youtube.com/watch?v=Roz6RSpxpos
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Bezael Pérez (Domini Code)
     locations: *a6
     description: Read the episode summary in English at https://medium.com/angularidades/ea73930dfcb7
   - number: 35
-    slug: "35"
+    slug: '35'
     videoId: MZKh0nRqtAQ
-    title: "Gemini y Angular con Luis Avilés - Episodio #35"
+    title: 'Gemini y Angular con Luis Avilés - Episodio #35'
     recordedAt: 2024-04-03
     publishedAt: 2024-04-08
     durationSeconds: 2985
     youtubeUrl: https://www.youtube.com/watch?v=MZKh0nRqtAQ
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Luis Avilés
     locations: *a5
     description: Read the episode summary in English at https://medium.com/angularidades/ca64dadb90c4
   - number: 34
-    slug: "34"
+    slug: '34'
     videoId: bkLXR19xNWQ
-    title: "Entrevistas técnicas de Angular (3ra parte) con Eduardo Roth - Episodio #34"
+    title: 'Entrevistas técnicas de Angular (3ra parte) con Eduardo Roth - Episodio #34'
     recordedAt: 2024-04-01
     publishedAt: 2024-04-02
     durationSeconds: 3146
     youtubeUrl: https://www.youtube.com/watch?v=bkLXR19xNWQ
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Eduardo Roth
     locations: *a7
     description: Read the episode summary in English at https://medium.com/angularidades/d77c5291581c
   - number: 33
-    slug: "33"
+    slug: '33'
     videoId: JjsfZXbhzHY
-    title: "ng-conf 2024 con Rafael Mestre - Episodio #33"
+    title: 'ng-conf 2024 con Rafael Mestre - Episodio #33'
     recordedAt: 2024-03-25
     publishedAt: 2024-03-25
     durationSeconds: 1791
     youtubeUrl: https://www.youtube.com/watch?v=JjsfZXbhzHY
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Rafael Mestre
     locations: &a12
@@ -1593,66 +1595,66 @@ episodes:
         lng: -66.0485
     description: Read the episode summary in English at https://medium.com/angularidades/aca757713b8d
   - number: 32
-    slug: "32"
+    slug: '32'
     videoId: NpOd64sunlI
-    title: "Emprendimiento digital con Angular y Firebase con Nicolás Contreras - Episodio #32"
+    title: 'Emprendimiento digital con Angular y Firebase con Nicolás Contreras - Episodio #32'
     recordedAt: 2024-03-11
     publishedAt: 2024-03-18
     durationSeconds: 1869
     youtubeUrl: https://www.youtube.com/watch?v=NpOd64sunlI
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Nicolás Contreras
     locations: *a8
     description: Read the episode summary in English at https://medium.com/angularidades/723c15d7730f
   - number: 31
-    slug: "31"
+    slug: '31'
     videoId: QeRa8Uiu6_c
-    title: "Pruebas de software en el front-end de aplicaciones web con Raúl Jiménez - Episodio #31"
+    title: 'Pruebas de software en el front-end de aplicaciones web con Raúl Jiménez - Episodio #31'
     recordedAt: 2024-03-01
     publishedAt: 2024-03-12
     durationSeconds: 3760
     youtubeUrl: https://www.youtube.com/watch?v=QeRa8Uiu6_c
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Raúl Jiménez
     locations: *a6
     description: Read the episode summary in English at https://medium.com/angularidades/96f59eb17504
   - number: 30
-    slug: "30"
+    slug: '30'
     videoId: zu8QT-6UMDk
-    title: "Optimización del rendimiento de aplicaciones web con Jorge Cano - Episodio #30"
+    title: 'Optimización del rendimiento de aplicaciones web con Jorge Cano - Episodio #30'
     recordedAt: 2024-02-28
     publishedAt: 2024-03-04
     durationSeconds: 3911
     youtubeUrl: https://www.youtube.com/watch?v=zu8QT-6UMDk
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Jorge Cano
     locations: *a1
     description: Read the episode summary in English at https://medium.com/angularidades/159db8f16b7a
   - number: 29
-    slug: "29"
+    slug: '29'
     videoId: oe9AOhv-tlw
     title: 'Resolviendo un crucigrama sobre Angular con Andrés "El Pana" Villanueva - Episodio #29'
     recordedAt: 2024-02-21
     publishedAt: 2024-02-27
     durationSeconds: 3079
     youtubeUrl: https://www.youtube.com/watch?v=oe9AOhv-tlw
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Andrés 'El Pana' Villanueva
     locations: *a1
     description: Read the episode summary in English at https://medium.com/angularidades/7403e9e3469d
   - number: 28
-    slug: "28"
+    slug: '28'
     videoId: s_1P1NR2uH4
-    title: "Arquitectura de software e ingeniería de datos con Julio César Ruiz - Episodio #28"
+    title: 'Arquitectura de software e ingeniería de datos con Julio César Ruiz - Episodio #28'
     recordedAt: 2024-02-12
     publishedAt: 2024-02-19
     durationSeconds: 4765
     youtubeUrl: https://www.youtube.com/watch?v=s_1P1NR2uH4
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Julio César Ruiz
     locations:
@@ -1662,15 +1664,16 @@ episodes:
         lng: -79.5199
     description: Read the episode summary in English at https://medium.com/angularidades/4c215a992a1d
   - number: 27
-    slug: "27"
+    slug: '27'
     videoId: 85SuN9-Nius
-    title: "Producción, almacenamiento y representación de videos en la web con Kevin Blanco - Episodio
-      #27"
+    title:
+      'Producción, almacenamiento y representación de videos en la web con Kevin Blanco - Episodio
+      #27'
     recordedAt: 2024-02-07
     publishedAt: 2024-02-12
     durationSeconds: 4002
     youtubeUrl: https://www.youtube.com/watch?v=85SuN9-Nius
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Kevin Blanco
     locations: &a9
@@ -1680,40 +1683,40 @@ episodes:
         lng: -84.0907
     description: Read the episode summary in English at https://medium.com/angularidades
   - number: 26
-    slug: "26"
+    slug: '26'
     videoId: ir0ygeu5zeU
-    title: "El storytelling de contenido técnico con Kevin Blanco - Episodio #26"
+    title: 'El storytelling de contenido técnico con Kevin Blanco - Episodio #26'
     recordedAt: 2024-01-17
     publishedAt: 2024-02-05
     durationSeconds: 4176
     youtubeUrl: https://www.youtube.com/watch?v=ir0ygeu5zeU
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Kevin Blanco
     locations: *a9
     description: Read the episode summary in English at https://medium.com/angularidades/81e40f27d65b
   - number: 25
-    slug: "25"
+    slug: '25'
     videoId: 9sbqP5oPCAo
-    title: "Consejos a desarrolladores front-end y lo nuevo de CSS con Freddy Montes - Episodio #25"
+    title: 'Consejos a desarrolladores front-end y lo nuevo de CSS con Freddy Montes - Episodio #25'
     recordedAt: 2024-01-13
     publishedAt: 2024-01-29
     durationSeconds: 3583
     youtubeUrl: https://www.youtube.com/watch?v=9sbqP5oPCAo
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Freddy Montes
     locations: *a9
     description: Read the episode summary in English at https://medium.com/angularidades/a9998287add5
   - number: 24
-    slug: "24"
+    slug: '24'
     videoId: 3anbKbyVpUM
-    title: "Bibliotecas de Angular con Fernando Ureña - Episodio #24"
+    title: 'Bibliotecas de Angular con Fernando Ureña - Episodio #24'
     recordedAt: 2024-01-12
     publishedAt: 2024-01-22
     durationSeconds: 2699
     youtubeUrl: https://www.youtube.com/watch?v=3anbKbyVpUM
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Fernando Ureña
     locations:
@@ -1723,14 +1726,14 @@ episodes:
         lng: -0.8891
     description: Read the episode summary in English at https://medium.com/angularidades/deb354c46cf9
   - number: 23
-    slug: "23"
+    slug: '23'
     videoId: pUWoewJiJqA
-    title: "Habilidades transferibles en el desarrollo de software con Israel Guzmán - Episodio #23"
+    title: 'Habilidades transferibles en el desarrollo de software con Israel Guzmán - Episodio #23'
     recordedAt: 2024-01-10
     publishedAt: 2024-01-15
     durationSeconds: 3430
     youtubeUrl: https://www.youtube.com/watch?v=pUWoewJiJqA
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Israel Guzmán
     locations:
@@ -1740,40 +1743,40 @@ episodes:
         lng: -99.1332
     description: Read the episode summary in English at https://medium.com/angularidades/4b4ae17e79b8
   - number: 22
-    slug: "22"
+    slug: '22'
     videoId: Vt3rDc3z8jw
-    title: "Entrevistas técnicas de Angular (2da parte) con Eduardo Roth - Episodio #22"
+    title: 'Entrevistas técnicas de Angular (2da parte) con Eduardo Roth - Episodio #22'
     recordedAt: 2024-01-05
     publishedAt: 2024-01-08
     durationSeconds: 3677
     youtubeUrl: https://www.youtube.com/watch?v=Vt3rDc3z8jw
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Eduardo Roth
     locations: *a7
     description: Read the episode summary in English at https://medium.com/angularidades/f070f6d5d377
   - number: 21
-    slug: "21"
+    slug: '21'
     videoId: xKFfAcfZFsM
-    title: "Los roles de diseño de interfaz de usuario con Yolanda Santa Cruz - Episodio #21"
+    title: 'Los roles de diseño de interfaz de usuario con Yolanda Santa Cruz - Episodio #21'
     recordedAt: 2023-12-30
     publishedAt: 2024-01-01
     durationSeconds: 1865
     youtubeUrl: https://www.youtube.com/watch?v=xKFfAcfZFsM
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Yolanda Santa Cruz
     locations: *a10
     description: Read the episode summary in English at https://medium.com/angularidades/a8d52e6d51bf
   - number: 20
-    slug: "20"
+    slug: '20'
     videoId: itG_0E6PfiU
-    title: "Angular y la Internet de las cosas con Juan Pablo Rodríguez Rojas - Episodio #20"
+    title: 'Angular y la Internet de las cosas con Juan Pablo Rodríguez Rojas - Episodio #20'
     recordedAt: 2023-12-23
     publishedAt: 2023-12-25
     durationSeconds: 3295
     youtubeUrl: https://www.youtube.com/watch?v=itG_0E6PfiU
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Juan Pablo Rodríguez Rojas
     locations:
@@ -1783,27 +1786,27 @@ episodes:
         lng: -84.2116
     description: Read the episode summary in English at https://medium.com/angularidades/bbdefec1efa0
   - number: 19
-    slug: "19"
+    slug: '19'
     videoId: NgT4taQqSiY
-    title: "Las comunidades de desarrollo de software con Giovanny Betancourt - Episodio #19"
+    title: 'Las comunidades de desarrollo de software con Giovanny Betancourt - Episodio #19'
     recordedAt: 2023-12-06
     publishedAt: 2023-12-18
     durationSeconds: 3303
     youtubeUrl: https://www.youtube.com/watch?v=NgT4taQqSiY
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Giovanny Betancourt
     locations: *a8
     description: Read the episode summary in English at https://medium.com/angularidades/caeec7e577c5
   - number: 18
-    slug: "18"
+    slug: '18'
     videoId: pro3PHOOp08
-    title: "Microfrontends en Angular con Jimy Dolores - Episodio #18"
+    title: 'Microfrontends en Angular con Jimy Dolores - Episodio #18'
     recordedAt: 2023-11-29
     publishedAt: 2023-12-11
     durationSeconds: 2934
     youtubeUrl: https://www.youtube.com/watch?v=pro3PHOOp08
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Jimy Dolores
     locations: &a11
@@ -1813,14 +1816,14 @@ episodes:
         lng: -77.0428
     description: Read the episode summary in English at https://medium.com/angularidades/c59f54bb5599
   - number: 17
-    slug: "17"
+    slug: '17'
     videoId: O7ikJddGBXo
-    title: "JavaScript y tecnologías web emergentes con Marian Villa - Episodio #17"
+    title: 'JavaScript y tecnologías web emergentes con Marian Villa - Episodio #17'
     recordedAt: 2023-11-28
     publishedAt: 2023-12-04
     durationSeconds: 2220
     youtubeUrl: https://www.youtube.com/watch?v=O7ikJddGBXo
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Marian Villa Roldán
     locations:
@@ -1830,70 +1833,71 @@ episodes:
         lng: -75.5812
     description: Read the episode summary in English at https://medium.com/angularidades/c3004d8ef73d
   - number: 16
-    slug: "16"
+    slug: '16'
     videoId: uct0PDUvBnc
-    title: "Entrevistas técnicas de Angular (1ra parte) con Eduardo Roth - Episodio #16"
+    title: 'Entrevistas técnicas de Angular (1ra parte) con Eduardo Roth - Episodio #16'
     recordedAt: 2023-11-01
     publishedAt: 2023-11-27
     durationSeconds: 3560
     youtubeUrl: https://www.youtube.com/watch?v=uct0PDUvBnc
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Eduardo Roth
     locations: *a7
     description: Read the episode summary in English at https://medium.com/angularidades/abec128dcbdd
   - number: 15
-    slug: "15"
+    slug: '15'
     videoId: 8amBc7aOxPM
-    title: "RxJS con Bezael Pérez - Episodio #15"
+    title: 'RxJS con Bezael Pérez - Episodio #15'
     recordedAt: 2023-11-01
     publishedAt: 2023-11-20
     durationSeconds: 1871
     youtubeUrl: https://www.youtube.com/watch?v=8amBc7aOxPM
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Bezael Pérez (Domini Code)
     locations: *a6
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/4704c09ab938
   - number: 14
-    slug: "14"
+    slug: '14'
     videoId: KgkNb9JFD1Q
-    title: "La evolución de Angular y CSS con Kevin Dávila - Episodio #14"
+    title: 'La evolución de Angular y CSS con Kevin Dávila - Episodio #14'
     recordedAt: 2023-10-23
     publishedAt: 2023-11-13
     durationSeconds: 3557
     youtubeUrl: https://www.youtube.com/watch?v=KgkNb9JFD1Q
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Kevin Dávila
     locations: *a11
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/33a2f1d45404
   - number: 13
-    slug: "13"
+    slug: '13'
     videoId: NDMnxzWROm4
-    title: "Lo nuevo de Angular 17 con Jorge Cano - Episodio #13"
+    title: 'Lo nuevo de Angular 17 con Jorge Cano - Episodio #13'
     recordedAt: 2023-10-30
     publishedAt: 2023-11-06
     durationSeconds: 3423
     youtubeUrl: https://www.youtube.com/watch?v=NDMnxzWROm4
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Jorge Cano
     locations: *a1
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/0c2f11393760
   - number: 12
-    slug: "12"
+    slug: '12'
     videoId: Naej9W7_Eo4
-    title: "El desarrollo web dirigido por componentes, Storybook y Cypress con Alfredo Pérez - Episodio
-      #12"
+    title:
+      'El desarrollo web dirigido por componentes, Storybook y Cypress con Alfredo Pérez - Episodio
+      #12'
     recordedAt: 2023-10-18
     publishedAt: 2023-10-30
     durationSeconds: 2703
     youtubeUrl: https://www.youtube.com/watch?v=Naej9W7_Eo4
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Alfredo Pérez
     locations: &a14
@@ -1904,15 +1908,16 @@ episodes:
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/810957319ac8
   - number: 11
-    slug: "11"
+    slug: '11'
     videoId: nGrMVeefHBI
-    title: "La colaboración entre diseñadores y desarrolladores front-end con Juan Angustia - Episodio
-      #11"
+    title:
+      'La colaboración entre diseñadores y desarrolladores front-end con Juan Angustia - Episodio
+      #11'
     recordedAt: 2023-10-13
     publishedAt: 2023-10-23
     durationSeconds: 3714
     youtubeUrl: https://www.youtube.com/watch?v=nGrMVeefHBI
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Juan Angustia
     locations:
@@ -1923,71 +1928,72 @@ episodes:
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/1b2ad3c2e515
   - number: 10
-    slug: "10"
+    slug: '10'
     videoId: tjf8vvcc-LM
-    title: "Elementos a dominar en Angular con Rafael Mestre - Episodio #10"
+    title: 'Elementos a dominar en Angular con Rafael Mestre - Episodio #10'
     recordedAt: 2023-10-11
     publishedAt: 2023-10-16
     durationSeconds: 2403
     youtubeUrl: https://www.youtube.com/watch?v=tjf8vvcc-LM
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Rafael Mestre
     locations: *a12
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/1242de7daeec
   - number: 9
-    slug: "09"
+    slug: '09'
     videoId: HKzTNLcCnwc
     title: 'Ponencias en público y desarrollo profesional con Andrés "El Pana" Villanueva - Episodio #9'
     recordedAt: 2023-10-04
     publishedAt: 2023-10-09
     durationSeconds: 3494
     youtubeUrl: https://www.youtube.com/watch?v=HKzTNLcCnwc
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Andrés 'El Pana' Villanueva
     locations: *a1
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/91d0a6a648da
   - number: 8
-    slug: "08"
+    slug: '08'
     videoId: zXtlgGxqMM8
-    title: "Tutoría y cursos de desarrollo web con Leifer Mendez - Episodio #8"
+    title: 'Tutoría y cursos de desarrollo web con Leifer Mendez - Episodio #8'
     recordedAt: 2023-09-26
     publishedAt: 2023-10-02
     durationSeconds: 3354
     youtubeUrl: https://www.youtube.com/watch?v=zXtlgGxqMM8
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Leifer Méndez
     locations: *a13
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/287fd582544c
   - number: 7
-    slug: "07"
+    slug: '07'
     videoId: Z69oOMk3Wig
-    title: "Machine Learning en Angular con Aileen Villanueva - Episodio #7"
+    title: 'Machine Learning en Angular con Aileen Villanueva - Episodio #7'
     recordedAt: 2023-08-23
     publishedAt: 2023-09-25
     durationSeconds: 1328
     youtubeUrl: https://www.youtube.com/watch?v=Z69oOMk3Wig
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Aileen Villanueva
     locations: *a7
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/a12b5744b08a
   - number: 6
-    slug: "06"
+    slug: '06'
     videoId: 5fRc5W1V8XU
-    title: "Paradigmas de programación y el futuro del front-end con Eliecer Hernandez Garbey - Episodio
-      #6"
+    title:
+      'Paradigmas de programación y el futuro del front-end con Eliecer Hernandez Garbey - Episodio
+      #6'
     recordedAt: 2023-08-20
     publishedAt: 2023-09-18
     durationSeconds: 3401
     youtubeUrl: https://www.youtube.com/watch?v=5fRc5W1V8XU
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Eliecer Hernández Garbey
     locations:
@@ -1998,71 +2004,71 @@ episodes:
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades
   - number: 5
-    slug: "05"
+    slug: '05'
     videoId: uEXg2JDbKa0
-    title: "Astro, Analog, Kendo UI y la redacción de artículos técnicos con Dany Walls - Episodio #5"
+    title: 'Astro, Analog, Kendo UI y la redacción de artículos técnicos con Dany Walls - Episodio #5'
     recordedAt: 2023-08-19
     publishedAt: 2023-09-11
     durationSeconds: 3426
     youtubeUrl: https://www.youtube.com/watch?v=uEXg2JDbKa0
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Dany Paredes (Dany Walls)
     locations: *a6
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/6d9039dd0d91
   - number: 4
-    slug: "04"
+    slug: '04'
     videoId: fhBc4UD4sGs
-    title: "La transición como desarrollador de back-end hacia el front-end con Giovanni Rivas -
-      Episodio #4"
+    title: 'La transición como desarrollador de back-end hacia el front-end con Giovanni Rivas -
+      Episodio #4'
     recordedAt: 2023-08-17
     publishedAt: 2023-09-04
     durationSeconds: 2016
     youtubeUrl: https://www.youtube.com/watch?v=fhBc4UD4sGs
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Giovanni Rivas
     locations: *a9
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/6d7247ed1b9b
   - number: 3
-    slug: "03"
+    slug: '03'
     videoId: DuPoy-fBe2g
-    title: "Entrevistas para roles de Angular y el proceso de onboarding con Alfredo Pérez - Episodio #3"
+    title: 'Entrevistas para roles de Angular y el proceso de onboarding con Alfredo Pérez - Episodio #3'
     recordedAt: 2023-08-16
     publishedAt: 2023-08-28
     durationSeconds: 1939
     youtubeUrl: https://www.youtube.com/watch?v=DuPoy-fBe2g
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Alfredo Pérez
     locations: *a14
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/75579305f939
   - number: 2
-    slug: "02"
+    slug: '02'
     videoId: T2-xXdhmnao
-    title: "Ionic, Angular 17 y AngularJS con Eduardo Roth - Episodio #2"
+    title: 'Ionic, Angular 17 y AngularJS con Eduardo Roth - Episodio #2'
     recordedAt: 2023-08-11
     publishedAt: 2023-08-21
     durationSeconds: 2284
     youtubeUrl: https://www.youtube.com/watch?v=T2-xXdhmnao
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Eduardo Roth
     locations: *a7
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/talking-with-eduardo-roth-about-ionic-angular-17-and-angularjs-40b3c32b5fe0
   - number: 1
-    slug: "01"
+    slug: '01'
     videoId: EPjlt7GFZts
-    title: "Angular CLI y Angular CDK con Nelson Gutiérrez - Episodio #1"
+    title: 'Angular CLI y Angular CDK con Nelson Gutiérrez - Episodio #1'
     recordedAt: 2023-08-10
     publishedAt: 2023-08-13
     durationSeconds: 1502
     youtubeUrl: https://www.youtube.com/watch?v=EPjlt7GFZts
-    spotifyUrl: ""
+    spotifyUrl: ''
     guests:
       - Nelson Gutiérrez
     locations: *a9

@@ -3,14 +3,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
+  linkedSignal,
   signal,
   viewChild
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { map } from 'rxjs';
 import {
   buildLocationClusters,
   EpisodesRepository,
@@ -21,7 +22,9 @@ import {
   TOPIC_FILTERS
 } from '../../data/episodes';
 import { Episode } from '../../data/episode.model';
+import { PODCAST_LINKS } from '../../data/podcast-meta';
 import { LanguageStore } from '../../i18n/language';
+import { SeoHeadService } from '../../layout/seo-head';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 import { SlidingIndicatorController } from '../../ui/sliding-indicator/sliding-indicator';
 import { WorldGlobe } from '../globe/world-globe';
@@ -52,10 +55,7 @@ import { EpisodeList } from './episode-list';
           </div>
 
           <div class="relative z-0">
-            <app-world-globe
-              [clusters]="locationClusters()"
-              (filterByLocation)="applyLocationFilter($event)"
-            />
+            <app-world-globe [clusters]="locationClusters()" />
           </div>
         </div>
       </section>
@@ -176,27 +176,41 @@ export class ArchiveView {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly episodesRepo = inject(EpisodesRepository);
+  private readonly seoHead = inject(SeoHeadService);
   protected readonly lang = inject(LanguageStore);
 
   protected readonly topics = TOPIC_FILTERS;
   protected readonly topicIndicator = new SlidingIndicatorController();
   private readonly topicBar = viewChild<ElementRef<HTMLElement>>('topicBar');
-  protected readonly query = signal<string>(this.route.snapshot.queryParamMap.get('q') ?? '');
+  private readonly queryParamMap = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap
+  });
+  protected readonly query = linkedSignal<string>(() => this.queryParamMap().get('q') ?? '');
   protected readonly selectedTopic = computed(
     () => findTopicByLabel(this.query(), normalizeSearchText)?.id ?? null
   );
-  protected readonly locationFilter = toSignal(
-    this.route.queryParamMap.pipe(map((params) => params.get('location'))),
-    { initialValue: this.route.snapshot.queryParamMap.get('location') }
-  );
+  protected readonly locationFilter = computed(() => this.queryParamMap().get('location'));
   protected readonly shuffledEpisode = signal<Episode | null>(null);
 
   constructor() {
-    this.route.queryParamMap.subscribe((params) => {
-      const qParam = params.get('q');
-      if (qParam !== null && qParam !== this.query()) {
-        this.query.set(qParam);
-      }
+    effect(() => {
+      const locale = this.lang.locale();
+      const meta = this.lang.t().meta;
+      this.seoHead.setJsonLd({
+        '@context': 'https://schema.org',
+        '@type': 'PodcastSeries',
+        name: meta.siteName,
+        description: meta.homeDescription,
+        inLanguage: locale,
+        url: `https://angularidades.com/${locale}`,
+        webFeed: 'https://angularidades.com/feed.xml',
+        sameAs: [
+          PODCAST_LINKS.youtube,
+          PODCAST_LINKS.spotify,
+          PODCAST_LINKS.apple,
+          PODCAST_LINKS.linkedin
+        ]
+      });
     });
 
     afterNextRender(() => {
@@ -243,14 +257,6 @@ export class ArchiveView {
 
   protected syncTopicIndicator(): void {
     this.topicIndicator.syncToActive(this.topicBar()?.nativeElement, 'button[aria-pressed="true"]');
-  }
-
-  protected applyLocationFilter(country: string): void {
-    this.shuffledEpisode.set(null);
-    this.updateLocationQueryParam(country);
-    if (typeof document !== 'undefined') {
-      document.getElementById('episodes-section')?.scrollIntoView({ behavior: 'smooth' });
-    }
   }
 
   protected applyCountryQuery(country: string): void {

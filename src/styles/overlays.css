@@ -199,8 +199,8 @@
 
 .btn-secondary:hover,
 .btn-secondary:focus-visible {
-  background-color: var(--brand-orange);
-  border-color: var(--brand-orange);
+  background-color: var(--brand-orange-hover);
+  border-color: var(--brand-orange-hover);
   color: var(--ink-on-brand);
 }
 
@@ -288,15 +288,18 @@
   @keyframes globe-vertex-in {
     0% {
       opacity: 0;
-      transform: scale(0.35) rotate(-18deg);
+      scale: 0.35;
+      rotate: -18deg;
     }
     70% {
       opacity: 1;
-      transform: scale(1.08) rotate(3deg);
+      scale: 1.08;
+      rotate: 3deg;
     }
     100% {
       opacity: 1;
-      transform: scale(1) rotate(0deg);
+      scale: 1;
+      rotate: 0deg;
     }
   }
 

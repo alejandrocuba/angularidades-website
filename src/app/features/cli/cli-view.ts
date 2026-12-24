@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { PODCAST_LINKS } from '../../data/podcast-meta';
 import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../../ui/icons/brand-icons';
@@ -17,30 +17,25 @@ const INSTALL_LINES = [
     <div class="mx-auto flex w-full max-w-4xl flex-col gap-14 py-8 sm:gap-16 sm:py-12">
       <!-- Developer Docs Header (Static on Load, Left-Aligned) -->
       <header>
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <h1
-            class="m-0 text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-[var(--ink-pure)] sm:text-5xl"
-          >
-            {{ lang.t().cli.title }}
-          </h1>
-
-          <a
-            [href]="links.cliRepo"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-primary shrink-0"
-          >
-            <app-icon name="github" [size]="17" />
-            <span>{{ lang.t().cli.viewOnGithub }}</span>
-            <app-icon name="arrow-up-right" [size]="16" />
-          </a>
-        </div>
+        <h1
+          class="m-0 text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-[var(--ink-pure)] sm:text-5xl"
+        >
+          {{ lang.t().cli.title }}
+        </h1>
 
         <p
           class="mt-3 mb-0 max-w-[65ch] text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg"
         >
           {{ lang.t().cli.subtitle }}
         </p>
+
+        <div class="mt-6">
+          <a [href]="links.cliRepo" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+            <app-icon name="github" [size]="17" />
+            <span>{{ lang.t().cli.viewOnGithub }}</span>
+            <app-icon name="arrow-up-right" [size]="16" />
+          </a>
+        </div>
       </header>
 
       <!-- Quick Setup Section -->
@@ -76,7 +71,7 @@ const INSTALL_LINES = [
                     ? 'Copiar comandos de instalación'
                     : 'Copy setup commands'
               "
-              class="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-pure)] cursor-pointer"
+              class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-pure)] cursor-pointer"
             >
               <app-icon
                 [name]="copiedKey() === 'install' ? 'check' : 'copy'"
@@ -115,7 +110,7 @@ const INSTALL_LINES = [
           {{ lang.t().cli.commandsTitle }}
         </h2>
         <ul
-          class="m-0 list-none divide-y divide-[var(--border-hairline)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-shell)] p-0"
+          class="obsidian-panel m-0 list-none divide-y divide-[var(--border-hairline)] overflow-hidden p-0"
           role="list"
         >
           @for (item of lang.t().cli.commands; track item.cmd) {
@@ -136,7 +131,7 @@ const INSTALL_LINES = [
                         : 'Command copied'
                       : (lang.locale() === 'es' ? 'Copiar ' : 'Copy ') + item.cmd
                   "
-                  class="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-md text-[var(--ink-muted)] transition-colors hover:bg-white/5 hover:text-[var(--ink-pure)] cursor-pointer"
+                  class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-[var(--ink-muted)] transition-colors hover:bg-white/5 hover:text-[var(--ink-pure)] cursor-pointer"
                 >
                   <app-icon
                     [name]="copiedKey() === item.cmd ? 'check' : 'copy'"
@@ -156,6 +151,7 @@ const INSTALL_LINES = [
   `
 })
 export class CliView {
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly lang = inject(LanguageStore);
   protected readonly links = PODCAST_LINKS;
   protected readonly installLines = INSTALL_LINES;
@@ -164,12 +160,21 @@ export class CliView {
 
   private copyTimer?: ReturnType<typeof setTimeout>;
 
+  constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.copyTimer));
+  }
+
   protected copyText(key: string, text: string): void {
     if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
-    void navigator.clipboard.writeText(text).then(() => {
-      this.copiedKey.set(key);
-      clearTimeout(this.copyTimer);
-      this.copyTimer = setTimeout(() => this.copiedKey.set(null), 2000);
-    });
+    void navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        this.copiedKey.set(key);
+        clearTimeout(this.copyTimer);
+        this.copyTimer = setTimeout(() => this.copiedKey.set(null), 2000);
+      })
+      .catch(() => {
+        this.copiedKey.set(null);
+      });
   }
 }

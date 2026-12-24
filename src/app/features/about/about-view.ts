@@ -1,14 +1,25 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { IMAGE_LOADER, ImageLoaderConfig, NgOptimizedImage } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EpisodesRepository } from '../../data/episodes';
-import { HOST_PROFILE } from '../../data/podcast-meta';
+import { HOST_PROFILE, PODCAST_LINKS } from '../../data/podcast-meta';
 import { LanguageStore } from '../../i18n/language';
+import { ContactForm } from '../../ui/contact-form/contact-form';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
 
 @Component({
   selector: 'app-about-view',
-  imports: [RouterLink, BrandIcon, EpisodeDatePipe],
+  imports: [RouterLink, BrandIcon, EpisodeDatePipe, ContactForm, NgOptimizedImage],
+  providers: [
+    {
+      provide: IMAGE_LOADER,
+      useValue: (config: ImageLoaderConfig) => {
+        const defaultWidth = config.src === 'alejandro-cuba' ? 480 : 768;
+        return `/assets/about/${config.src}-${config.width ?? defaultWidth}w.webp`;
+      }
+    }
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="mx-auto flex w-full max-w-3xl flex-col gap-16 py-8 sm:gap-20 sm:py-12">
@@ -26,30 +37,104 @@ import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
           {{ lang.t().about.originTitle }}
         </h2>
 
-        <p class="m-0 max-w-[65ch] text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
-          {{ lang.t().about.originBodyStart }}
+        <p class="m-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+          {{ lang.t().about.originP1Start
+          }}<a
+            [href]="lang.t().about.originMeetupUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="indicator-action inline-flex items-center gap-1 whitespace-nowrap align-baseline"
+            ><span>{{ lang.t().about.originMeetupLabel }}</span
+            ><app-icon
+              name="arrow-up-right"
+              [size]="14"
+              class="shrink-0 text-[var(--ink-muted)]" /></a
+          >{{ lang.t().about.originP1End }}
+        </p>
+
+        <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+          {{ lang.t().about.originP2Start }}
           @if (firstEpisode; as first) {
             <a
               [routerLink]="lang.routeFor('episode', first.slug)"
               class="indicator-action indicator-action--inline"
+              ><time [attr.datetime]="first.publishedAt">{{
+                first.publishedAt | episodeDate: lang.locale()
+              }}</time></a
             >
-              <time [attr.datetime]="first.publishedAt">
-                {{ first.publishedAt | episodeDate: lang.locale() }}
-              </time>
-            </a>
           }
-          {{ lang.t().about.originBodyAfterLink }}
+          {{ lang.t().about.originP2End }}
         </p>
 
         <figure class="mx-0 mt-10 mb-0">
-          <div
-            class="flex aspect-[16/9] w-full items-center justify-center rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-shell)] px-6 text-center"
-          >
-            <span class="text-sm text-[var(--ink-muted)]">
-              {{ lang.t().about.storyImagePlaceholder }}
-            </span>
-          </div>
+          <img
+            ngSrc="garageband-keyboard"
+            ngSrcset="480w, 768w, 1024w"
+            sizes="(min-width: 768px) 768px, 100vw"
+            [alt]="lang.t().about.storyImageAlt"
+            width="768"
+            height="576"
+            class="aspect-[16/9] w-full rounded-2xl border border-[var(--border-subtle)] object-cover"
+          />
+          <figcaption class="mt-3 text-sm text-[var(--ink-muted)]">
+            {{ lang.t().about.storyImageCaption }}
+          </figcaption>
         </figure>
+
+        <h2
+          class="mt-12 mb-4 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
+        >
+          {{ lang.t().about.originTodayTitle }}
+        </h2>
+
+        <p class="m-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+          {{ lang.t().about.originP3 }}
+        </p>
+
+        <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+          {{ lang.t().about.collaborateIntroStart }}
+          <a
+            [routerLink]="lang.routeFor('sponsorship')"
+            class="indicator-action indicator-action--inline"
+            >{{ lang.t().about.collaborateSponsorLink }}</a>{{ lang.t().about.collaborateIntroEnd }}
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            (click)="toggleContactForm()"
+            [attr.aria-expanded]="showContactForm()"
+            aria-controls="about-contact-form"
+            class="btn-primary"
+          >
+            <app-icon name="mail" [size]="16" />
+            <span>{{ lang.t().about.collaborateButton }}</span>
+          </button>
+
+          <a
+            [href]="links.linkedin"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary"
+          >
+            <app-icon name="linkedin" [size]="16" />
+            <span>{{ lang.t().about.collaborateLinkedin }}</span>
+            <app-icon name="arrow-up-right" [size]="16" />
+          </a>
+        </div>
+
+        @if (showContactForm()) {
+          <div class="mt-6">
+            <app-contact-form
+              fieldsetId="about-contact-form"
+              topic="general"
+              [recipientEmail]="links.contactEmail"
+              [subjectLabel]="lang.t().about.collaborateFormTitle"
+              [heading]="lang.t().about.collaborateFormTitle"
+              [messagePlaceholder]="lang.t().about.collaborateFormPlaceholder"
+            />
+          </div>
+        }
       </header>
 
       <!-- Behind the Scenes (Obsidian Spec List) -->
@@ -62,7 +147,7 @@ import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
         </p>
 
         <ul
-          class="mt-6 mb-0 list-none divide-y divide-[var(--border-hairline)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-shell)] p-0"
+          class="obsidian-panel mt-6 mb-0 list-none divide-y divide-[var(--border-hairline)] overflow-hidden p-0"
           role="list"
         >
           @for (item of lang.t().about.productionItems; track item.name) {
@@ -106,22 +191,22 @@ import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
           class="mt-8 grid grid-cols-1 items-start gap-8 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-10"
         >
           <figure class="m-0">
-            <div
-              class="flex aspect-[4/5] w-44 items-center justify-center rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-shell)] p-4 text-center sm:w-full"
-            >
-              <span class="text-sm text-[var(--ink-muted)]">
-                {{ lang.t().about.hostImagePlaceholder }}
-              </span>
-            </div>
+            <img
+              ngSrc="alejandro-cuba"
+              ngSrcset="240w, 480w"
+              sizes="(min-width: 640px) 192px, 176px"
+              [alt]="lang.t().about.hostImageAlt"
+              width="480"
+              height="360"
+              class="aspect-square w-44 rounded-2xl border border-[var(--border-subtle)] object-cover object-top sm:w-full"
+            />
           </figure>
 
           <div>
             <h3 class="m-0 text-xl font-bold tracking-tight text-[var(--ink-pure)] sm:text-2xl">
               {{ host.name }}
             </h3>
-            <p
-              class="mt-3 mb-0 max-w-[56ch] text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg"
-            >
+            <p class="mt-3 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
               {{ lang.t().about.hostBio }}
             </p>
             <div class="mt-4">
@@ -129,10 +214,10 @@ import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
                 [href]="host.website"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="indicator-action inline-flex min-h-11 items-center gap-1 text-sm"
+                class="indicator-action inline-flex min-h-11 items-center gap-1.5 text-base sm:text-lg"
               >
                 <span>{{ lang.t().about.hostWebsiteLabel }}</span>
-                <app-icon name="arrow-up-right" [size]="14" class="text-[var(--ink-muted)]" />
+                <app-icon name="arrow-up-right" [size]="16" class="text-[var(--ink-muted)]" />
               </a>
             </div>
           </div>
@@ -145,5 +230,20 @@ export class AboutView {
   private readonly episodesRepo = inject(EpisodesRepository);
   protected readonly lang = inject(LanguageStore);
   protected readonly host = HOST_PROFILE;
+  protected readonly links = PODCAST_LINKS;
   protected readonly firstEpisode = this.episodesRepo.firstEpisode();
+  protected readonly showContactForm = signal(false);
+
+  protected toggleContactForm(): void {
+    const next = !this.showContactForm();
+    this.showContactForm.set(next);
+    if (next && typeof document !== 'undefined') {
+      requestAnimationFrame(() => {
+        document.getElementById('about-contact-form')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest'
+        });
+      });
+    }
+  }
 }

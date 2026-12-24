@@ -38,7 +38,7 @@ export class LanguageStore {
   }
 
   detectPreferredLocale(): Locale {
-    if (!this.isBrowser) return 'en';
+    if (!this.isBrowser) return 'es';
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved === 'es' || saved === 'en') return saved;

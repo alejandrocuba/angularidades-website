@@ -14,9 +14,7 @@ import {
   viewChild
 } from '@angular/core';
 import { CdkScrollable } from '@angular/cdk/scrolling';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { auditTime } from 'rxjs';
 import { Episode } from '../../data/episode.model';
 import { buildYoutubeThumbnailUrl, formatEpisodeTitle } from '../../data/episodes';
 import { LanguageStore } from '../../i18n/language';
@@ -163,7 +161,6 @@ export class EpisodeList {
   readonly locationClick = output<string>();
 
   private readonly scrollContainer = viewChild<ElementRef<HTMLElement>>('scrollContainer');
-  private readonly scrollable = viewChild(CdkScrollable);
 
   protected readonly canScrollUp = signal(false);
   protected readonly canScrollDown = signal(false);
@@ -196,18 +193,26 @@ export class EpisodeList {
         this.destroyRef.onDestroy(() => observer.disconnect());
       }
 
-      this.scrollable()
-        ?.elementScrolled()
-        .pipe(auditTime(60), takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-          this.updateScrollState();
-          const container = this.scrollContainer()?.nativeElement;
-          if (!container || !this.hasMore()) return;
-          const remaining = container.scrollHeight - container.scrollTop - container.clientHeight;
-          if (remaining < 240) {
-            this.loadMore();
-          }
+      if (el) {
+        let scrollRaf = 0;
+        const onScroll = () => {
+          if (scrollRaf) return;
+          scrollRaf = requestAnimationFrame(() => {
+            scrollRaf = 0;
+            this.updateScrollState();
+            if (!this.hasMore()) return;
+            const remaining = el.scrollHeight - el.scrollTop - el.clientHeight;
+            if (remaining < 240) {
+              this.loadMore();
+            }
+          });
+        };
+        el.addEventListener('scroll', onScroll, { passive: true });
+        this.destroyRef.onDestroy(() => {
+          el.removeEventListener('scroll', onScroll);
+          if (scrollRaf) cancelAnimationFrame(scrollRaf);
         });
+      }
     });
   }
 

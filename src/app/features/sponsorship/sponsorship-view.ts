@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { email, form, FormField, required, submit } from '@angular/forms/signals';
+import { form, FormField, required } from '@angular/forms/signals';
 import { EpisodesRepository } from '../../data/episodes';
 import { PODCAST_LINKS } from '../../data/podcast-meta';
 import { LanguageStore } from '../../i18n/language';
-import { BrandIcon } from '../../ui/icons/brand-icons';
+import { ContactForm } from '../../ui/contact-form/contact-form';
+import { SponsorshipMetrics } from './sponsorship-metrics';
 
 @Component({
   selector: 'app-sponsorship-view',
-  imports: [BrandIcon, FormField],
+  imports: [FormField, SponsorshipMetrics, ContactForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto flex w-full max-w-5xl flex-col gap-16 py-8 sm:gap-20 sm:py-12">
@@ -25,45 +26,7 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
         </p>
       </header>
 
-      <!-- Unified Obsidian Media-Kit Metrics Bar -->
-      <section aria-label="Audience metrics">
-        <dl
-          class="m-0 grid grid-cols-1 gap-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-shell)] p-6 sm:grid-cols-3 sm:p-8"
-        >
-          <div class="flex flex-col-reverse">
-            <dt class="mt-2 text-sm font-medium text-[var(--ink-secondary)] sm:text-base">
-              {{ lang.t().sponsorship.metrics.episodesLabel }}
-            </dt>
-            <dd
-              class="m-0 text-4xl font-extrabold leading-none tracking-tight text-[var(--ink-pure)] tabular-meta sm:text-5xl"
-            >
-              {{ stats.episodeCount }}<span class="text-[var(--brand-orange)]">+</span>
-            </dd>
-          </div>
-
-          <div class="flex flex-col-reverse">
-            <dt class="mt-2 text-sm font-medium text-[var(--ink-secondary)] sm:text-base">
-              {{ lang.t().sponsorship.metrics.viewsLabel }}
-            </dt>
-            <dd
-              class="m-0 text-4xl font-extrabold leading-none tracking-tight text-[var(--ink-pure)] tabular-meta sm:text-5xl"
-            >
-              {{ lang.t().sponsorship.metrics.viewsRange }}
-            </dd>
-          </div>
-
-          <div class="flex flex-col-reverse">
-            <dt class="mt-2 text-sm font-medium text-[var(--ink-secondary)] sm:text-base">
-              {{ lang.t().sponsorship.metrics.durationLabel }}
-            </dt>
-            <dd
-              class="m-0 text-4xl font-extrabold leading-none tracking-tight text-[var(--ink-pure)] tabular-meta sm:text-5xl"
-            >
-              {{ lang.t().sponsorship.metrics.durationRange }}
-            </dd>
-          </div>
-        </dl>
-      </section>
+      <app-sponsorship-metrics [stats]="stats" />
 
       <!-- Audience Profile -->
       <section class="reveal-on-scroll max-w-[65ch]">
@@ -77,9 +40,8 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
         </p>
       </section>
 
-      <!-- Unified Sponsorship Signal Form (Two Semantic Fieldsets) -->
-      <form (submit)="onSubmit(); $event.preventDefault()" class="reveal-on-scroll m-0" novalidate>
-        <!-- Fieldset 1: Sponsorship Format Radio Selection -->
+      <!-- Sponsorship Format Selection + Reusable Contact Form -->
+      <section class="reveal-on-scroll pb-4">
         <fieldset class="m-0 min-w-0 border-0 p-0">
           <legend
             class="mb-1.5 p-0 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
@@ -90,15 +52,13 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
             {{ lang.t().sponsorship.formatsHint }}
           </p>
 
-          <div
-            class="divide-y divide-[var(--border-hairline)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-shell)]"
-          >
+          <div class="obsidian-panel divide-y divide-[var(--border-hairline)] overflow-hidden">
             @for (format of lang.t().sponsorship.formats; track format.name) {
               <label
                 class="group grid w-full cursor-pointer grid-cols-1 gap-5 p-6 transition-colors duration-150 hover:bg-[var(--surface-hover)] has-[:focus-visible]:bg-[var(--surface-hover)] sm:p-8 md:grid-cols-[minmax(0,0.36fr)_minmax(0,0.64fr)] md:items-start md:gap-10"
-                [class.bg-[var(--surface-hover)]]="sponsorModel().format === format.name"
+                [class.bg-[var(--surface-hover)]]="formatModel().format === format.name"
                 [style.boxShadow]="
-                  sponsorModel().format === format.name
+                  formatModel().format === format.name
                     ? 'inset 4px 0 0 var(--brand-orange)'
                     : 'none'
                 "
@@ -113,26 +73,26 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
                     <input
                       type="radio"
                       [value]="format.name"
-                      [formField]="sponsorForm.format"
+                      [formField]="formatForm.format"
                       (change)="onFormatChange()"
                       class="sr-only"
                     />
                     <span
                       class="inline-flex h-6 w-6 shrink-0 rounded-full border-2 transition-colors duration-150 group-has-[:focus-visible]:outline group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-[var(--focus-ring)]"
-                      [class.border-[var(--ink-on-brand)]]="sponsorModel().format === format.name"
-                      [class.bg-[var(--brand-orange)]]="sponsorModel().format === format.name"
-                      [class.shadow-lg]="sponsorModel().format === format.name"
-                      [class.border-[var(--border-subtle)]]="sponsorModel().format !== format.name"
-                      [class.bg-transparent]="sponsorModel().format !== format.name"
+                      [class.border-[var(--ink-on-brand)]]="formatModel().format === format.name"
+                      [class.bg-[var(--brand-orange)]]="formatModel().format === format.name"
+                      [class.shadow-lg]="formatModel().format === format.name"
+                      [class.border-[var(--border-subtle)]]="formatModel().format !== format.name"
+                      [class.bg-transparent]="formatModel().format !== format.name"
                       [class.group-hover:border-[var(--brand-orange)]]="
-                        sponsorModel().format !== format.name
+                        formatModel().format !== format.name
                       "
                       aria-hidden="true"
                     ></span>
                     <span
                       class="block text-xl font-bold tracking-tight transition-colors duration-150 sm:text-2xl"
-                      [class.text-[var(--brand-orange)]]="sponsorModel().format === format.name"
-                      [class.text-[var(--ink-pure)]]="sponsorModel().format !== format.name"
+                      [class.text-[var(--brand-orange)]]="formatModel().format === format.name"
+                      [class.text-[var(--ink-pure)]]="formatModel().format !== format.name"
                     >
                       {{ format.name }}
                     </span>
@@ -163,137 +123,20 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
           </div>
         </fieldset>
 
-        <!-- Fieldset 2: Contact Details (Revealed Once a Format Is Selected) -->
-        @if (sponsorModel().format; as selected) {
-          <fieldset
-            id="sponsor-inquiry-form"
-            class="mt-6 m-0 min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-shell)] p-6 sm:p-8"
-          >
-            <legend class="sr-only">
-              {{ lang.t().sponsorship.form.titlePrefix }} {{ selected }}
-            </legend>
-
-            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-              <h3 class="m-0 text-xl font-bold text-[var(--ink-pure)] sm:text-2xl">
-                {{ lang.t().sponsorship.form.titlePrefix }} {{ selected }}
-              </h3>
-              <button
-                type="button"
-                (click)="clearFormat()"
-                class="indicator-action inline-flex min-h-9 items-center px-0.5 text-sm cursor-pointer"
-              >
-                {{ lang.t().sponsorship.form.changeFormat }}
-              </button>
-            </div>
-
-            @if (submitted()) {
-              <div
-                role="status"
-                aria-live="polite"
-                class="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5"
-              >
-                <p class="m-0 text-base font-bold text-[var(--ink-pure)]">
-                  {{ lang.t().sponsorship.form.successTitle }}
-                </p>
-                <p class="mt-1.5 mb-0 text-base leading-[1.6] text-[var(--ink-secondary)]">
-                  {{ lang.t().sponsorship.form.successBody }}
-                </p>
-              </div>
-            } @else {
-              <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <input
-                  type="text"
-                  [formField]="sponsorForm.website"
-                  tabindex="-1"
-                  autocomplete="off"
-                  class="hidden"
-                  aria-hidden="true"
-                />
-
-                <div class="flex flex-col gap-1.5">
-                  <label for="sponsor-name" class="text-sm font-medium text-[var(--ink-primary)]">
-                    {{ lang.t().sponsorship.form.nameLabel }}
-                  </label>
-                  <input
-                    id="sponsor-name"
-                    type="text"
-                    [formField]="sponsorForm.name"
-                    [placeholder]="lang.t().sponsorship.form.namePlaceholder"
-                    class="min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-code)] px-3.5 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-150 focus:border-[var(--brand-orange)] focus:outline-none"
-                  />
-                  @if (sponsorForm.name().touched() && sponsorForm.name().errors().length) {
-                    <span class="text-sm text-[var(--brand-orange)]">
-                      {{ errorMessage(sponsorForm.name().errors()[0].kind) }}
-                    </span>
-                  }
-                </div>
-
-                <div class="flex flex-col gap-1.5">
-                  <label for="sponsor-email" class="text-sm font-medium text-[var(--ink-primary)]">
-                    {{ lang.t().sponsorship.form.emailLabel }}
-                  </label>
-                  <input
-                    id="sponsor-email"
-                    type="email"
-                    [formField]="sponsorForm.email"
-                    [placeholder]="lang.t().sponsorship.form.emailPlaceholder"
-                    class="min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-code)] px-3.5 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-150 focus:border-[var(--brand-orange)] focus:outline-none"
-                  />
-                  @if (sponsorForm.email().touched() && sponsorForm.email().errors().length) {
-                    <span class="text-sm text-[var(--brand-orange)]">
-                      {{ errorMessage(sponsorForm.email().errors()[0].kind) }}
-                    </span>
-                  }
-                </div>
-
-                <div class="flex flex-col gap-1.5 sm:col-span-2">
-                  <label
-                    for="sponsor-message"
-                    class="text-sm font-medium text-[var(--ink-primary)]"
-                  >
-                    {{ lang.t().sponsorship.form.messageLabel }}
-                  </label>
-                  <textarea
-                    id="sponsor-message"
-                    rows="4"
-                    [formField]="sponsorForm.message"
-                    [placeholder]="lang.t().sponsorship.form.messagePlaceholder"
-                    class="min-h-32 resize-y rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-code)] p-3.5 text-base leading-relaxed text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-150 focus:border-[var(--brand-orange)] focus:outline-none"
-                  ></textarea>
-                  @if (sponsorForm.message().touched() && sponsorForm.message().errors().length) {
-                    <span class="text-sm text-[var(--brand-orange)]">
-                      {{ errorMessage(sponsorForm.message().errors()[0].kind) }}
-                    </span>
-                  }
-                </div>
-
-                <div class="flex justify-start sm:col-span-2">
-                  <button type="submit" class="btn-primary">
-                    {{ lang.t().sponsorship.form.submitLabel }}
-                  </button>
-                </div>
-              </div>
-            }
-          </fieldset>
+        @if (formatModel().format; as selected) {
+          <div class="mt-6">
+            <app-contact-form
+              fieldsetId="sponsor-inquiry-form"
+              topic="sponsorship"
+              [recipientEmail]="sponsorshipEmail"
+              [subjectLabel]="selected"
+              [heading]="lang.t().sponsorship.form.titlePrefix + ' ' + selected"
+              [showChangeAction]="true"
+              [changeActionLabel]="lang.t().sponsorship.form.changeFormat"
+              (changeAction)="clearFormat()"
+            />
+          </div>
         }
-      </form>
-
-      <!-- Closing Questions Strip -->
-      <section class="reveal-on-scroll flex flex-col items-start gap-5 pb-4">
-        <div>
-          <h2 class="mt-0 mb-1.5 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)]">
-            {{ lang.t().sponsorship.ctaTitle }}
-          </h2>
-          <p class="m-0 max-w-[54ch] text-base leading-[1.6] text-[var(--ink-secondary)]">
-            {{ lang.t().sponsorship.ctaDesc }}
-          </p>
-        </div>
-
-        <a [href]="linkedinUrl" target="_blank" rel="noopener noreferrer" class="btn-secondary">
-          <app-icon name="linkedin" [size]="16" />
-          <span>{{ lang.t().sponsorship.ctaLinkedin }}</span>
-          <app-icon name="arrow-up-right" [size]="16" />
-        </a>
       </section>
     </div>
   `
@@ -302,33 +145,14 @@ export class SponsorshipView {
   private readonly episodesRepo = inject(EpisodesRepository);
   protected readonly lang = inject(LanguageStore);
   protected readonly stats = this.episodesRepo.stats();
-  protected readonly linkedinUrl = PODCAST_LINKS.linkedin;
-  protected readonly submitted = signal(false);
+  protected readonly sponsorshipEmail = PODCAST_LINKS.sponsorshipEmail;
 
-  protected readonly sponsorModel = signal({
-    format: '',
-    name: '',
-    email: '',
-    message: '',
-    website: ''
-  });
-
-  protected readonly sponsorForm = form(this.sponsorModel, (s) => {
+  protected readonly formatModel = signal({ format: '' });
+  protected readonly formatForm = form(this.formatModel, (s) => {
     required(s.format);
-    required(s.name);
-    required(s.email);
-    email(s.email);
-    required(s.message);
   });
-
-  protected errorMessage(kind: string): string {
-    return kind === 'email'
-      ? this.lang.t().sponsorship.form.emailError
-      : this.lang.t().sponsorship.form.requiredError;
-  }
 
   protected onFormatChange(): void {
-    this.submitted.set(false);
     if (typeof document !== 'undefined') {
       requestAnimationFrame(() => {
         document.getElementById('sponsor-inquiry-form')?.scrollIntoView({
@@ -340,14 +164,6 @@ export class SponsorshipView {
   }
 
   protected clearFormat(): void {
-    this.sponsorModel.update((m) => ({ ...m, format: '' }));
-    this.submitted.set(false);
-  }
-
-  protected onSubmit(): void {
-    submit(this.sponsorForm, async () => {
-      if (this.sponsorModel().website) return;
-      this.submitted.set(true);
-    });
+    this.formatModel.set({ format: '' });
   }
 }

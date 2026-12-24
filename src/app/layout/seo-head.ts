@@ -50,6 +50,25 @@ export class SeoHeadService {
     });
   }
 
+  setJsonLd(data: Record<string, unknown> | null): void {
+    const head = this.document.head;
+    if (!head) return;
+
+    const existing = head.querySelector('script#angularidades-jsonld');
+    if (!data) {
+      existing?.remove();
+      return;
+    }
+
+    const script = (existing as HTMLScriptElement | null) ?? this.document.createElement('script');
+    script.id = 'angularidades-jsonld';
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify(data);
+    if (!existing) {
+      head.appendChild(script);
+    }
+  }
+
   private normalizePath(url: string): string {
     const pathOnly = url.split('?')[0].split('#')[0];
     if (!pathOnly || pathOnly === '/') return '/';

@@ -19,7 +19,13 @@ import { EpisodeList } from '../archive/episode-list';
   imports: [BrandIcon, EpisodeList],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div #popoverEl id="location-popover" class="app-popover" popover="auto">
+    <div
+      #popoverEl
+      id="location-popover"
+      class="app-popover"
+      popover="auto"
+      (toggle)="onPopoverToggle($event)"
+    >
       @if (cluster(); as active) {
         <div class="flex items-start justify-between gap-3 pb-3">
           <div class="min-w-0">
@@ -71,7 +77,7 @@ import { EpisodeList } from '../archive/episode-list';
                     type="button"
                     (click)="toggleGuest(guest)"
                     [attr.aria-pressed]="selectedGuest() === guest"
-                    class="indicator-action inline-flex min-h-9 items-center px-0.5 text-sm cursor-pointer"
+                    class="indicator-action inline-flex min-h-11 items-center px-0.5 text-sm cursor-pointer"
                   >
                     {{ guest }}
                   </button>
@@ -96,10 +102,7 @@ export class GlobeClusterCard {
   protected readonly lang = inject(LanguageStore);
 
   readonly cluster = input<GlobeLocationCluster | null>(null);
-  readonly nearbyClusters = input<GlobeLocationCluster[]>([]);
-  readonly selectCluster = output<GlobeLocationCluster>();
   readonly closeCard = output<void>();
-  readonly filterByLocation = output<string>();
 
   private readonly popoverEl = viewChild<ElementRef<HTMLElement>>('popoverEl');
 
@@ -128,6 +131,13 @@ export class GlobeClusterCard {
 
   protected toggleGuest(guest: string): void {
     this.selectedGuest.update((current) => (current === guest ? null : guest));
+  }
+
+  protected onPopoverToggle(event: Event): void {
+    const toggleEvent = event as Event & { newState?: string };
+    if (toggleEvent.newState === 'closed' && this.cluster() !== null) {
+      this.closeCard.emit();
+    }
   }
 
   protected close(): void {

@@ -59,6 +59,7 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
     filterByLocation: 'Filtrar episodios',
     closeCard: 'Cerrar ficha',
     episodesCount: 'episodios',
+    clusterLocationsLabel: 'ubicaciones:',
     guestsTitle: 'Invitados desde esta ubicación'
   },
   detail: {
@@ -155,39 +156,58 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
     form: {
       titlePrefix: 'Solicitud para',
       changeFormat: 'Cambiar formato',
-      nameLabel: 'Nombre / Empresa',
-      namePlaceholder: 'Tu nombre o empresa',
+      nameLabel: 'Nombre',
+      namePlaceholder: 'Nombre o empresa',
       emailLabel: 'Correo electrónico',
-      emailPlaceholder: 'nombre@empresa.com',
+      emailPlaceholder: 'nombre@dominio.com',
       messageLabel: 'Mensaje',
       messagePlaceholder: 'Cuéntame sobre tu producto, fechas estimadas y objetivos.',
-      submitLabel: 'Enviar solicitud',
+      submitLabel: 'Enviar',
+      sendingLabel: 'Enviando...',
       requiredError: 'Este campo es obligatorio.',
       emailError: 'Introduce un correo electrónico válido.',
-      successTitle: 'Mensaje preparado',
+      successTitle: 'Tu borrador de correo está listo',
       successBody:
-        'Gracias por tu interés. En cuanto se configure el endpoint de envío, este formulario entregará tu solicitud directamente por correo.'
+        'Se abrió tu cliente de correo con la solicitud preparada. Si no se abrió automáticamente, usa el botón de abajo.',
+      mailtoAction: 'Abrir correo con mi solicitud',
+      errorBody: 'No se pudo enviar la solicitud. Intenta de nuevo o escríbenos por LinkedIn.'
     },
     audienceTitle: 'Audiencia técnica de alto impacto',
     audienceDesc:
-      'Angularidades reúne a Google Developer Experts, maintainers de librerías, tech leads y equipos enterprise de Latinoamérica, España y Estados Unidos.',
-    ctaTitle: '¿Tienes alguna otra pregunta?',
-    ctaDesc:
-      'Si necesitas más detalles sobre audiencia, fechas o propuestas a medida, contáctanos directamente por LinkedIn.',
-    ctaLinkedin: 'Conectar en LinkedIn'
+      'Angularidades reúne a Google Developer Experts, maintainers de librerías, tech leads y equipos enterprise de Latinoamérica, España y Estados Unidos.'
   },
   about: {
     title: 'Acerca de Angularidades',
     originTitle: 'Cómo empezó todo',
-    originBodyStart:
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit, desde nuestro primer episodio del ',
-    originBodyAfterLink:
-      '. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-    storyImagePlaceholder: 'Imagen de apoyo del podcast (próximamente)',
+    originP1Start: 'A principios de 2023, mientras ejercía como coorganizador del ',
+    originMeetupLabel: 'Angular Community Meetup',
+    originMeetupUrl: 'https://www.meetup.com/angularcommunity/',
+    originP1End:
+      ', Alejandro Cuba Ruiz preparó un crucigrama titulado "Angularidades" como actividad de respaldo para sus eventos.',
+    originP2Start:
+      'A finales de julio de ese año decidió usar ese mismo nombre para un podcast que cubriera un espacio pendiente en la comunidad hispanohablante de Angular. El primer episodio se publicó el ',
+    originP2End:
+      ', invitando en las cinco primeras entregas a los otros organizadores hispanohablantes del Angular Community Meetup.',
+    originTodayTitle: 'El proyecto hoy en día',
+    originP3:
+      'Desde entonces, el proyecto ha reunido a decenas de referentes del ecosistema Angular desde múltiples lugares del mundo. Algunos episodios incluso se han grabado presencialmente en estudio gracias al apoyo de Google y de ng-conf, consolidando al podcast como uno de los espacios donde convergen las voces en torno al framework de Angular.',
+    collaborateIntroStart:
+      'Si quieres participar como invitado en un episodio, colaborar con el proyecto o ',
+    collaborateSponsorLink: 'apoyar el podcast como patrocinador',
+    collaborateIntroEnd: ', contáctanos:',
+    collaborateButton: 'Enviar mensaje',
+    collaborateFormTitle: 'Colaborar o participar como invitado',
+    collaborateFormPlaceholder:
+      'Cuéntanos tu idea, tema propuesto o cómo te gustaría colaborar con el podcast.',
+    collaborateLinkedin: 'Conectar en LinkedIn',
+    storyImageAlt:
+      'Teclado MIDI blanco usado para componer la música de intro y outro de Angularidades en GarageBand',
+    storyImageCaption:
+      'Teclado con el que Alejandro compuso la música original del intro y outro del podcast en GarageBand.',
     hostTitle: 'Detrás del micrófono',
     hostBio:
-      'Host de Angularidades e ingeniero frontend con base en Miami Beach, especializado en arquitectura web moderna y optimización de rendimiento. Es además speaker internacional, mentor técnico y escritor de ciencia ficción.',
-    hostImagePlaceholder: 'Foto de Alejandro Cuba Ruiz',
+      'Host de Angularidades, ingeniero principal frontend y Google Developer Expert. Vive en Miami Beach y está especializado en arquitectura web moderna y optimización de rendimiento web.',
+    hostImageAlt: 'Retrato de Alejandro Cuba Ruiz al aire libre',
     hostWebsiteLabel: 'alejandrocuba.com',
     productionTitle: 'Detrás de la escena',
     productionDesc:
