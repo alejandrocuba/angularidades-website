@@ -296,7 +296,9 @@ export class ContactForm {
       theme: 'dark',
       callback: (token) => {
         this.turnstileToken = token;
-        this.submitError.set(null);
+        if (this.submitError() === 'turnstile') {
+          this.submitError.set(null);
+        }
       },
       'expired-callback': () => {
         this.turnstileToken = '';

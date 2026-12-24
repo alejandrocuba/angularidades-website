@@ -52,8 +52,8 @@ async function verifyTurnstile(
   expectedAction: Topic,
   allowedHostnames: Set<string>,
   remoteIp: string
-): Promise<boolean> {
-  if (!token) return false;
+): Promise<{ ok: boolean; reason?: string; codes?: string[] }> {
+  if (!token) return { ok: false, reason: 'missing-token' };
   const params = new URLSearchParams({ secret, response: token });
   if (remoteIp) params.set('remoteip', remoteIp);
 
@@ -63,19 +63,24 @@ async function verifyTurnstile(
     signal: AbortSignal.timeout(10_000),
     body: params
   });
-  if (!response.ok) return false;
+  if (!response.ok) return { ok: false, reason: `siteverify-http-${response.status}` };
 
   const result = (await response.json()) as {
     success?: boolean;
     action?: string;
     hostname?: string;
+    'error-codes'?: string[];
   };
-  if (!result.success) return false;
-  if (result.action && result.action !== expectedAction) return false;
-  if (allowedHostnames.size > 0 && result.hostname && !allowedHostnames.has(result.hostname)) {
-    return false;
+  if (!result.success) {
+    return { ok: false, reason: 'siteverify-rejected', codes: result['error-codes'] };
   }
-  return true;
+  if (result.action && result.action !== expectedAction) {
+    return { ok: false, reason: `action-mismatch:${result.action}` };
+  }
+  if (allowedHostnames.size > 0 && result.hostname && !allowedHostnames.has(result.hostname)) {
+    return { ok: false, reason: `hostname-mismatch:${result.hostname}` };
+  }
+  return { ok: true };
 }
 
 export default {
@@ -121,15 +126,19 @@ export default {
           .filter(Boolean)
       );
       const clientIp = request.headers.get('CF-Connecting-IP') ?? '';
-      const valid = await verifyTurnstile(
+      const check = await verifyTurnstile(
         token,
         env.TURNSTILE_SECRET,
         topic,
         allowedHostnames,
         clientIp
       );
-      if (!valid) {
-        return Response.json({ error: 'Turnstile verification failed' }, { status: 403, headers });
+      if (!check.ok) {
+        console.error('Turnstile check failed:', check);
+        return Response.json(
+          { error: 'Turnstile verification failed', reason: check.reason, codes: check.codes },
+          { status: 403, headers }
+        );
       }
     }
 
@@ -141,7 +150,13 @@ export default {
       `Nombre: ${name}\nCorreo: ${email}\nTema: ${topic}\n\n${message}`
     );
 
-    await env.CONTACT_MAIL.send(new EmailMessage(FROM_ADDRESS, recipient, raw));
+    try {
+      await env.CONTACT_MAIL.send(new EmailMessage(FROM_ADDRESS, recipient, raw));
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      console.error('Email send failed:', detail);
+      return Response.json({ error: 'Email send failed', detail }, { status: 502, headers });
+    }
     return Response.json({ ok: true }, { status: 200, headers });
   }
 };
