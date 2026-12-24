@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.2.1...v1.3.0) (2026-12-24)
+
+
+### Features
+
+* **ux:** polish hero links, about copy, semantics, and language prompt ([#15](https://github.com/alejandrocuba/angularidades-website/issues/15)) ([ad45586](https://github.com/alejandrocuba/angularidades-website/commit/ad4558679f9f030c92a7755c4da1d83be7cb7d60))
+
 ## [1.2.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.2.0...v1.2.1) (2026-12-24)
 
 
