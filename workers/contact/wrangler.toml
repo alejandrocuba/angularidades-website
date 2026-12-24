@@ -12,7 +12,6 @@ zone_name = "angularidades.com"
 ALLOWED_ORIGIN = "https://angularidades.com"
 TURNSTILE_HOSTNAMES = "angularidades.com"
 
-# Native Cloudflare Email Routing binding (verified destinations only)
+# Native Cloudflare Email Routing binding (sends only to verified destination addresses)
 [[send_email]]
 name = "CONTACT_MAIL"
-allowed_destination_addresses = ["hola@angularidades.com", "patrocinios@angularidades.com"]

@@ -4,15 +4,16 @@ interface Env {
   ALLOWED_ORIGIN: string;
   TURNSTILE_HOSTNAMES: string;
   CONTACT_MAIL: SendEmail;
+  DESTINATION_EMAIL: string;
   TURNSTILE_SECRET?: string;
 }
 
-const TOPIC_RECIPIENTS = {
+const TOPIC_LABELS = {
   sponsorship: 'patrocinios@angularidades.com',
   general: 'hola@angularidades.com'
 } as const;
 
-type Topic = keyof typeof TOPIC_RECIPIENTS;
+type Topic = keyof typeof TOPIC_LABELS;
 
 const FROM_ADDRESS = 'noreply@angularidades.com';
 
@@ -52,8 +53,8 @@ async function verifyTurnstile(
   expectedAction: Topic,
   allowedHostnames: Set<string>,
   remoteIp: string
-): Promise<{ ok: boolean; reason?: string; codes?: string[] }> {
-  if (!token) return { ok: false, reason: 'missing-token' };
+): Promise<boolean> {
+  if (!token) return false;
   const params = new URLSearchParams({ secret, response: token });
   if (remoteIp) params.set('remoteip', remoteIp);
 
@@ -63,24 +64,19 @@ async function verifyTurnstile(
     signal: AbortSignal.timeout(10_000),
     body: params
   });
-  if (!response.ok) return { ok: false, reason: `siteverify-http-${response.status}` };
+  if (!response.ok) return false;
 
   const result = (await response.json()) as {
     success?: boolean;
     action?: string;
     hostname?: string;
-    'error-codes'?: string[];
   };
-  if (!result.success) {
-    return { ok: false, reason: 'siteverify-rejected', codes: result['error-codes'] };
-  }
-  if (result.action && result.action !== expectedAction) {
-    return { ok: false, reason: `action-mismatch:${result.action}` };
-  }
+  if (!result.success) return false;
+  if (result.action && result.action !== expectedAction) return false;
   if (allowedHostnames.size > 0 && result.hostname && !allowedHostnames.has(result.hostname)) {
-    return { ok: false, reason: `hostname-mismatch:${result.hostname}` };
+    return false;
   }
-  return { ok: true };
+  return true;
 }
 
 export default {
@@ -105,14 +101,18 @@ export default {
     }
 
     const topic = data.topic as Topic;
-    const recipient = TOPIC_RECIPIENTS[topic];
+    const topicLabel = TOPIC_LABELS[topic];
+    const recipient = env.DESTINATION_EMAIL?.trim();
     const name = String(data.name ?? '').trim();
     const email = String(data.email ?? '').trim();
     const subject = String(data.subject ?? 'Contact').trim();
     const message = String(data.message ?? '').trim();
 
-    if (!recipient || !name || !email.includes('@') || !message) {
+    if (!topicLabel || !name || !email.includes('@') || !message) {
       return Response.json({ error: 'Missing required fields' }, { status: 400, headers });
+    }
+    if (!recipient) {
+      return Response.json({ error: 'Destination email not configured' }, { status: 500, headers });
     }
     if (name.length > 120 || email.length > 254 || message.length > 4000) {
       return Response.json({ error: 'Payload too large' }, { status: 400, headers });
@@ -126,19 +126,15 @@ export default {
           .filter(Boolean)
       );
       const clientIp = request.headers.get('CF-Connecting-IP') ?? '';
-      const check = await verifyTurnstile(
+      const valid = await verifyTurnstile(
         token,
         env.TURNSTILE_SECRET,
         topic,
         allowedHostnames,
         clientIp
       );
-      if (!check.ok) {
-        console.error('Turnstile check failed:', check);
-        return Response.json(
-          { error: 'Turnstile verification failed', reason: check.reason, codes: check.codes },
-          { status: 403, headers }
-        );
+      if (!valid) {
+        return Response.json({ error: 'Turnstile verification failed' }, { status: 403, headers });
       }
     }
 
@@ -146,16 +142,14 @@ export default {
       FROM_ADDRESS,
       recipient,
       email,
-      `[Angularidades] ${subject} - ${name}`,
-      `Nombre: ${name}\nCorreo: ${email}\nTema: ${topic}\n\n${message}`
+      `[Angularidades · ${topic === 'sponsorship' ? 'Patrocinio' : 'Contacto'}] ${subject} - ${name}`,
+      `Para: ${topicLabel}\nNombre: ${name}\nCorreo: ${email}\nTema: ${topic}\n\n${message}`
     );
 
     try {
       await env.CONTACT_MAIL.send(new EmailMessage(FROM_ADDRESS, recipient, raw));
-    } catch (err) {
-      const detail = err instanceof Error ? err.message : String(err);
-      console.error('Email send failed:', detail);
-      return Response.json({ error: 'Email send failed', detail }, { status: 502, headers });
+    } catch {
+      return Response.json({ error: 'Email send failed' }, { status: 502, headers });
     }
     return Response.json({ ok: true }, { status: 200, headers });
   }

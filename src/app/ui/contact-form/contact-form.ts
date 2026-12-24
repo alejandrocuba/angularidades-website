@@ -211,8 +211,17 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
           }
 
           <div class="flex justify-start sm:col-span-2">
-            <button type="submit" class="btn-primary" [disabled]="isSubmitting()">
-              <app-icon name="send" [size]="16" />
+            <button
+              type="submit"
+              class="btn-primary"
+              [disabled]="isSubmitting()"
+              [attr.aria-busy]="isSubmitting()"
+            >
+              <app-icon
+                [name]="isSubmitting() ? 'spinner' : 'send'"
+                [size]="16"
+                [class.motion-safe:animate-spin]="isSubmitting()"
+              />
               <span>{{
                 isSubmitting()
                   ? lang.t().sponsorship.form.sendingLabel
@@ -323,6 +332,7 @@ export class ContactForm {
   }
 
   protected onSubmit(): void {
+    if (this.isSubmitting()) return;
     submit(this.contactForm, async () => {
       const m = this.contactModel();
       if (m.website) return;
