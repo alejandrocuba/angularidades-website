@@ -49,10 +49,12 @@ describe('ArchiveView', () => {
 
     const firstTitle = fixture.nativeElement
       .querySelector('.episode-row h2 a')
-      ?.textContent?.trim();
-    expect(firstTitle).toBe('Angular Signals Deep Dive');
+      ?.textContent?.replace(/\s+/g, ' ')
+      .trim();
+    expect(firstTitle).toBe('#09 Angular Signals Deep Dive');
     expect(fixture.nativeElement.querySelector('.episode-row img')).not.toBeNull();
-    expect(fixture.nativeElement.textContent).not.toContain('Invitados:');
+    expect(fixture.nativeElement.textContent).toContain('Invitado:');
+    expect(fixture.nativeElement.textContent).toContain('Ana Pérez');
 
     const viewMoreBtn = fixture.nativeElement.querySelector(
       '.episode-feed-viewport > div > button'

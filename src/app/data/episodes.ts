@@ -82,7 +82,7 @@ export function isValidYoutubeVideoId(videoId: string): boolean {
 
 export function buildYoutubeThumbnailUrl(
   videoId: string,
-  variant: 'maxresdefault' | 'sddefault' | 'hqdefault' = 'maxresdefault'
+  variant: 'maxresdefault' | 'sddefault' | 'hqdefault' | 'mqdefault' = 'maxresdefault'
 ): string | null {
   const id = videoId.trim();
   if (!VIDEO_ID_PATTERN.test(id)) return null;

@@ -1,44 +1,26 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
-import { EpisodesRepository } from '../../data/episodes';
 import { PODCAST_LINKS } from '../../data/podcast-meta';
 import { LanguageStore } from '../../i18n/language';
 import { ContactForm } from '../../ui/contact-form/contact-form';
-import { SponsorshipMetrics } from './sponsorship-metrics';
 
 @Component({
   selector: 'app-sponsorship-view',
-  imports: [FormField, SponsorshipMetrics, ContactForm],
+  imports: [FormField, ContactForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="mx-auto flex w-full max-w-5xl flex-col gap-16 py-8 sm:gap-20 sm:py-12">
+    <div class="mx-auto flex w-full max-w-5xl flex-col gap-12 py-8 sm:gap-16 sm:py-12">
       <!-- Partner Brief Header (Static on Load, Left-Aligned) -->
-      <header>
+      <header class="max-w-3xl">
         <h1
           class="m-0 text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-[var(--ink-pure)] sm:text-5xl"
         >
           {{ lang.t().sponsorship.title }}
         </h1>
-        <p
-          class="mt-3 mb-0 max-w-[60ch] text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg"
-        >
+        <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
           {{ lang.t().sponsorship.subtitle }}
         </p>
       </header>
-
-      <app-sponsorship-metrics [stats]="stats" />
-
-      <!-- Audience Profile -->
-      <section class="reveal-on-scroll max-w-[65ch]">
-        <h2
-          class="mt-0 mb-3 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
-        >
-          {{ lang.t().sponsorship.audienceTitle }}
-        </h2>
-        <p class="m-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
-          {{ lang.t().sponsorship.audienceDesc }}
-        </p>
-      </section>
 
       <!-- Sponsorship Format Selection + Reusable Contact Form -->
       <section class="reveal-on-scroll pb-4">
@@ -130,7 +112,7 @@ import { SponsorshipMetrics } from './sponsorship-metrics';
               topic="sponsorship"
               [recipientEmail]="sponsorshipEmail"
               [subjectLabel]="selected"
-              [heading]="lang.t().sponsorship.form.titlePrefix + ' ' + selected"
+              [heading]="lang.t().sponsorship.form.titlePrefix + ' ' + selected.toLowerCase()"
               [showChangeAction]="true"
               [changeActionLabel]="lang.t().sponsorship.form.changeFormat"
               (changeAction)="clearFormat()"
@@ -142,9 +124,7 @@ import { SponsorshipMetrics } from './sponsorship-metrics';
   `
 })
 export class SponsorshipView {
-  private readonly episodesRepo = inject(EpisodesRepository);
   protected readonly lang = inject(LanguageStore);
-  protected readonly stats = this.episodesRepo.stats();
   protected readonly sponsorshipEmail = PODCAST_LINKS.sponsorshipEmail;
 
   protected readonly formatModel = signal({ format: '' });

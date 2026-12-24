@@ -11,11 +11,11 @@ import {
   viewChild
 } from '@angular/core';
 import { LanguageStore } from '../../i18n/language';
-import { AdvisoryCenter } from '../advisory-pill/advisory-pill';
+import { NotificationCenter } from '../notification/notification';
 import { StarfieldController } from './starfield-controller';
 import { StarfieldNotice } from './starfield.model';
 
-const ADVISORY_ID = 'starfield';
+const NOTIFICATION_ID = 'starfield';
 
 @Component({
   selector: 'app-starfield',
@@ -24,7 +24,7 @@ const ADVISORY_ID = 'starfield';
 })
 export class StarfieldHost {
   private readonly destroyRef = inject(DestroyRef);
-  private readonly advisory = inject(AdvisoryCenter);
+  private readonly notifications = inject(NotificationCenter);
   protected readonly lang = inject(LanguageStore);
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
 
@@ -52,8 +52,8 @@ export class StarfieldHost {
       const active = this.notice();
       const copy = this.lang.t().starfield;
       if (active) {
-        this.advisory.show({
-          id: ADVISORY_ID,
+        this.notifications.show({
+          id: NOTIFICATION_ID,
           message: this.noticeInstruction(),
           actionLabel: copy.igniteAction,
           dismissLabel: copy.dismissLabel,
@@ -61,7 +61,7 @@ export class StarfieldHost {
           onDismiss: () => this.dismiss()
         });
       } else {
-        this.advisory.dismiss(ADVISORY_ID);
+        this.notifications.dismiss(NOTIFICATION_ID);
       }
     });
 
@@ -72,7 +72,7 @@ export class StarfieldHost {
     });
 
     this.destroyRef.onDestroy(() => {
-      this.advisory.dismiss(ADVISORY_ID);
+      this.notifications.dismiss(NOTIFICATION_ID);
       this.controller?.dispose();
     });
   }

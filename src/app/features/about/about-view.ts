@@ -29,8 +29,12 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
           {{ lang.t().about.title }}
         </h1>
 
+        <p class="mt-3 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+          {{ lang.t().about.subtitle }}
+        </p>
+
         <h2
-          class="mt-8 mb-4 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
+          class="mt-10 mb-4 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
         >
           {{ lang.t().about.originTitle }}
         </h2>

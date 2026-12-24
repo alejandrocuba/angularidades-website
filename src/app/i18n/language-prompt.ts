@@ -8,10 +8,10 @@ import {
   signal
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { AdvisoryCenter } from '../ui/advisory-pill/advisory-pill';
+import { NotificationCenter } from '../ui/notification/notification';
 import { LanguageStore } from './language';
 
-const ADVISORY_ID = 'language-prompt';
+const NOTIFICATION_ID = 'language-prompt';
 const DISMISS_KEY = 'lang-prompt-dismissed';
 
 @Component({
@@ -21,7 +21,7 @@ const DISMISS_KEY = 'lang-prompt-dismissed';
 })
 export class LanguagePrompt {
   private readonly destroyRef = inject(DestroyRef);
-  private readonly advisory = inject(AdvisoryCenter);
+  private readonly notifications = inject(NotificationCenter);
   private readonly lang = inject(LanguageStore);
   private readonly router = inject(Router);
   private readonly browserReady = signal(false);
@@ -48,8 +48,8 @@ export class LanguagePrompt {
         this.lang.isBrowserEnglish();
 
       if (shouldShow) {
-        this.advisory.show({
-          id: ADVISORY_ID,
+        this.notifications.show({
+          id: NOTIFICATION_ID,
           message: 'Switch language?',
           actionLabel: 'English',
           dismissLabel: 'Dismiss language suggestion',
@@ -58,12 +58,12 @@ export class LanguagePrompt {
           onDismiss: () => this.dismiss()
         });
       } else {
-        this.advisory.dismiss(ADVISORY_ID);
+        this.notifications.dismiss(NOTIFICATION_ID);
       }
     });
 
     this.destroyRef.onDestroy(() => {
-      this.advisory.dismiss(ADVISORY_ID);
+      this.notifications.dismiss(NOTIFICATION_ID);
     });
   }
 

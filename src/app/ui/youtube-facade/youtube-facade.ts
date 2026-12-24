@@ -25,6 +25,7 @@ const THUMBNAIL_CASCADE: readonly ThumbnailVariant[] = ['maxresdefault', 'sddefa
     <div class="youtube-facade">
       @if (isLoaded() && safeEmbedUrl(); as embedUrl) {
         <iframe
+          #playerFrame
           [src]="embedUrl"
           [title]="title()"
           class="h-full w-full border-0"
@@ -60,8 +61,10 @@ const THUMBNAIL_CASCADE: readonly ThumbnailVariant[] = ['maxresdefault', 'sddefa
   `
 })
 export class YoutubeFacade {
+  private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly thumbImg = viewChild<ElementRef<HTMLImageElement>>('thumbImg');
+  private readonly playerFrame = viewChild<ElementRef<HTMLIFrameElement>>('playerFrame');
 
   readonly videoId = input.required<string>();
   readonly title = input.required<string>();
@@ -75,6 +78,10 @@ export class YoutubeFacade {
     source: this.videoId,
     computation: () => 0
   });
+  private readonly startSeconds = linkedSignal<string, number | null>({
+    source: this.videoId,
+    computation: () => null
+  });
 
   protected readonly thumbnailUrl = computed(() => {
     const variant = THUMBNAIL_CASCADE[this.variantIndex()] ?? 'hqdefault';
@@ -82,8 +89,16 @@ export class YoutubeFacade {
   });
 
   protected readonly safeEmbedUrl = computed<SafeResourceUrl | null>(() => {
-    const url = buildYoutubeEmbedUrl(this.videoId());
-    return url ? this.sanitizer.bypassSecurityTrustResourceUrl(url) : null;
+    const base = buildYoutubeEmbedUrl(this.videoId());
+    if (!base) return null;
+    const start = this.startSeconds();
+    const origin =
+      typeof window !== 'undefined' && window.location?.origin
+        ? `&origin=${encodeURIComponent(window.location.origin)}`
+        : '';
+    const startParam = start !== null ? `&start=${Math.max(0, Math.floor(start))}` : '';
+    const url = `${base}&enablejsapi=1${origin}${startParam}`;
+    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
   });
 
   constructor() {
@@ -93,6 +108,26 @@ export class YoutubeFacade {
         this.advanceThumbnail();
       }
     });
+  }
+
+  seekTo(seconds: number): void {
+    const safeSeconds = Math.max(0, Math.floor(seconds));
+    const frameWindow = this.playerFrame()?.nativeElement.contentWindow;
+    if (this.isLoaded() && frameWindow) {
+      const targetOrigin = 'https://www.youtube-nocookie.com';
+      frameWindow.postMessage(
+        JSON.stringify({ event: 'command', func: 'seekTo', args: [safeSeconds, true] }),
+        targetOrigin
+      );
+      frameWindow.postMessage(
+        JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
+        targetOrigin
+      );
+    } else {
+      this.startSeconds.set(safeSeconds);
+      this.isLoaded.set(true);
+    }
+    this.hostRef.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   protected activate(): void {

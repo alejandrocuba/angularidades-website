@@ -38,7 +38,7 @@ import { EpisodeList } from './episode-list';
         <div
           class="relative grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(24rem,1fr)] lg:gap-8"
         >
-          <div class="relative z-10 text-center lg:text-start">
+          <div class="platform-actions-container relative z-10 text-center lg:text-start">
             <h1
               class="mx-auto my-0 max-w-[16ch] text-4xl font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl lg:mx-0 lg:text-[3.25rem]"
             >
@@ -50,7 +50,7 @@ import { EpisodeList } from './episode-list';
               {{ lang.t().archive.heroSubtitle }}
             </p>
             <ul
-              class="mt-5 mb-0 flex list-none flex-wrap items-center justify-center gap-3 p-0 lg:justify-start"
+              class="platform-actions mt-5 mb-0 list-none justify-center p-0 lg:justify-start"
               role="list"
             >
               <li>
@@ -58,10 +58,10 @@ import { EpisodeList } from './episode-list';
                   [href]="links.youtube"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn-primary"
+                  class="btn-primary whitespace-nowrap"
                 >
                   <app-icon name="youtube" [size]="16" />
-                  <span>YouTube</span>
+                  <span>{{ lang.t().detail.watchOnYoutube }}</span>
                   <app-icon name="arrow-up-right" [size]="16" />
                 </a>
               </li>
@@ -70,11 +70,12 @@ import { EpisodeList } from './episode-list';
                   [href]="links.spotify"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn-secondary"
+                  aria-label="Spotify"
+                  class="btn-secondary whitespace-nowrap"
                 >
                   <app-icon name="spotify" [size]="16" />
-                  <span>Spotify</span>
-                  <app-icon name="arrow-up-right" [size]="16" />
+                  <span class="platform-btn-label">Spotify</span>
+                  <app-icon name="arrow-up-right" [size]="16" class="platform-btn-ext" />
                 </a>
               </li>
               <li>
@@ -82,11 +83,12 @@ import { EpisodeList } from './episode-list';
                   [href]="links.apple"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn-secondary"
+                  aria-label="Apple Podcasts"
+                  class="btn-secondary whitespace-nowrap"
                 >
                   <app-icon name="apple" [size]="16" />
-                  <span>Apple Podcasts</span>
-                  <app-icon name="arrow-up-right" [size]="16" />
+                  <span class="platform-btn-label">Apple Podcasts</span>
+                  <app-icon name="arrow-up-right" [size]="16" class="platform-btn-ext" />
                 </a>
               </li>
             </ul>
@@ -138,12 +140,12 @@ import { EpisodeList } from './episode-list';
           <!-- Minimal Topic Filter Bar (Shared Sliding 4px Indicator & Nav Typography) -->
           <div
             #topicBar
-            class="relative mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 pb-1"
+            class="relative mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5"
             role="group"
             [attr.aria-label]="lang.t().archive.topicsLabel"
             (mouseleave)="syncTopicIndicator()"
           >
-            <span class="text-sm font-medium text-[var(--ink-muted)]" aria-hidden="true">
+            <span class="text-base font-medium text-[var(--ink-muted)]" aria-hidden="true">
               {{ lang.locale() === 'es' ? 'Filtrar:' : 'Filter:' }}
             </span>
 
@@ -154,7 +156,7 @@ import { EpisodeList } from './episode-list';
                 (mouseenter)="topicIndicator.moveTo($event.currentTarget)"
                 (focus)="topicIndicator.moveTo($event.currentTarget)"
                 [attr.aria-pressed]="selectedTopic() === topic.id"
-                class="inline-flex min-h-11 items-center px-1 text-sm text-[var(--ink-pure)] transition-colors cursor-pointer"
+                class="inline-flex min-h-11 items-center px-1 text-base text-[var(--ink-pure)] transition-colors cursor-pointer"
                 [class.font-semibold]="selectedTopic() === topic.id"
                 [class.font-medium]="selectedTopic() !== topic.id"
               >
@@ -193,7 +195,9 @@ import { EpisodeList } from './episode-list';
         <app-episode-list
           [episodes]="filteredEpisodes()"
           [interactiveLocations]="true"
+          [showGuests]="true"
           (locationClick)="applyCountryQuery($event)"
+          (guestClick)="applyCountryQuery($event)"
           (resetFilters)="resetAllFilters()"
         />
       </section>
