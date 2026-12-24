@@ -13,25 +13,27 @@ import {
   signal,
   viewChild
 } from '@angular/core';
-import { CdkScrollable } from '@angular/cdk/scrolling';
 import { RouterLink } from '@angular/router';
 import { Episode } from '../../data/episode.model';
 import { buildYoutubeThumbnailUrl, formatEpisodeTitle } from '../../data/episodes';
 import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
+import {
+  EpisodeTransitionSource,
+  EpisodeTransitionState
+} from '../../ui/view-transition/episode-transition';
 
 const INITIAL_BATCH = 8;
 const LOAD_MORE_STEP = 8;
 
 @Component({
   selector: 'app-episode-list',
-  imports: [RouterLink, CdkScrollable, EpisodeDatePipe, BrandIcon],
+  imports: [RouterLink, EpisodeDatePipe, BrandIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
       #scrollContainer
-      cdkScrollable
       class="episode-feed-viewport overflow-y-auto"
       [class.has-scroll-top]="canScrollUp()"
       [class.has-scroll-bottom]="canScrollDown()"
@@ -47,62 +49,103 @@ const LOAD_MORE_STEP = 8;
         <ul class="m-0 list-none p-0" role="list">
           @for (ep of visibleEpisodes(); track ep.slug) {
             <li class="episode-row px-2 py-5 sm:px-3 sm:py-6">
-              <article class="group relative flex items-center justify-between gap-5">
+              <article
+                class="group relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5"
+              >
                 <div class="min-w-0 flex-1">
                   <div
-                    class="mb-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[var(--ink-secondary)] tabular-meta"
+                    class="mb-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-base text-[var(--ink-secondary)] tabular-meta"
                   >
-                    <span
-                      class="rounded-md bg-[var(--brand-orange)] px-2.5 py-0.5 text-sm font-bold text-[var(--ink-on-brand)]"
-                    >
-                      #{{ ep.slug }}
-                    </span>
                     @if (ep.publishedAt) {
                       <time [attr.datetime]="ep.publishedAt">
                         {{ ep.publishedAt | episodeDate: lang.locale() }}
                       </time>
                     }
-                    @for (loc of ep.locations; track loc.country; let isFirst = $first) {
-                      @if (!isFirst) {
-                        <span aria-hidden="true" class="text-[var(--ink-muted)]">&middot;</span>
-                      }
-                      @if (interactiveLocations()) {
-                        <button
-                          type="button"
-                          (click)="locationClick.emit(loc.country)"
-                          class="indicator-action relative z-10 inline-flex items-center px-0.5 text-sm cursor-pointer"
-                        >
-                          {{ loc.country }}
-                        </button>
-                      } @else {
-                        <span class="font-medium text-[var(--accent-gold)]">
-                          {{ loc.country }}
-                        </span>
-                      }
+                    @if (ep.publishedAt && ep.locations.length > 0) {
+                      <span aria-hidden="true" class="text-[var(--ink-muted)]">&middot;</span>
+                    }
+                    @if (ep.locations.length > 0) {
+                      <span class="inline-flex flex-wrap items-center gap-x-1">
+                        @for (loc of ep.locations; track loc.country; let isFirst = $first) {
+                          @if (!isFirst) {
+                            <span aria-hidden="true" class="text-[var(--ink-muted)]">&middot;</span>
+                          }
+                          @if (interactiveLocations()) {
+                            <button
+                              type="button"
+                              (click)="locationClick.emit(loc.country)"
+                              class="indicator-action relative z-10 inline-flex items-center px-0.5 text-base cursor-pointer"
+                            >
+                              {{ loc.country }}
+                            </button>
+                          } @else {
+                            <span class="font-medium text-[var(--accent-gold)]">
+                              {{ loc.country }}
+                            </span>
+                          }
+                        }
+                      </span>
                     }
                   </div>
 
-                  <h2 class="m-0 text-lg font-semibold leading-snug tracking-[-0.015em] sm:text-xl">
+                  <h2
+                    class="m-0 text-xl font-extrabold leading-snug tracking-[-0.02em] sm:text-2xl"
+                  >
                     <a
                       [routerLink]="lang.routeFor('episode', ep.slug)"
-                      (click)="episodeClick.emit()"
-                      class="text-[var(--ink-primary)] no-underline transition-colors duration-150 after:absolute after:inset-0 after:content-[''] hover:text-[var(--ink-pure)]"
+                      (click)="onEpisodeClick(ep.slug)"
+                      class="text-[var(--ink-pure)] no-underline transition-colors duration-150 after:absolute after:inset-0 after:content-[''] hover:text-[var(--brand-orange-hover)]"
                     >
+                      <span class="me-2 text-[var(--brand-orange)] tabular-meta"
+                        >#{{ ep.slug }}</span
+                      >
                       {{ displayTitle(ep) }}
                     </a>
                   </h2>
+
+                  @if (showGuests() && ep.guests.length > 0) {
+                    <div
+                      class="mt-2.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-base leading-relaxed"
+                    >
+                      <span class="text-[var(--ink-muted)]">{{
+                        guestsLabel(ep.guests.length)
+                      }}</span>
+                      @for (guest of ep.guests; track guest; let isLast = $last) {
+                        <span class="inline-flex items-baseline">
+                          <button
+                            type="button"
+                            (click)="guestClick.emit(guest)"
+                            class="indicator-action indicator-action--inline relative z-10 text-start cursor-pointer"
+                          >
+                            {{ guest }}
+                          </button>
+                          @if (!isLast) {
+                            <span aria-hidden="true" class="text-[var(--ink-muted)]">,</span>
+                          }
+                        </span>
+                      }
+                    </div>
+                  }
                 </div>
 
                 @if (thumbnailUrl(ep); as thumb) {
-                  <div class="block shrink-0 overflow-hidden rounded-lg">
+                  <div
+                    class="block w-full shrink-0 overflow-hidden rounded-xl sm:w-52 sm:rounded-lg"
+                    [style.view-transition-name]="
+                      episodeTransition.activeSlug() === ep.slug &&
+                      episodeTransition.activeSource() === transitionSource()
+                        ? 'episode-thumb'
+                        : null
+                    "
+                  >
                     <img
                       [src]="thumb"
                       alt=""
-                      width="160"
-                      height="90"
+                      width="208"
+                      height="117"
                       loading="lazy"
                       decoding="async"
-                      class="aspect-video w-32 object-cover transition-transform duration-200 group-hover:scale-105 sm:w-40"
+                      class="aspect-video w-full object-cover"
                     />
                   </div>
                 }
@@ -146,13 +189,17 @@ const LOAD_MORE_STEP = 8;
 export class EpisodeList {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly lang = inject(LanguageStore);
+  protected readonly episodeTransition = inject(EpisodeTransitionState);
 
   readonly episodes = input.required<Episode[]>();
   readonly showScrollCue = input<boolean>(true);
   readonly interactiveLocations = input<boolean>(false);
+  readonly showGuests = input<boolean>(false);
+  readonly transitionSource = input<EpisodeTransitionSource>('list');
   readonly resetFilters = output<void>();
   readonly episodeClick = output<void>();
   readonly locationClick = output<string>();
+  readonly guestClick = output<string>();
 
   private readonly scrollContainer = viewChild<ElementRef<HTMLElement>>('scrollContainer');
 
@@ -234,13 +281,25 @@ export class EpisodeList {
     this.canScrollDown.set(this.hasMore() || maxScroll - el.scrollTop > 12);
   }
 
+  protected guestsLabel(count: number): string {
+    if (this.lang.locale() === 'es') {
+      return count === 1 ? 'Invitado:' : 'Invitados:';
+    }
+    return count === 1 ? 'Guest:' : 'Guests:';
+  }
+
   protected displayTitle(ep: Episode): string {
     const raw = this.lang.locale() === 'en' && ep.titleEn ? ep.titleEn : ep.title;
     return formatEpisodeTitle(raw);
   }
 
   protected thumbnailUrl(ep: Episode): string | null {
-    return buildYoutubeThumbnailUrl(ep.videoId, 'hqdefault');
+    return buildYoutubeThumbnailUrl(ep.videoId, 'mqdefault');
+  }
+
+  protected onEpisodeClick(slug: string): void {
+    this.episodeTransition.activate(slug, this.transitionSource());
+    this.episodeClick.emit();
   }
 
   protected loadMore(): void {

@@ -117,6 +117,7 @@ export interface TranslationDictionary {
   };
   about: {
     title: string;
+    subtitle: string;
     originTitle: string;
     originP1Start: string;
     originMeetupLabel: string;

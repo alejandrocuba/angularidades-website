@@ -2,12 +2,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  ElementRef,
   inject,
   input,
   linkedSignal,
-  output,
-  viewChild
+  output
 } from '@angular/core';
 import { GlobeLocationCluster } from '../../data/episode.model';
 import { LanguageStore } from '../../i18n/language';
@@ -20,7 +18,6 @@ import { EpisodeList } from '../archive/episode-list';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
-      #popoverEl
       id="location-popover"
       class="app-popover"
       popover="auto"
@@ -31,7 +28,7 @@ import { EpisodeList } from '../archive/episode-list';
           <div class="min-w-0">
             @if (active.event) {
               <p
-                class="mt-0 mb-1 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--brand-orange)]"
+                class="mt-0 mb-1 inline-flex items-center gap-1.5 text-sm font-bold uppercase tracking-[0.12em] text-[var(--brand-orange)]"
               >
                 <app-icon name="map-pin" [size]="14" />
                 <span>{{ active.event }}</span>
@@ -91,7 +88,7 @@ import { EpisodeList } from '../archive/episode-list';
           <app-episode-list
             [episodes]="visibleEpisodes()"
             [showScrollCue]="false"
-            (episodeClick)="close()"
+            transitionSource="popover"
           />
         </div>
       }
@@ -103,8 +100,6 @@ export class GlobeClusterCard {
 
   readonly cluster = input<GlobeLocationCluster | null>(null);
   readonly closeCard = output<void>();
-
-  private readonly popoverEl = viewChild<ElementRef<HTMLElement>>('popoverEl');
 
   protected readonly selectedGuest = linkedSignal<GlobeLocationCluster | null, string | null>({
     source: this.cluster,
@@ -138,12 +133,5 @@ export class GlobeClusterCard {
     if (toggleEvent.newState === 'closed' && this.cluster() !== null) {
       this.closeCard.emit();
     }
-  }
-
-  protected close(): void {
-    const el = this.popoverEl()?.nativeElement as
-      (HTMLElement & { hidePopover?: () => void }) | undefined;
-    el?.hidePopover?.();
-    this.closeCard.emit();
   }
 }

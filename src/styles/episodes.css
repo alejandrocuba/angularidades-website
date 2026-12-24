@@ -98,7 +98,7 @@
 
 .episode-row:hover,
 .episode-row:focus-within {
-  background-color: var(--surface-hover);
+  background-color: var(--surface-row-hover);
   box-shadow: inset 0 calc(-1 * var(--indicator-thickness)) 0 var(--brand-orange);
 }
 
@@ -213,5 +213,39 @@
   .youtube-facade-play {
     border: 2px solid ButtonText;
     color: ButtonText;
+  }
+}
+
+/* Shared-element View Transition: episode list thumbnail <-> detail player */
+::view-transition-group(episode-thumb) {
+  z-index: 100;
+  overflow: clip;
+  border-radius: 0.75rem;
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+
+::view-transition-old(episode-thumb),
+::view-transition-new(episode-thumb) {
+  block-size: 100%;
+  inline-size: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+::view-transition-old(episode-thumb) {
+  opacity: 1;
+}
+
+::view-transition-new(episode-thumb) {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

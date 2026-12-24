@@ -1,4 +1,4 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, inject, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideFileRouter } from '@analogjs/router';
 import {
@@ -6,6 +6,7 @@ import {
   withInMemoryScrolling,
   withViewTransitions
 } from '@angular/router';
+import { EpisodeTransitionState } from './ui/view-transition/episode-transition';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -13,7 +14,13 @@ export const appConfig: ApplicationConfig = {
     provideFileRouter(
       withComponentInputBinding(),
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }),
-      withViewTransitions({ skipInitialTransition: true })
+      withViewTransitions({
+        skipInitialTransition: true,
+        onViewTransitionCreated: ({ transition }) => {
+          const episodeTransition = inject(EpisodeTransitionState);
+          void transition.finished.finally(() => episodeTransition.clear());
+        }
+      })
     ),
     provideClientHydration(withEventReplay())
   ]

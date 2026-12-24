@@ -31,7 +31,7 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
   archive: {
     heroTitle: 'A podcast on Angular, recorded in Spanish.',
     heroSubtitle:
-      'Conversations with Spanish-speaking Google Developer Experts, frontend engineers, software architects, and community voices.',
+      'Conversations with Google Developer Experts, frontend engineers, software architects, and other voices from the community around the framework.',
     searchLabel: 'Search episodes, guests, or countries',
     searchPlaceholder: 'Search by topic, guest, or country...',
     clearSearch: 'Clear search',
@@ -60,8 +60,8 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
   detail: {
     backToArchive: 'Back to archive',
     episodePrefix: 'Episode',
-    recordedOn: 'Recorded on',
-    publishedOn: 'Published on',
+    recordedOn: 'Recorded:',
+    publishedOn: 'Published:',
     guestsTitle: 'Guests',
     locationsTitle: 'Location',
     watchOnYoutube: 'Watch on YouTube',
@@ -166,6 +166,8 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
   },
   about: {
     title: 'About Angularidades',
+    subtitle:
+      'A podcast connecting voices around the Angular framework across the Spanish-speaking community.',
     originTitle: 'How it started',
     originP1Start: 'In early 2023, while serving as a co-organizer of ',
     originMeetupLabel: 'Angular Community Meetup',
@@ -222,7 +224,7 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
       {
         name: 'Arturia KeyLab Essential 88',
         role: "MIDI keyboard used to compose the show's original intro and outro music in GarageBand.",
-        href: 'https://www.arturia.com/products/hybrid-instruments/keylab-essential-88-mk3/overview'
+        href: 'https://www.amazon.com/dp/B09495STB8'
       },
       {
         name: 'Notion',
