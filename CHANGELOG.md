@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.2.0...v1.2.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **contact:** add submit spinner, use DESTINATION_EMAIL secret, and h… ([#13](https://github.com/alejandrocuba/angularidades-website/issues/13)) ([7ef784d](https://github.com/alejandrocuba/angularidades-website/commit/7ef784d4076b269c3cf5158619a3ed363bcbbaa7))
+
 ## [1.2.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.1.0...v1.2.0) (2026-12-23)
 
 
