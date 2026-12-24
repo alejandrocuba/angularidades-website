@@ -1,17 +1,65 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  ElementRef,
   inject,
   input,
   output,
-  signal
+  signal,
+  viewChild
 } from '@angular/core';
 import { email, form, FormField, required, submit } from '@angular/forms/signals';
 import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../icons/brand-icons';
 
-const CONTACT_ENDPOINT = '';
+const CONTACT_ENDPOINT = '/api/contact';
+const TURNSTILE_SITEKEY = '0x4AAAAAAG_XbzMVLe2QVmg8';
+const TURNSTILE_SCRIPT_SRC =
+  'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+
+interface TurnstileApi {
+  render: (
+    container: HTMLElement,
+    options: {
+      sitekey: string;
+      action?: string;
+      theme?: 'dark' | 'light' | 'auto';
+      callback?: (token: string) => void;
+      'expired-callback'?: () => void;
+      'error-callback'?: () => void;
+    }
+  ) => string;
+  reset: (widgetId: string) => void;
+  remove: (widgetId: string) => void;
+}
+
+declare global {
+  interface Window {
+    turnstile?: TurnstileApi;
+  }
+}
+
+let turnstileScriptPromise: Promise<TurnstileApi | null> | null = null;
+
+function loadTurnstile(): Promise<TurnstileApi | null> {
+  if (typeof window === 'undefined') return Promise.resolve(null);
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (turnstileScriptPromise) return turnstileScriptPromise;
+
+  turnstileScriptPromise = new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = TURNSTILE_SCRIPT_SRC;
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve(window.turnstile ?? null);
+    script.onerror = () => resolve(null);
+    document.head.appendChild(script);
+  });
+  return turnstileScriptPromise;
+}
 
 @Component({
   selector: 'app-contact-form',
@@ -136,6 +184,10 @@ const CONTACT_ENDPOINT = '';
             }
           </div>
 
+          @if (hasEndpoint) {
+            <div #turnstileContainer class="sm:col-span-2"></div>
+          }
+
           @if (submitError()) {
             <p role="alert" class="m-0 text-sm text-[var(--brand-orange)] sm:col-span-2">
               {{ submitError() }}
@@ -158,6 +210,7 @@ const CONTACT_ENDPOINT = '';
   `
 })
 export class ContactForm {
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly lang = inject(LanguageStore);
 
   readonly fieldsetId = input<string>('contact-form');
@@ -169,6 +222,10 @@ export class ContactForm {
   readonly showChangeAction = input<boolean>(false);
   readonly changeActionLabel = input<string>('');
   readonly changeAction = output<void>();
+
+  private readonly turnstileContainer = viewChild<ElementRef<HTMLElement>>('turnstileContainer');
+  private turnstileWidgetId: string | null = null;
+  private turnstileToken = '';
 
   protected readonly hasEndpoint = Boolean(CONTACT_ENDPOINT);
   protected readonly submitted = signal(false);
@@ -196,6 +253,50 @@ export class ContactForm {
     return `mailto:${this.recipientEmail()}?subject=${subject}&body=${body}`;
   });
 
+  constructor() {
+    if (this.hasEndpoint) {
+      afterNextRender(() => {
+        void this.mountTurnstile();
+      });
+    }
+
+    this.destroyRef.onDestroy(() => {
+      if (this.turnstileWidgetId && typeof window !== 'undefined') {
+        window.turnstile?.remove(this.turnstileWidgetId);
+        this.turnstileWidgetId = null;
+      }
+    });
+  }
+
+  private async mountTurnstile(): Promise<void> {
+    const el = this.turnstileContainer()?.nativeElement;
+    if (!el || this.turnstileWidgetId) return;
+    const api = await loadTurnstile();
+    if (!api || !this.turnstileContainer()?.nativeElement) return;
+    this.turnstileWidgetId = api.render(el, {
+      sitekey: TURNSTILE_SITEKEY,
+      action: this.topic(),
+      theme: 'dark',
+      callback: (token) => {
+        this.turnstileToken = token;
+        this.submitError.set(null);
+      },
+      'expired-callback': () => {
+        this.turnstileToken = '';
+      },
+      'error-callback': () => {
+        this.turnstileToken = '';
+      }
+    });
+  }
+
+  private resetTurnstile(): void {
+    this.turnstileToken = '';
+    if (this.turnstileWidgetId && typeof window !== 'undefined') {
+      window.turnstile?.reset(this.turnstileWidgetId);
+    }
+  }
+
   protected errorMessage(kind: string): string {
     return kind === 'email'
       ? this.lang.t().sponsorship.form.emailError
@@ -216,6 +317,11 @@ export class ContactForm {
         return;
       }
 
+      if (!this.turnstileToken) {
+        this.submitError.set(this.lang.t().sponsorship.form.turnstileError);
+        return;
+      }
+
       this.isSubmitting.set(true);
       try {
         const res = await fetch(CONTACT_ENDPOINT, {
@@ -226,7 +332,8 @@ export class ContactForm {
             subject: this.subjectLabel(),
             name: m.name,
             email: m.email,
-            message: m.message
+            message: m.message,
+            'cf-turnstile-response': this.turnstileToken
           })
         });
         if (!res.ok) throw new Error('Request failed');
@@ -235,6 +342,7 @@ export class ContactForm {
         this.submitError.set(this.lang.t().sponsorship.form.errorBody);
       } finally {
         this.isSubmitting.set(false);
+        this.resetTurnstile();
       }
     });
   }

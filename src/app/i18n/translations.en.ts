@@ -166,10 +166,11 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
       sendingLabel: 'Sending...',
       requiredError: 'This field is required.',
       emailError: 'Enter a valid email address.',
-      successTitle: 'Your email draft is ready',
+      successTitle: 'Message sent',
       successBody:
-        'Your mail client should open with the inquiry prefilled. If it did not open automatically, use the button below.',
+        'Thank you for reaching out. We received your message and will get back to you shortly.',
       mailtoAction: 'Open email with my inquiry',
+      turnstileError: 'Please complete the verification check before sending.',
       errorBody: 'Could not send your inquiry. Please try again or reach out on LinkedIn.'
     },
     audienceTitle: 'High-Signal Engineering Audience',

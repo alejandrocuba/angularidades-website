@@ -166,10 +166,11 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
       sendingLabel: 'Enviando...',
       requiredError: 'Este campo es obligatorio.',
       emailError: 'Introduce un correo electrónico válido.',
-      successTitle: 'Tu borrador de correo está listo',
+      successTitle: 'Mensaje enviado',
       successBody:
-        'Se abrió tu cliente de correo con la solicitud preparada. Si no se abrió automáticamente, usa el botón de abajo.',
+        'Gracias por escribirnos. Recibimos tu mensaje y te responderemos lo antes posible.',
       mailtoAction: 'Abrir correo con mi solicitud',
+      turnstileError: 'Por favor, completa la verificación antes de enviar.',
       errorBody: 'No se pudo enviar la solicitud. Intenta de nuevo o escríbenos por LinkedIn.'
     },
     audienceTitle: 'Audiencia técnica de alto impacto',

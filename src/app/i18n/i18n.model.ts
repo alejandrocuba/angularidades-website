@@ -121,6 +121,7 @@ export interface TranslationDictionary {
       successTitle: string;
       successBody: string;
       mailtoAction: string;
+      turnstileError: string;
       errorBody: string;
     };
     audienceTitle: string;
