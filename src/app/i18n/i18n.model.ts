@@ -30,11 +30,6 @@ export interface TranslationDictionary {
     searchLabel: string;
     searchPlaceholder: string;
     clearSearch: string;
-    shuffle: string;
-    shuffleTitle: string;
-    watchEpisode: string;
-    anotherRandom: string;
-    closePopover: string;
     openEpisode: string;
     loadMore: string;
     scrollForMore: string;
@@ -136,17 +131,20 @@ export interface TranslationDictionary {
     originMeetupLabel: string;
     originMeetupUrl: string;
     originP1End: string;
-    originP2Start: string;
-    originP2End: string;
+    originP2: string;
     originTodayTitle: string;
     originP3: string;
+    followUpdatesStart: string;
+    followYoutubeLabel: string;
+    followUpdatesMiddle: string;
+    followLinkedinLabel: string;
+    followUpdatesEnd: string;
     collaborateIntroStart: string;
     collaborateSponsorLink: string;
     collaborateIntroEnd: string;
     collaborateButton: string;
     collaborateFormTitle: string;
     collaborateFormPlaceholder: string;
-    collaborateLinkedin: string;
     storyImageAlt: string;
     storyImageCaption: string;
     hostTitle: string;
@@ -155,10 +153,12 @@ export interface TranslationDictionary {
     hostWebsiteLabel: string;
     productionTitle: string;
     productionDesc: string;
+    productionAffiliateNote: string;
     productionItems: {
       name: string;
       role: string;
       href?: string;
+      affiliate?: boolean;
       route?: 'cli';
     }[];
   };

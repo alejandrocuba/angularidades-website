@@ -35,11 +35,6 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
     searchLabel: 'Search episodes, guests, or countries',
     searchPlaceholder: 'Search by topic, guest, or country...',
     clearSearch: 'Clear search',
-    shuffle: 'Shuffle',
-    shuffleTitle: 'Random Episode',
-    watchEpisode: 'Watch episode',
-    anotherRandom: 'Another random',
-    closePopover: 'Close',
     openEpisode: 'Open episode',
     loadMore: 'View more',
     scrollForMore: 'Scroll for more episodes',
@@ -187,26 +182,27 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
     originMeetupUrl: 'https://www.meetup.com/angularcommunity/',
     originP1End:
       ', Alejandro Cuba Ruiz created a crossword puzzle titled "Angularidades" as a backup activity for its events.',
-    originP2Start:
-      'In late July of that year, he gave that same name to a podcast idea aimed at filling an open space in the Spanish-speaking Angular community. The first episode was published on ',
-    originP2End:
-      ', featuring the other Spanish-speaking organizers of Angular Community Meetup as guests across the first five episodes.',
+    originP2:
+      'In late July of that year, that name came to life as a podcast to fill an open space in the Spanish-speaking Angular community. In August, the first five episodes began airing, featuring the other Spanish-speaking organizers of Angular Community Meetup.',
     originTodayTitle: 'The show today',
     originP3:
       'Since then, the show has brought together dozens of leading voices in the Angular ecosystem from around the world. Some episodes have even been recorded in person at studios thanks to the support of Google and ng-conf, establishing the podcast as a dedicated space for voices around the Angular framework.',
-    collaborateIntroStart:
-      'If you would like to join an episode as a guest, collaborate on the show, or ',
+    followUpdatesStart: 'To stay up to date with new episodes and updates, follow us on ',
+    followYoutubeLabel: 'YouTube',
+    followUpdatesMiddle: ', on your favorite podcast platform, and on our ',
+    followLinkedinLabel: 'LinkedIn',
+    followUpdatesEnd: ' page.',
+    collaborateIntroStart: 'If you would like to',
     collaborateSponsorLink: 'support the podcast as a sponsor',
-    collaborateIntroEnd: ', reach out:',
+    collaborateIntroEnd: ', join an episode as a guest, or collaborate on the show, reach out:',
     collaborateButton: 'Send a message',
     collaborateFormTitle: 'Collaborate or join as a guest',
     collaborateFormPlaceholder:
       'Share your idea, proposed topic, or how you would like to collaborate with the podcast.',
-    collaborateLinkedin: 'Connect on LinkedIn',
     storyImageAlt:
       'White MIDI keyboard used to compose the original Angularidades intro and outro music in GarageBand',
     storyImageCaption:
-      "Keyboard Alejandro used to compose the podcast's original intro and outro music in GarageBand.",
+      "Arturia KeyLab Essential 88 Alejandro used to compose the podcast's original intro and outro music in GarageBand.",
     hostTitle: 'Behind the mic',
     hostBio:
       'Host of Angularidades, Principal Frontend Engineer, and Google Developer Expert. Based in Miami Beach, he specializes in modern web architecture and web performance optimization.',
@@ -214,25 +210,33 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
     hostWebsiteLabel: 'alejandrocuba.com',
     productionTitle: 'Behind the scenes',
     productionDesc: 'Recording tools and editorial workflow used in every Angularidades episode.',
+    productionAffiliateNote:
+      '* Affiliate link. Signing up through it supports the podcast at no extra cost to you.',
     productionItems: [
       {
         name: 'Riverside',
         role: 'High-quality remote recording and online production.',
-        href: 'https://riverside.fm/'
+        href: 'https://affiliate.riverside.com/7o7a3rl49o2z',
+        affiliate: true
       },
       {
         name: 'Insta360 Link 2C',
-        role: 'Primary camera for video capture across episodes.',
+        role: 'Camera for capturing video on remote and in-person episodes.',
         href: 'https://www.insta360.com/product/insta360-link2'
       },
       {
         name: 'Audio-Technica ATR2500x',
-        role: 'Microphone for clear, consistent vocal audio.',
+        role: 'Microphone with a compressor for clean vocals.',
         href: 'https://www.audio-technica.com/en-us/atr2500x-usb'
       },
       {
+        name: 'Arturia KeyLab Essential 88',
+        role: "MIDI keyboard used to compose the show's original intro and outro music in GarageBand.",
+        href: 'https://www.arturia.com/products/hybrid-instruments/keylab-essential-88-mk3/overview'
+      },
+      {
         name: 'Notion',
-        role: 'Editorial database, episode planning, and guest tracking.',
+        role: 'Planning, guest history, and shared pages with each episode structure for feedback before recording.',
         href: 'https://www.notion.so/'
       },
       {
@@ -243,8 +247,8 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
     ]
   },
   footer: {
-    tagline: 'Conversations about Angular',
-    rights: 'Angularidades Podcast'
+    tagline: 'Conversations around the Angular framework',
+    rights: 'Angularidades'
   },
   starfield: {
     staticLabel: 'Static Starfield',

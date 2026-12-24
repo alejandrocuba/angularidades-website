@@ -4,45 +4,27 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   signal,
   viewChild
 } from '@angular/core';
 import { LanguageStore } from '../../i18n/language';
-import { BrandIcon } from '../icons/brand-icons';
+import { AdvisoryCenter } from '../advisory-pill/advisory-pill';
 import { StarfieldController } from './starfield-controller';
 import { StarfieldNotice } from './starfield.model';
 
+const ADVISORY_ID = 'starfield';
+
 @Component({
   selector: 'app-starfield',
-  imports: [BrandIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div #host class="starfield-backdrop" aria-hidden="true"></div>
-
-    @if (notice(); as activeNotice) {
-      <aside class="starfield-advisory" role="status" aria-live="polite">
-        <div class="advisory-pill">
-          <span>{{ noticeInstruction() }}</span>
-          <button type="button" class="btn-primary" (click)="ignite()">
-            {{ lang.t().starfield.igniteAction }}
-          </button>
-          <button
-            type="button"
-            class="-me-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-pure)] cursor-pointer"
-            [attr.aria-label]="lang.t().starfield.dismissLabel"
-            (click)="dismiss()"
-          >
-            <app-icon name="close" [size]="18" />
-          </button>
-        </div>
-      </aside>
-    }
-  `
+  template: `<div #host class="starfield-backdrop" aria-hidden="true"></div>`
 })
 export class StarfieldHost {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly advisory = inject(AdvisoryCenter);
   protected readonly lang = inject(LanguageStore);
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
 
@@ -66,6 +48,23 @@ export class StarfieldHost {
   private controller?: StarfieldController;
 
   constructor() {
+    effect(() => {
+      const active = this.notice();
+      const copy = this.lang.t().starfield;
+      if (active) {
+        this.advisory.show({
+          id: ADVISORY_ID,
+          message: this.noticeInstruction(),
+          actionLabel: copy.igniteAction,
+          dismissLabel: copy.dismissLabel,
+          onAction: () => this.ignite(),
+          onDismiss: () => this.dismiss()
+        });
+      } else {
+        this.advisory.dismiss(ADVISORY_ID);
+      }
+    });
+
     afterNextRender(() => {
       this.controller = new StarfieldController(this.host().nativeElement, (nextNotice) => {
         this.notice.set(nextNotice);
@@ -73,6 +72,7 @@ export class StarfieldHost {
     });
 
     this.destroyRef.onDestroy(() => {
+      this.advisory.dismiss(ADVISORY_ID);
       this.controller?.dispose();
     });
   }

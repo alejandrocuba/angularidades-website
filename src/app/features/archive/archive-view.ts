@@ -7,7 +7,6 @@ import {
   ElementRef,
   inject,
   linkedSignal,
-  signal,
   viewChild
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -18,10 +17,8 @@ import {
   filterEpisodes,
   findTopicByLabel,
   normalizeSearchText,
-  pickRandomEpisode,
   TOPIC_FILTERS
 } from '../../data/episodes';
-import { Episode } from '../../data/episode.model';
 import { PODCAST_LINKS } from '../../data/podcast-meta';
 import { LanguageStore } from '../../i18n/language';
 import { SeoHeadService } from '../../layout/seo-head';
@@ -52,6 +49,47 @@ import { EpisodeList } from './episode-list';
             >
               {{ lang.t().archive.heroSubtitle }}
             </p>
+            <ul
+              class="mt-5 mb-0 flex list-none flex-wrap items-center justify-center gap-3 p-0 lg:justify-start"
+              role="list"
+            >
+              <li>
+                <a
+                  [href]="links.youtube"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-primary"
+                >
+                  <app-icon name="youtube" [size]="16" />
+                  <span>YouTube</span>
+                  <app-icon name="arrow-up-right" [size]="16" />
+                </a>
+              </li>
+              <li>
+                <a
+                  [href]="links.spotify"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-secondary"
+                >
+                  <app-icon name="spotify" [size]="16" />
+                  <span>Spotify</span>
+                  <app-icon name="arrow-up-right" [size]="16" />
+                </a>
+              </li>
+              <li>
+                <a
+                  [href]="links.apple"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-secondary"
+                >
+                  <app-icon name="apple" [size]="16" />
+                  <span>Apple Podcasts</span>
+                  <app-icon name="arrow-up-right" [size]="16" />
+                </a>
+              </li>
+            </ul>
           </div>
 
           <div class="relative z-0">
@@ -95,16 +133,6 @@ import { EpisodeList } from './episode-list';
                 }
               </div>
             </search>
-
-            <button
-              type="button"
-              (click)="spinRandomEpisode()"
-              [attr.aria-pressed]="shuffledEpisode() !== null"
-              class="indicator-action indicator-action--flush inline-flex min-h-11 shrink-0 items-center gap-1.5 px-2 text-sm font-medium cursor-pointer"
-            >
-              <app-icon name="shuffle" [size]="15" />
-              <span>{{ lang.t().archive.shuffle }}</span>
-            </button>
           </div>
 
           <!-- Minimal Topic Filter Bar (Shared Sliding 4px Indicator & Nav Typography) -->
@@ -178,6 +206,7 @@ export class ArchiveView {
   private readonly episodesRepo = inject(EpisodesRepository);
   private readonly seoHead = inject(SeoHeadService);
   protected readonly lang = inject(LanguageStore);
+  protected readonly links = PODCAST_LINKS;
 
   protected readonly topics = TOPIC_FILTERS;
   protected readonly topicIndicator = new SlidingIndicatorController();
@@ -190,7 +219,6 @@ export class ArchiveView {
     () => findTopicByLabel(this.query(), normalizeSearchText)?.id ?? null
   );
   protected readonly locationFilter = computed(() => this.queryParamMap().get('location'));
-  protected readonly shuffledEpisode = signal<Episode | null>(null);
 
   constructor() {
     effect(() => {
@@ -222,18 +250,12 @@ export class ArchiveView {
     buildLocationClusters(this.episodesRepo.all())
   );
 
-  protected readonly baseFilteredEpisodes = computed(() =>
+  protected readonly filteredEpisodes = computed(() =>
     filterEpisodes(this.episodesRepo.all(), this.query(), this.locationFilter())
   );
 
-  protected readonly filteredEpisodes = computed(() => {
-    const picked = this.shuffledEpisode();
-    return picked ? [picked] : this.baseFilteredEpisodes();
-  });
-
   protected onSearchInput(event: Event): void {
     const input = event.target as HTMLInputElement | null;
-    this.shuffledEpisode.set(null);
     this.query.set(input?.value ?? '');
     if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(() => this.syncTopicIndicator());
@@ -241,7 +263,6 @@ export class ArchiveView {
   }
 
   protected toggleTopic(topicId: string): void {
-    this.shuffledEpisode.set(null);
     const topic = TOPIC_FILTERS.find((t) => t.id === topicId);
     if (!topic) return;
     if (this.selectedTopic() === topicId) {
@@ -260,7 +281,6 @@ export class ArchiveView {
   }
 
   protected applyCountryQuery(country: string): void {
-    this.shuffledEpisode.set(null);
     this.query.set(country);
     if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(() => this.syncTopicIndicator());
@@ -268,24 +288,15 @@ export class ArchiveView {
   }
 
   protected clearLocationFilter(): void {
-    this.shuffledEpisode.set(null);
     this.updateLocationQueryParam(null);
   }
 
   protected resetAllFilters(): void {
-    this.shuffledEpisode.set(null);
     this.query.set('');
     this.updateLocationQueryParam(null);
     if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(() => this.syncTopicIndicator());
     }
-  }
-
-  protected spinRandomEpisode(): void {
-    const all = this.episodesRepo.all();
-    const pool = this.baseFilteredEpisodes().length > 0 ? this.baseFilteredEpisodes() : all;
-    const currentSlug = this.shuffledEpisode()?.slug;
-    this.shuffledEpisode.set(pickRandomEpisode(pool, currentSlug));
   }
 
   private updateLocationQueryParam(location: string | null): void {
