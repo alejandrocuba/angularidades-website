@@ -9,13 +9,10 @@
   --bg-nebula-deep: #3b1503;
   --bg-nebula-ember: #ea7600;
   --bg-nebula-core: #ffb81c;
-  --bg-nebula-flare: #fff2ba;
 
   /* High-Contrast Obsidian App Surfaces */
   --surface-shell: rgba(18, 9, 4, 0.92);
   --surface-elevated: rgba(28, 15, 7, 0.96);
-  --surface-glass: rgba(16, 8, 3, 0.72);
-  --surface-glass-strong: rgba(20, 10, 4, 0.84);
   --surface-hover: rgba(255, 184, 28, 0.07);
   --surface-code: #120904;
 

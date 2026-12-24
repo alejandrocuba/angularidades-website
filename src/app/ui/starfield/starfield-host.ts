@@ -25,7 +25,7 @@ import { StarfieldNotice } from './starfield.model';
       <aside class="starfield-advisory" role="status" aria-live="polite">
         <div class="advisory-pill">
           <span>{{ noticeInstruction() }}</span>
-          <button type="button" class="advisory-action-btn" (click)="ignite()">
+          <button type="button" class="btn-primary" (click)="ignite()">
             {{ lang.t().starfield.igniteAction }}
           </button>
           <button
