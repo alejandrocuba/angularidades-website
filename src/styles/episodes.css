@@ -156,8 +156,9 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 0.875rem;
-  border: 1px solid var(--border-subtle);
-  background-color: var(--surface-code);
+  border: 0;
+  background-color: transparent;
+  box-shadow: 0 0 0 1px var(--border-subtle);
 }
 
 .youtube-facade-btn {

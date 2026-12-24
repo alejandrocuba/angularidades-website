@@ -78,8 +78,8 @@ describe('episodes data selectors', () => {
     const byLocation = filterEpisodes(FIXTURE_EPISODES, '', 'espana');
     expect(byLocation.map((e) => e.slug)).toEqual(['03', '02']);
 
-    const byTopic = filterEpisodes(FIXTURE_EPISODES, '', null, 'architecture');
-    expect(byTopic.map((e) => e.slug)).toEqual(['02']);
+    const byTopic = filterEpisodes(FIXTURE_EPISODES, '', null, 'signals');
+    expect(byTopic.map((e) => e.slug)).toEqual(['03']);
 
     const byTopicAndQuery = filterEpisodes(FIXTURE_EPISODES, 'Ana', null, 'signals');
     expect(byTopicAndQuery.map((e) => e.slug)).toEqual(['03']);
@@ -89,8 +89,8 @@ describe('episodes data selectors', () => {
       { ...FIXTURE_EPISODES[1], title: 'Lo nuevo de Angular 21' },
       { ...FIXTURE_EPISODES[2], title: 'Primer episodio' }
     ];
-    const byReleases = filterEpisodes(releaseEpisodes, '', null, 'releases');
-    expect(byReleases.map((e) => e.slug)).toEqual(['03', '02']);
+    const byUpgrades = filterEpisodes(releaseEpisodes, '', null, 'upgrades');
+    expect(byUpgrades.map((e) => e.slug)).toEqual(['03', '02']);
   });
 
   it('computes adjacent previous and next episodes accurately', () => {

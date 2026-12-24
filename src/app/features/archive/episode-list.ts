@@ -41,25 +41,21 @@ const LOAD_MORE_STEP = 8;
       @if (episodes().length === 0) {
         <div class="flex flex-col items-center justify-center gap-3 px-4 py-12 text-center">
           <p class="m-0 text-sm text-[var(--ink-secondary)]">{{ lang.t().archive.noResults }}</p>
-          <button
-            type="button"
-            (click)="resetFilters.emit()"
-            class="inline-flex min-h-11 items-center rounded-xl bg-[var(--brand-orange)] px-4 py-2 text-sm font-bold text-[var(--ink-on-brand)] hover:bg-[var(--brand-orange-hover)] cursor-pointer"
-          >
+          <button type="button" (click)="resetFilters.emit()" class="btn-primary">
             {{ lang.t().archive.resetFilters }}
           </button>
         </div>
       } @else {
         <ul class="m-0 list-none p-0" role="list">
           @for (ep of visibleEpisodes(); track ep.slug) {
-            <li class="episode-row px-2 py-4 sm:px-3 sm:py-5">
-              <article class="flex items-center justify-between gap-4">
+            <li class="episode-row px-2 py-5 sm:px-3 sm:py-6">
+              <article class="flex items-center justify-between gap-5">
                 <div class="min-w-0 flex-1">
                   <div
-                    class="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-muted)] tabular-meta"
+                    class="mb-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[var(--ink-secondary)] tabular-meta"
                   >
                     <span
-                      class="rounded-md bg-[var(--brand-orange)] px-2 py-0.5 font-bold text-[var(--ink-on-brand)]"
+                      class="rounded-md bg-[var(--brand-orange)] px-2.5 py-0.5 text-xs font-bold text-[var(--ink-on-brand)]"
                     >
                       #{{ ep.slug }}
                     </span>
@@ -68,18 +64,30 @@ const LOAD_MORE_STEP = 8;
                         {{ ep.publishedAt | episodeDate: lang.locale() }}
                       </time>
                     }
-                    @for (loc of ep.locations; track loc.country) {
-                      <span
-                        class="rounded-md border border-[var(--border-subtle)] px-2 py-0.5 text-[0.7rem] text-[var(--accent-gold)]"
-                      >
-                        {{ loc.country }}
-                      </span>
+                    @for (loc of ep.locations; track loc.country; let isFirst = $first) {
+                      @if (!isFirst) {
+                        <span aria-hidden="true" class="text-[var(--ink-muted)]">&middot;</span>
+                      }
+                      @if (interactiveLocations()) {
+                        <button
+                          type="button"
+                          (click)="locationClick.emit(loc.country)"
+                          class="indicator-action inline-flex items-center px-0.5 text-sm cursor-pointer"
+                        >
+                          {{ loc.country }}
+                        </button>
+                      } @else {
+                        <span class="font-medium text-[var(--accent-gold)]">
+                          {{ loc.country }}
+                        </span>
+                      }
                     }
                   </div>
 
-                  <h2 class="m-0 text-base font-bold leading-snug sm:text-lg">
+                  <h2 class="m-0 text-lg font-semibold leading-snug tracking-[-0.015em] sm:text-xl">
                     <a
                       [routerLink]="lang.routeFor('episode', ep.slug)"
+                      (click)="episodeClick.emit()"
                       class="text-[var(--ink-primary)] no-underline transition-colors duration-150 hover:text-[var(--ink-pure)]"
                     >
                       {{ displayTitle(ep) }}
@@ -90,6 +98,7 @@ const LOAD_MORE_STEP = 8;
                 @if (thumbnailUrl(ep); as thumb) {
                   <a
                     [routerLink]="lang.routeFor('episode', ep.slug)"
+                    (click)="episodeClick.emit()"
                     tabindex="-1"
                     aria-hidden="true"
                     class="block shrink-0 overflow-hidden rounded-lg"
@@ -101,7 +110,7 @@ const LOAD_MORE_STEP = 8;
                       height="90"
                       loading="lazy"
                       decoding="async"
-                      class="aspect-video w-28 object-cover transition-transform duration-200 hover:scale-105 sm:w-36"
+                      class="aspect-video w-32 object-cover transition-transform duration-200 hover:scale-105 sm:w-40"
                     />
                   </a>
                 }
@@ -115,7 +124,7 @@ const LOAD_MORE_STEP = 8;
             <button
               type="button"
               (click)="loadMore()"
-              class="inline-flex min-h-11 items-center rounded-xl border border-[var(--border-subtle)] bg-black/30 px-5 py-2 text-xs font-semibold text-[var(--accent-gold)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer"
+              class="inline-flex min-h-11 items-center rounded-xl border border-[var(--border-subtle)] bg-black/30 px-5 py-2 text-sm font-semibold text-[var(--accent-gold)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer"
             >
               {{ lang.t().archive.loadMore }}
             </button>
@@ -124,12 +133,12 @@ const LOAD_MORE_STEP = 8;
       }
     </div>
 
-    @if (episodes().length > 0 && canScrollDown()) {
+    @if (showScrollCue() && episodes().length > 0 && canScrollDown()) {
       <div class="mt-2 flex justify-center">
         <button
           type="button"
           (click)="scrollDownMore()"
-          class="indicator-action inline-flex min-h-11 items-center gap-2 px-3 text-xs font-medium tracking-[0.04em] cursor-pointer"
+          class="indicator-action inline-flex min-h-11 items-center gap-2 px-3 text-sm font-medium tracking-[0.02em] cursor-pointer"
         >
           <app-icon
             name="chevron-down"
@@ -147,7 +156,11 @@ export class EpisodeList {
   protected readonly lang = inject(LanguageStore);
 
   readonly episodes = input.required<Episode[]>();
+  readonly showScrollCue = input<boolean>(true);
+  readonly interactiveLocations = input<boolean>(false);
   readonly resetFilters = output<void>();
+  readonly episodeClick = output<void>();
+  readonly locationClick = output<string>();
 
   private readonly scrollContainer = viewChild<ElementRef<HTMLElement>>('scrollContainer');
   private readonly scrollable = viewChild(CdkScrollable);

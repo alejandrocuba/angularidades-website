@@ -758,11 +758,11 @@ episodes:
     spotifyUrl: ""
     guests:
       - Joel Humberto Gómez Paredes
-    locations: &a3
+    locations:
       - country: México
-        city: Ciudad de México
-        lat: 19.4326
-        lng: -99.1332
+        city: Veracruz
+        lat: 19.1738
+        lng: -96.1342
     description: |-
       Read the episode summary in English at https://medium.com/angularidades/efaf63f24615
 
@@ -1285,7 +1285,11 @@ episodes:
     spotifyUrl: ""
     guests:
       - Leonidas Esteban
-    locations: *a3
+    locations:
+      - country: México
+        city: Ciudad de México
+        lat: 19.4326
+        lng: -99.1332
     description: Read the episode summary in English at https://medium.com/angularidades/2f1db82da83d
   - number: 51
     slug: "51"

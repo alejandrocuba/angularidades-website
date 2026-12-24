@@ -1,12 +1,21 @@
 import { GlobeLocationCluster } from '../../data/episode.model';
 import { projectSphericalPoint } from './world-land-dots';
 
-export interface GlobeGroup {
+export interface StaticGlobeGroup {
   key: string;
-  xPct: number;
-  yPct: number;
+  lat: number;
+  lng: number;
   members: GlobeLocationCluster[];
   hasInPerson: boolean;
+  label: string;
+}
+
+export interface GlobeGroup extends StaticGlobeGroup {
+  xPct: number;
+  yPct: number;
+  z: number;
+  horizonOpacity: number;
+  horizonScale: number;
 }
 
 export interface ExpandedPinVertex {
@@ -21,59 +30,99 @@ export interface ExpandedGeometry {
   vertices: ExpandedPinVertex[];
 }
 
-const CLUSTER_THRESHOLD_PCT = 6.5;
+const DEG_TO_RAD = Math.PI / 180;
+const GROUP_ANGLE_DEG = 8.5;
+const FADE_START_Z = 0.04;
+const FADE_END_Z = 0.28;
 
-export function buildGlobeGroups(
-  clusters: GlobeLocationCluster[],
-  rotLat: number,
-  rotLng: number
-): GlobeGroup[] {
-  const projected = clusters
-    .map((cluster) => {
-      const p = projectSphericalPoint(cluster.lat, cluster.lng, rotLat, rotLng, 40.5, 50, 50);
-      return { cluster, xPct: p.x, yPct: p.y, visible: p.visible };
-    })
-    .filter((p) => p.visible)
-    .sort((a, b) => a.cluster.key.localeCompare(b.cluster.key));
+function angularDistanceDeg(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const phi1 = lat1 * DEG_TO_RAD;
+  const phi2 = lat2 * DEG_TO_RAD;
+  const dPhi = (lat2 - lat1) * DEG_TO_RAD;
+  const dLambda = (lng2 - lng1) * DEG_TO_RAD;
+  const a = Math.sin(dPhi / 2) ** 2 + Math.cos(phi1) * Math.cos(phi2) * Math.sin(dLambda / 2) ** 2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+  return c / DEG_TO_RAD;
+}
 
-  const groups: { sumX: number; sumY: number; members: GlobeLocationCluster[] }[] = [];
+function buildGroupLabel(members: GlobeLocationCluster[]): string {
+  if (members.length === 1) {
+    const m = members[0];
+    return m.event || m.city || m.country;
+  }
+  const names = Array.from(new Set(members.map((m) => m.event || m.city || m.country)));
+  if (names.length <= 3) return names.join(', ');
+  return `${names.slice(0, 3).join(', ')} (+${names.length - 3})`;
+}
 
-  for (const item of projected) {
-    let targetGroup: (typeof groups)[number] | undefined;
+/**
+ * Clusters locations strictly in 3D spherical angle space so group membership
+ * and badge counts never fluctuate during globe rotation.
+ */
+export function buildStaticGlobeGroups(clusters: GlobeLocationCluster[]): StaticGlobeGroup[] {
+  const sorted = [...clusters].sort((a, b) => a.key.localeCompare(b.key));
+  const groups: { sumLat: number; sumLng: number; members: GlobeLocationCluster[] }[] = [];
+
+  for (const cluster of sorted) {
+    let target: (typeof groups)[number] | undefined;
     for (const g of groups) {
-      const cx = g.sumX / g.members.length;
-      const cy = g.sumY / g.members.length;
-      if (Math.hypot(item.xPct - cx, item.yPct - cy) < CLUSTER_THRESHOLD_PCT) {
-        targetGroup = g;
+      const cLat = g.sumLat / g.members.length;
+      const cLng = g.sumLng / g.members.length;
+      if (angularDistanceDeg(cluster.lat, cluster.lng, cLat, cLng) < GROUP_ANGLE_DEG) {
+        target = g;
         break;
       }
     }
 
-    if (targetGroup) {
-      targetGroup.sumX += item.xPct;
-      targetGroup.sumY += item.yPct;
-      targetGroup.members.push(item.cluster);
+    if (target) {
+      target.sumLat += cluster.lat;
+      target.sumLng += cluster.lng;
+      target.members.push(cluster);
     } else {
       groups.push({
-        sumX: item.xPct,
-        sumY: item.yPct,
-        members: [item.cluster]
+        sumLat: cluster.lat,
+        sumLng: cluster.lng,
+        members: [cluster]
       });
     }
   }
 
   return groups.map((g) => ({
     key: g.members.map((m) => m.key).join('|'),
-    xPct: g.sumX / g.members.length,
-    yPct: g.sumY / g.members.length,
+    lat: g.sumLat / g.members.length,
+    lng: g.sumLng / g.members.length,
     members: g.members,
-    hasInPerson: g.members.some((m) => Boolean(m.inPerson))
+    hasInPerson: g.members.some((m) => Boolean(m.inPerson)),
+    label: buildGroupLabel(g.members)
   }));
+}
+
+export function projectGlobeGroups(
+  staticGroups: StaticGlobeGroup[],
+  rotLat: number,
+  rotLng: number
+): GlobeGroup[] {
+  const visible: GlobeGroup[] = [];
+  for (const group of staticGroups) {
+    const p = projectSphericalPoint(group.lat, group.lng, rotLat, rotLng, 40.5, 50, 50);
+    if (p.z <= FADE_START_Z) continue;
+    const t = Math.min(1, Math.max(0, (p.z - FADE_START_Z) / (FADE_END_Z - FADE_START_Z)));
+    const smooth = t * t * (3 - 2 * t);
+    visible.push({
+      ...group,
+      xPct: p.x,
+      yPct: p.y,
+      z: p.z,
+      horizonOpacity: smooth,
+      horizonScale: 0.78 + smooth * 0.22
+    });
+  }
+  return visible;
 }
 
 export function buildExpandedGeometry(group: GlobeGroup): ExpandedGeometry {
   const count = group.members.length;
-  const baseRadius = count <= 2 ? 6.8 : count === 3 ? 7.8 : count <= 5 ? 8.8 : 9.8;
+  const baseRadius = count <= 2 ? 7.2 : count === 3 ? 8.2 : count <= 5 ? 9.2 : 10.2;
   const step = (Math.PI * 2) / count;
   const startAngle = -Math.PI * 0.62;
 

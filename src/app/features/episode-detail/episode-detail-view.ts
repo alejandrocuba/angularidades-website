@@ -110,12 +110,7 @@ import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
           }
 
           <div class="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <a
-              [href]="ep.youtubeUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--brand-orange)] px-4 py-2 text-sm font-bold text-[var(--ink-on-brand)] no-underline transition-colors hover:bg-[var(--brand-orange-hover)]"
-            >
+            <a [href]="ep.youtubeUrl" target="_blank" rel="noopener noreferrer" class="btn-primary">
               <app-icon name="youtube" [size]="18" />
               <span>{{ lang.t().detail.watchOnYoutube }}</span>
             </a>
@@ -151,7 +146,7 @@ import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
 
         <!-- Frameless Episode Notes -->
         @if (ep.description) {
-          <section class="reveal-on-scroll border-t border-[var(--border-hairline)] pt-8 pb-4">
+          <section class="reveal-on-scroll pt-4 pb-4">
             <h2 class="mt-0 mb-4 text-lg font-bold tracking-tight text-[var(--ink-primary)]">
               {{ lang.t().detail.descriptionTitle }}
             </h2>

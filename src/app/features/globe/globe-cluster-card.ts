@@ -1,112 +1,92 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   inject,
   input,
+  linkedSignal,
   output,
   viewChild
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { GlobeLocationCluster } from '../../data/episode.model';
 import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../../ui/icons/brand-icons';
+import { EpisodeList } from '../archive/episode-list';
 
 @Component({
   selector: 'app-globe-cluster-card',
-  imports: [RouterLink, BrandIcon],
+  imports: [BrandIcon, EpisodeList],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div #popoverEl id="location-popover" class="app-popover" popover="auto">
       @if (cluster(); as active) {
-        <div class="flex items-center justify-between gap-2 pb-3">
-          <div class="flex flex-col gap-0.5">
+        <div class="flex items-start justify-between gap-3 pb-3">
+          <div class="min-w-0">
             @if (active.event) {
-              <span
-                class="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[var(--brand-orange)]"
+              <p
+                class="mt-0 mb-1 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--brand-orange)]"
               >
                 <app-icon name="map-pin" [size]="14" />
                 <span>{{ active.event }}</span>
-              </span>
+              </p>
             }
-            <span class="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold)]">
-              {{ active.country }}
-              @if (active.city) {
-                <span> · {{ active.city }}</span>
-              }
-            </span>
+            <h2
+              class="m-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xl font-bold leading-snug tracking-tight text-[var(--ink-pure)]"
+            >
+              <span>{{ active.city ? active.city + ', ' + active.country : active.country }}</span>
+              <span class="font-medium text-[var(--ink-muted)] tabular-meta">
+                {{ episodeCountLabel() }}
+              </span>
+            </h2>
           </div>
           <button
             type="button"
             popovertarget="location-popover"
             popovertargetaction="hide"
             [attr.aria-label]="lang.t().globe.closeCard"
-            class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[var(--ink-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] cursor-pointer"
+            class="-me-2 -mt-1 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-pure)] cursor-pointer"
           >
             <app-icon name="close" [size]="18" />
           </button>
         </div>
 
-        @if (nearbyClusters().length > 1) {
-          <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-            @for (item of nearbyClusters(); track item.key) {
-              <button
-                type="button"
-                (click)="selectCluster.emit(item)"
-                class="indicator-action inline-flex min-h-9 items-center px-0.5 text-sm cursor-pointer"
-                [attr.aria-pressed]="item.key === active.key"
-              >
-                {{ item.city || item.country }}
-              </button>
-            }
+        @if (active.guests.length > 0) {
+          <div
+            class="mt-1 mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[var(--border-hairline)] pt-3"
+          >
+            <span class="text-sm font-medium text-[var(--ink-muted)]">
+              {{
+                active.guests.length === 1
+                  ? lang.locale() === 'es'
+                    ? 'Invitado:'
+                    : 'Guest:'
+                  : lang.t().archive.guestsLabel
+              }}
+            </span>
+            <ul class="m-0 flex list-none flex-wrap items-center gap-x-3 gap-y-1 p-0" role="list">
+              @for (guest of active.guests; track guest) {
+                <li>
+                  <button
+                    type="button"
+                    (click)="toggleGuest(guest)"
+                    [attr.aria-pressed]="selectedGuest() === guest"
+                    class="indicator-action inline-flex min-h-9 items-center px-0.5 text-sm cursor-pointer"
+                  >
+                    {{ guest }}
+                  </button>
+                </li>
+              }
+            </ul>
           </div>
         }
 
-        <p class="m-0 text-xs text-[var(--ink-muted)] tabular-meta">
-          {{ active.episodes.length }} {{ lang.t().globe.episodesCount }}
-        </p>
-
-        @if (active.guests.length > 0) {
-          <p
-            class="mt-3 mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]"
-          >
-            {{ lang.t().globe.guestsTitle }}
-          </p>
-          <ul class="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0" role="list">
-            @for (guest of active.guests; track guest) {
-              <li>
-                <a
-                  [routerLink]="lang.routeFor('home')"
-                  [queryParams]="{ q: guest }"
-                  (click)="close()"
-                  class="indicator-action inline-flex min-h-9 items-center text-base"
-                >
-                  {{ guest }}
-                </a>
-              </li>
-            }
-          </ul>
-        }
-
-        <div class="mt-4 flex flex-wrap items-center gap-2.5">
-          @if (active.episodes[0]; as latestEp) {
-            <a
-              [routerLink]="lang.routeFor('episode', latestEp.slug)"
-              (click)="close()"
-              class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--brand-orange)] px-4 py-2 text-sm font-bold text-[var(--ink-on-brand)] no-underline hover:bg-[var(--brand-orange-hover)]"
-            >
-              <span>{{ lang.t().archive.watchEpisode }}</span>
-              <app-icon name="arrow-up-right" [size]="16" />
-            </a>
-          }
-
-          <button
-            type="button"
-            (click)="onFilter(active.city || active.country)"
-            class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-shell)] px-3.5 py-2 text-sm font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer"
-          >
-            <span>{{ lang.t().globe.filterByLocation }}</span>
-          </button>
+        <div class="border-t border-[var(--border-hairline)] pt-1">
+          <app-episode-list
+            [episodes]="visibleEpisodes()"
+            [showScrollCue]="false"
+            (episodeClick)="close()"
+          />
         </div>
       }
     </div>
@@ -123,9 +103,31 @@ export class GlobeClusterCard {
 
   private readonly popoverEl = viewChild<ElementRef<HTMLElement>>('popoverEl');
 
-  protected onFilter(country: string): void {
-    this.close();
-    this.filterByLocation.emit(country);
+  protected readonly selectedGuest = linkedSignal<GlobeLocationCluster | null, string | null>({
+    source: this.cluster,
+    computation: () => null
+  });
+
+  protected readonly episodeCountLabel = computed(() => {
+    const active = this.cluster();
+    if (!active) return '';
+    const count = active.episodes.length;
+    if (this.lang.locale() === 'es') {
+      return `${count} ${count === 1 ? 'episodio' : 'episodios'}`;
+    }
+    return `${count} ${count === 1 ? 'episode' : 'episodes'}`;
+  });
+
+  protected readonly visibleEpisodes = computed(() => {
+    const active = this.cluster();
+    if (!active) return [];
+    const guest = this.selectedGuest();
+    if (!guest) return active.episodes;
+    return active.episodes.filter((ep) => ep.guests.includes(guest));
+  });
+
+  protected toggleGuest(guest: string): void {
+    this.selectedGuest.update((current) => (current === guest ? null : guest));
   }
 
   protected close(): void {

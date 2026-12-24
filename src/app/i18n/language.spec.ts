@@ -52,7 +52,7 @@ describe('LanguageStore', () => {
   });
 
   it('detects preferred browser locale and defaults to en when unavailable', () => {
-    window.localStorage.removeItem('angularidades-lang');
+    window.localStorage.removeItem('lang');
     const langSpy = vi.spyOn(navigator, 'language', 'get').mockReturnValue('');
     const langsSpy = vi.spyOn(navigator, 'languages', 'get').mockReturnValue([]);
     expect(store.detectPreferredLocale()).toBe('en');
@@ -60,11 +60,11 @@ describe('LanguageStore', () => {
     langsSpy.mockReturnValue(['es-ES']);
     expect(store.detectPreferredLocale()).toBe('es');
 
-    window.localStorage.setItem('angularidades-lang', 'en');
+    window.localStorage.setItem('lang', 'en');
     expect(store.detectPreferredLocale()).toBe('en');
 
     langSpy.mockRestore();
     langsSpy.mockRestore();
-    window.localStorage.removeItem('angularidades-lang');
+    window.localStorage.removeItem('lang');
   });
 });

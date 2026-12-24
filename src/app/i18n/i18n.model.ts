@@ -74,24 +74,19 @@ export interface TranslationDictionary {
     notFoundBody: string;
   };
   cli: {
-    eyebrow: string;
     title: string;
     subtitle: string;
     installTitle: string;
     commandsTitle: string;
     workflowTitle: string;
+    workflowBody: string;
     viewOnGithub: string;
     commands: {
       cmd: string;
       desc: string;
     }[];
-    steps: {
-      title: string;
-      desc: string;
-    }[];
   };
   sponsorship: {
-    eyebrow: string;
     title: string;
     subtitle: string;
     metrics: {
@@ -102,12 +97,28 @@ export interface TranslationDictionary {
       durationLabel: string;
     };
     formatsTitle: string;
+    formatsHint: string;
     formats: {
       name: string;
       tag: string;
       desc: string;
       points: string[];
     }[];
+    form: {
+      titlePrefix: string;
+      changeFormat: string;
+      nameLabel: string;
+      namePlaceholder: string;
+      emailLabel: string;
+      emailPlaceholder: string;
+      messageLabel: string;
+      messagePlaceholder: string;
+      submitLabel: string;
+      requiredError: string;
+      emailError: string;
+      successTitle: string;
+      successBody: string;
+    };
     audienceTitle: string;
     audienceDesc: string;
     ctaTitle: string;
@@ -115,23 +126,22 @@ export interface TranslationDictionary {
     ctaLinkedin: string;
   };
   about: {
-    eyebrow: string;
     title: string;
-    subtitle: string;
-    originEyebrow: string;
     originTitle: string;
     originBodyStart: string;
     originBodyAfterLink: string;
+    storyImagePlaceholder: string;
     hostTitle: string;
     hostBio: string;
+    hostImagePlaceholder: string;
     hostWebsiteLabel: string;
-    productionEyebrow: string;
     productionTitle: string;
     productionDesc: string;
     productionItems: {
       name: string;
       role: string;
-      cliLinkLabel?: string;
+      href?: string;
+      route?: 'cli';
     }[];
   };
   footer: {

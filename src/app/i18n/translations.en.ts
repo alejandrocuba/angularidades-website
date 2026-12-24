@@ -79,14 +79,15 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
     notFoundBody: 'The requested episode number does not exist in the current archive.'
   },
   cli: {
-    eyebrow: 'Episode Publishing Tool',
-    title: 'angularidades-cli',
+    title: 'Angularidades CLI',
     subtitle:
       'The command-line toolkit supporting planning, post-production, and publishing workflows for every Angularidades episode.',
     installTitle: 'Quick Setup',
     commandsTitle: 'Core Commands',
     workflowTitle: 'Production Pipeline',
-    viewOnGithub: 'View repository on GitHub',
+    workflowBody:
+      'Everything starts before recording, drafting the technical interview script in 0_planner/script.md from the guest profile. Once the session wraps, captions are chunked, refined for Angular terminology, and validated to 100%. Finally, a single command pushes the final metadata and Spanish transcript directly to YouTube Data API v3.',
+    viewOnGithub: 'View on GitHub',
     commands: [
       {
         cmd: 'angularidades scaffold <episode>',
@@ -104,24 +105,9 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
         cmd: 'angularidades completion',
         desc: 'Outputs dynamic Zsh tab-completion for commands, aliases, and episode folders.'
       }
-    ],
-    steps: [
-      {
-        title: '1. Guided Planning',
-        desc: 'The Planner agent builds a technical interview script in 0_planner/script.md.'
-      },
-      {
-        title: '2. Caption Alignment',
-        desc: 'Transcripts are chunked, corrected for Angular terminology, and validated 100%.'
-      },
-      {
-        title: '3. Synced Publishing',
-        desc: 'One command pushes final metadata and Spanish captions via YouTube Data API v3.'
-      }
     ]
   },
   sponsorship: {
-    eyebrow: 'Partnerships',
     title: 'Sponsor Angularidades',
     subtitle:
       'Connect directly with senior frontend engineers, architects, and Spanish-speaking tech leads building with Angular every day.',
@@ -133,6 +119,7 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
       durationLabel: 'Avg. deep-dive length'
     },
     formatsTitle: 'Sponsorship Formats',
+    formatsHint: 'Select a format to open the contact form.',
     formats: [
       {
         name: 'Pre-Roll Mention',
@@ -165,41 +152,70 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
         ]
       }
     ],
+    form: {
+      titlePrefix: 'Inquiry for',
+      changeFormat: 'Change format',
+      nameLabel: 'Name / Company',
+      namePlaceholder: 'Your name or company',
+      emailLabel: 'Email',
+      emailPlaceholder: 'you@company.com',
+      messageLabel: 'Message',
+      messagePlaceholder: 'Share your product, target dates, and campaign goals.',
+      submitLabel: 'Send inquiry',
+      requiredError: 'This field is required.',
+      emailError: 'Enter a valid email address.',
+      successTitle: 'Inquiry ready',
+      successBody:
+        'Thank you for reaching out. Once the submission endpoint is connected, this form will deliver your inquiry directly by email.'
+    },
     audienceTitle: 'High-Signal Engineering Audience',
     audienceDesc:
       'Angularidades brings together Google Developer Experts, library authors, tech leads, and enterprise teams across Latin America, Spain, and the US.',
-    ctaTitle: 'Let us plan your next campaign',
+    ctaTitle: 'Have any other questions?',
     ctaDesc:
-      'Reach out with your product goals and timeline so we can tailor the right format for your team.',
+      'If you need more details on audience, dates, or custom partnerships, reach out directly on LinkedIn.',
     ctaLinkedin: 'Connect on LinkedIn'
   },
   about: {
-    eyebrow: 'The Podcast',
     title: 'About Angularidades',
-    subtitle:
-      'An open space for unhurried conversations on frontend engineering, architecture, and the Spanish-speaking Angular community.',
-    originEyebrow: 'The origin',
     originTitle: 'How it started',
     originBodyStart:
       'Lorem ipsum dolor sit amet, consectetur adipiscing elit, starting with our first episode on ',
     originBodyAfterLink:
       '. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+    storyImagePlaceholder: 'Podcast feature image (coming soon)',
     hostTitle: 'Behind the mic',
     hostBio:
-      'Miami Beach-based frontend engineer focused on modern web architecture and performance optimization. Beyond hosting Angularidades, he is an international speaker, technical mentor, and sci-fi writer.',
+      'Host of Angularidades and Miami Beach-based frontend engineer focused on modern web architecture and performance optimization. He is also an international speaker, technical mentor, and sci-fi writer.',
+    hostImagePlaceholder: 'Photo of Alejandro Cuba Ruiz',
     hostWebsiteLabel: 'alejandrocuba.com',
-    productionEyebrow: 'Behind the scenes',
-    productionTitle: 'How it is produced',
-    productionDesc: 'Recording tools and editorial workflow',
+    productionTitle: 'Behind the scenes',
+    productionDesc: 'Recording tools and editorial workflow used in every Angularidades episode.',
     productionItems: [
-      { name: 'Riverside', role: 'High-quality remote recording and online production.' },
-      { name: 'Insta360', role: 'Primary camera for video capture across episodes.' },
-      { name: 'Audio-Technica', role: 'Microphone for clear, consistent vocal audio.' },
-      { name: 'Notion', role: 'Editorial database, episode planning, and guest tracking.' },
       {
-        name: 'angularidades-cli',
-        role: 'Content management, YouTube structuring, and automated publishing via ',
-        cliLinkLabel: 'the CLI section'
+        name: 'Riverside',
+        role: 'High-quality remote recording and online production.',
+        href: 'https://riverside.fm/'
+      },
+      {
+        name: 'Insta360 Link 2C',
+        role: 'Primary camera for video capture across episodes.',
+        href: 'https://www.insta360.com/product/insta360-link2'
+      },
+      {
+        name: 'Audio-Technica ATR2500x',
+        role: 'Microphone for clear, consistent vocal audio.',
+        href: 'https://www.audio-technica.com/en-us/atr2500x-usb'
+      },
+      {
+        name: 'Notion',
+        role: 'Editorial database, episode planning, and guest tracking.',
+        href: 'https://www.notion.so/'
+      },
+      {
+        name: 'Angularidades CLI',
+        role: 'Content management, YouTube structuring, and automated publishing.',
+        route: 'cli'
       }
     ]
   },
@@ -209,11 +225,11 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
   },
   starfield: {
     staticLabel: 'Static Starfield',
-    reducedMotion: 'Reduced motion active',
-    batterySaver: 'Battery below 8%',
-    dataSaver: 'Data saver enabled',
-    slowConnection: 'Slow connection detected',
-    igniteAction: 'Ignite',
+    reducedMotion: 'Starfield paused to match your motion settings',
+    batterySaver: 'Starfield paused to save battery',
+    dataSaver: 'Starfield paused for data saver',
+    slowConnection: 'Starfield paused on a slow connection',
+    igniteAction: 'Enable',
     dismissLabel: 'Dismiss notice'
   }
 };

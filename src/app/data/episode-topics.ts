@@ -10,16 +10,15 @@ export interface TopicFilter {
 
 export const TOPIC_FILTERS: readonly TopicFilter[] = [
   {
-    id: 'releases',
-    labelEs: 'Versiones',
-    labelEn: 'Releases',
+    id: 'upgrades',
+    labelEs: 'Actualizaciones',
+    labelEn: 'Upgrades',
     terms: [],
     pattern: /\bangular\s+v?(?:1[6-9]|2\d)(?:\.\d+)?\b|lo nuevo de angular|what'?s new in angular/i
   },
-  { id: 'signals', labelEs: 'Signals', labelEn: 'Signals', terms: ['signal'] },
   {
     id: 'ai',
-    labelEs: 'IA',
+    labelEs: 'AI',
     labelEn: 'AI',
     terms: [
       'ia',
@@ -33,11 +32,24 @@ export const TOPIC_FILTERS: readonly TopicFilter[] = [
       'inteligencia artificial'
     ]
   },
+  { id: 'signals', labelEs: 'Signals', labelEn: 'Signals', terms: ['signal'] },
   {
-    id: 'architecture',
-    labelEs: 'Arquitectura',
-    labelEn: 'Architecture',
-    terms: ['arquitect', 'architecture']
+    id: 'interviews',
+    labelEs: 'Entrevistas',
+    labelEn: 'Interviews',
+    terms: [
+      'entrevista',
+      'interview',
+      'carrera',
+      'career',
+      'historia',
+      'experiencia',
+      'migracion',
+      'mentor',
+      'libro',
+      'charla',
+      'panel'
+    ]
   },
   {
     id: 'performance',
@@ -64,6 +76,19 @@ export const TOPIC_FILTERS: readonly TopicFilter[] = [
     terms: ['ssr', 'prerender', 'hidrata', 'hydrat', 'analog']
   }
 ];
+
+export function findTopicByLabel(
+  value: string,
+  normalize: (value: string) => string
+): TopicFilter | null {
+  const normalized = normalize(value);
+  if (!normalized) return null;
+  return (
+    TOPIC_FILTERS.find(
+      (topic) => normalize(topic.labelEs) === normalized || normalize(topic.labelEn) === normalized
+    ) ?? null
+  );
+}
 
 export function matchesEpisodeTopic(
   ep: Episode,
