@@ -10,11 +10,13 @@ import {
   viewChild
 } from '@angular/core';
 import { LanguageStore } from '../../i18n/language';
+import { BrandIcon } from '../icons/brand-icons';
 import { StarfieldController } from './starfield-controller';
 import { StarfieldNotice } from './starfield.model';
 
 @Component({
   selector: 'app-starfield',
+  imports: [BrandIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div #host class="starfield-backdrop" aria-hidden="true"></div>
@@ -22,17 +24,17 @@ import { StarfieldNotice } from './starfield.model';
     @if (notice(); as activeNotice) {
       <aside class="starfield-advisory" role="status" aria-live="polite">
         <div class="advisory-pill">
-          <span>{{ lang.t().starfield.staticLabel }} · {{ noticeInstruction() }}</span>
-          <button type="button" class="advisory-action-btn" (click)="ignite()">
+          <span>{{ noticeInstruction() }}</span>
+          <button type="button" class="btn-primary" (click)="ignite()">
             {{ lang.t().starfield.igniteAction }}
           </button>
           <button
             type="button"
-            class="advisory-dismiss-btn"
+            class="-me-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-pure)] cursor-pointer"
             [attr.aria-label]="lang.t().starfield.dismissLabel"
             (click)="dismiss()"
           >
-            &times;
+            <app-icon name="close" [size]="18" />
           </button>
         </div>
       </aside>

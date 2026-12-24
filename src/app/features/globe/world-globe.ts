@@ -7,7 +7,6 @@ import {
   ElementRef,
   inject,
   input,
-  output,
   signal,
   viewChild
 } from '@angular/core';
@@ -15,7 +14,13 @@ import { GlobeLocationCluster } from '../../data/episode.model';
 import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 import { GlobeClusterCard } from './globe-cluster-card';
-import { buildExpandedGeometry, buildGlobeGroups, GlobeGroup } from './globe-clustering';
+import {
+  buildExpandedGeometry,
+  buildStaticGlobeGroups,
+  GlobeGroup,
+  projectGlobeGroups
+} from './globe-clustering';
+import { GlobeInteractionController } from './globe-interaction';
 import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-renderer';
 
 @Component({
@@ -29,13 +34,15 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
     >
       <div
         #stage
-        class="relative mx-auto aspect-square w-full max-w-[30rem] select-none touch-none sm:max-w-[34rem] lg:max-w-[44rem]"
-        (pointerenter)="isHovering = true"
-        (pointerleave)="isHovering = false"
+        class="relative mx-auto aspect-square w-full max-w-[30rem] cursor-grab select-none touch-pan-y transition-opacity duration-200 active:cursor-grabbing sm:max-w-[34rem] lg:max-w-[44rem]"
+        [class.opacity-0]="!isReady()"
+        [class.opacity-100]="isReady()"
+        (pointerenter)="interaction.setHovering(true)"
+        (pointerleave)="interaction.setHovering(false)"
         (pointerdown)="onPointerDown($event)"
-        (pointermove)="onPointerMove($event)"
-        (pointerup)="onPointerUp($event)"
-        (pointercancel)="onPointerUp($event)"
+        (pointermove)="interaction.onPointerMove($event)"
+        (pointerup)="interaction.onPointerUp($event, stageRef().nativeElement)"
+        (pointercancel)="interaction.onPointerUp($event, stageRef().nativeElement)"
       >
         <canvas
           #canvas
@@ -45,12 +52,14 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
 
         @if (expandedGeometry(); as geo) {
           <svg
-            class="pointer-events-none absolute inset-0 z-10 h-full w-full"
+            class="pointer-events-none absolute inset-0 z-30 h-full w-full"
             viewBox="0 0 100 100"
             aria-hidden="true"
           >
-            @for (v of geo.vertices; track v.cluster.key) {
+            @for (v of geo.vertices; track v.cluster.key; let i = $index) {
               <line
+                class="globe-tether"
+                [style.--i]="i"
                 [attr.x1]="geo.centerX"
                 [attr.y1]="geo.centerY"
                 [attr.x2]="v.xPct"
@@ -63,77 +72,91 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
           </svg>
         }
 
-        @for (group of globeGroups(); track group.key) {
-          @if (group.members.length === 1) {
-            @let single = group.members[0];
-            <button
-              type="button"
-              popovertarget="location-popover"
-              popovertargetaction="show"
-              (click)="selectCluster(single)"
-              [style.left.%]="group.xPct"
-              [style.top.%]="group.yPct"
-              [attr.aria-label]="
-                (single.event ? single.event + ' · ' : '') +
-                (single.city ? single.city + ', ' : '') +
-                single.country +
-                ' (' +
-                single.episodes.length +
-                ')'
-              "
-              [attr.aria-pressed]="selectedCluster()?.key === single.key"
-              class="absolute -translate-x-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-transform hover:scale-110"
-              [class.-translate-y-3/4]="single.inPerson"
-              [class.-translate-y-1/2]="!single.inPerson"
-              [class.z-10]="single.inPerson"
-            >
-              @if (single.inPerson) {
-                <app-icon
-                  name="map-pin"
-                  [size]="24"
-                  class="drop-shadow-[0_4px_10px_rgba(0,0,0,0.65)] transition-transform"
-                  [class.text-[var(--accent-gold)]]="selectedCluster()?.key === single.key"
-                  [class.scale-110]="selectedCluster()?.key === single.key"
-                  [class.text-[var(--brand-orange)]]="selectedCluster()?.key !== single.key"
-                />
-              } @else {
-                <span
-                  class="flex h-4 w-4 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] shadow-md"
-                  [class.bg-[var(--accent-gold)]]="selectedCluster()?.key === single.key"
-                  [class.scale-125]="selectedCluster()?.key === single.key"
-                  [class.bg-[var(--brand-orange)]]="selectedCluster()?.key !== single.key"
-                >
-                  <span class="h-1.5 w-1.5 rounded-full bg-[var(--ink-on-brand)]"></span>
-                </span>
-              }
-            </button>
-          } @else {
-            <button
-              type="button"
-              (click)="toggleGroup(group)"
-              [style.left.%]="group.xPct"
-              [style.top.%]="group.yPct"
-              [attr.aria-expanded]="expandedGroupKey() === group.key"
-              [attr.aria-label]="group.members.length + ' locations'"
-              class="absolute z-20 -translate-x-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-transform hover:scale-110"
-            >
-              <span
-                class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] text-xs font-extrabold text-[var(--ink-on-brand)] shadow-lg tabular-meta"
-                [class.bg-[var(--accent-gold)]]="expandedGroupKey() === group.key"
-                [class.bg-[var(--brand-orange)]]="expandedGroupKey() !== group.key"
+        @if (isReady()) {
+          @for (group of globeGroups(); track group.key) {
+            @let isDimmed = expandedGroupKey() !== null && expandedGroupKey() !== group.key;
+            @if (group.members.length === 1) {
+              @let single = group.members[0];
+              <button
+                type="button"
+                popovertarget="location-popover"
+                popovertargetaction="show"
+                (click)="selectCluster(single)"
+                [style.left.%]="group.xPct"
+                [style.top.%]="group.yPct"
+                [style.opacity]="isDimmed ? 0.16 : group.horizonOpacity"
+                [style.pointer-events]="isDimmed || group.horizonOpacity < 0.25 ? 'none' : 'auto'"
+                [attr.aria-label]="singleAriaLabel(single)"
+                [attr.aria-pressed]="selectedCluster()?.key === single.key"
+                class="group absolute -translate-x-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-[opacity,transform] duration-200 hover:scale-110"
+                [class.-translate-y-3/4]="single.inPerson"
+                [class.-translate-y-1/2]="!single.inPerson"
+                [class.z-10]="single.inPerson"
+                [class.hover:z-50]="!isDimmed"
               >
-                @if (expandedGroupKey() === group.key) {
-                  <app-icon name="close" [size]="12" />
+                @if (single.inPerson) {
+                  <app-icon
+                    name="map-pin"
+                    [size]="30"
+                    class="drop-shadow-[0_4px_10px_rgba(0,0,0,0.65)] transition-transform"
+                    [class.text-[var(--accent-gold)]]="selectedCluster()?.key === single.key"
+                    [class.scale-110]="selectedCluster()?.key === single.key"
+                    [class.text-[var(--brand-orange)]]="selectedCluster()?.key !== single.key"
+                  />
                 } @else {
-                  {{ group.members.length }}
+                  <span
+                    class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] shadow-lg"
+                    [class.bg-[var(--accent-gold)]]="selectedCluster()?.key === single.key"
+                    [class.scale-110]="selectedCluster()?.key === single.key"
+                    [class.bg-[var(--brand-orange)]]="selectedCluster()?.key !== single.key"
+                  ></span>
                 }
-              </span>
-            </button>
+                <span
+                  class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2 py-1 text-xs font-medium leading-none text-[var(--ink-pure)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                >
+                  {{ group.label }}
+                </span>
+              </button>
+            } @else {
+              <button
+                type="button"
+                (click)="toggleGroup(group)"
+                [style.left.%]="group.xPct"
+                [style.top.%]="group.yPct"
+                [style.opacity]="isDimmed ? 0.16 : group.horizonOpacity"
+                [style.pointer-events]="isDimmed || group.horizonOpacity < 0.25 ? 'none' : 'auto'"
+                [attr.aria-expanded]="expandedGroupKey() === group.key"
+                [attr.aria-label]="clusterAriaLabel(group)"
+                class="group absolute -translate-x-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-[opacity,transform] duration-200 hover:scale-110"
+                [class.z-40]="expandedGroupKey() === group.key"
+                [class.z-20]="expandedGroupKey() !== group.key"
+                [class.hover:z-50]="!isDimmed"
+              >
+                <span
+                  class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] text-xs font-extrabold text-[var(--ink-on-brand)] shadow-lg tabular-meta"
+                  [class.bg-[var(--accent-gold)]]="expandedGroupKey() === group.key"
+                  [class.bg-[var(--brand-orange)]]="expandedGroupKey() !== group.key"
+                >
+                  @if (expandedGroupKey() === group.key) {
+                    <app-icon name="close" [size]="12" />
+                  } @else {
+                    {{ group.members.length }}
+                  }
+                </span>
+                @if (expandedGroupKey() !== group.key) {
+                  <span
+                    class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2 py-1 text-xs font-medium leading-none text-[var(--ink-pure)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                  >
+                    {{ group.label }}
+                  </span>
+                }
+              </button>
+            }
           }
         }
 
         @if (expandedGeometry(); as geo) {
-          @for (v of geo.vertices; track v.cluster.key) {
+          @for (v of geo.vertices; track v.cluster.key; let i = $index) {
             <button
               type="button"
               popovertarget="location-popover"
@@ -141,28 +164,23 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
               (click)="selectCluster(v.cluster)"
               [style.left.%]="v.xPct"
               [style.top.%]="v.yPct"
-              [attr.aria-label]="
-                (v.cluster.event ? v.cluster.event + ' · ' : '') +
-                (v.cluster.city ? v.cluster.city + ', ' : '') +
-                v.cluster.country
-              "
-              class="absolute z-30 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 cursor-pointer transition-transform hover:scale-110"
+              [style.--i]="i"
+              [attr.aria-label]="singleAriaLabel(v.cluster)"
+              class="globe-vertex group absolute z-40 -translate-x-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-transform duration-150 hover:z-50 hover:scale-110"
             >
               @if (v.cluster.inPerson) {
                 <app-icon
                   name="map-pin"
-                  [size]="22"
+                  [size]="30"
                   class="text-[var(--accent-gold)] drop-shadow-[0_4px_10px_rgba(0,0,0,0.75)]"
                 />
               } @else {
                 <span
-                  class="flex h-4 w-4 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] bg-[var(--brand-orange)] shadow-md"
-                >
-                  <span class="h-1.5 w-1.5 rounded-full bg-[var(--ink-on-brand)]"></span>
-                </span>
+                  class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] bg-[var(--brand-orange)] shadow-lg"
+                ></span>
               }
               <span
-                class="whitespace-nowrap text-[0.6875rem] font-semibold leading-none text-[var(--ink-pure)] [text-shadow:0_1px_4px_rgba(0,0,0,0.95)]"
+                class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2 py-1 text-xs font-medium leading-none text-[var(--ink-pure)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
               >
                 {{ v.cluster.event || v.cluster.city || v.cluster.country }}
               </span>
@@ -171,13 +189,7 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
         }
       </div>
 
-      <app-globe-cluster-card
-        [cluster]="selectedCluster()"
-        [nearbyClusters]="nearbyClusters()"
-        (selectCluster)="selectCluster($event)"
-        (closeCard)="selectedCluster.set(null)"
-        (filterByLocation)="filterByLocation.emit($event)"
-      />
+      <app-globe-cluster-card [cluster]="selectedCluster()" (closeCard)="onCardClosed()" />
 
       @if (clusters().length === 0) {
         <p class="sr-only">{{ lang.t().globe.emptyLocations }}</p>
@@ -190,33 +202,28 @@ export class WorldGlobe {
   protected readonly lang = inject(LanguageStore);
 
   readonly clusters = input.required<GlobeLocationCluster[]>();
-  readonly filterByLocation = output<string>();
 
   private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
-  private readonly stageRef = viewChild.required<ElementRef<HTMLElement>>('stage');
+  protected readonly stageRef = viewChild.required<ElementRef<HTMLElement>>('stage');
 
   protected readonly selectedCluster = signal<GlobeLocationCluster | null>(null);
   protected readonly expandedGroupKey = signal<string | null>(null);
-  private readonly rotLat = signal<number>(14);
-  private readonly rotLng = signal<number>(-62);
+  protected readonly isReady = signal(false);
 
-  private isDragging = false;
-  protected isHovering = false;
-  private spinSpeed = 0.14;
-  private dragStartX = 0;
-  private dragStartY = 0;
-  private dragStartLat = 14;
-  private dragStartLng = -62;
-  private rafId = 0;
   private stageSize = 320;
-  private reducedMotion = false;
-  private isIntersecting = true;
   private palette?: GlobePalette;
   private resizeObserver?: ResizeObserver;
   private intersectionObserver?: IntersectionObserver;
 
+  protected readonly interaction = new GlobeInteractionController({
+    onRender: () => this.render(),
+    isBlocked: () => this.selectedCluster() !== null || this.expandedGroupKey() !== null
+  });
+
+  private readonly staticGroups = computed(() => buildStaticGlobeGroups(this.clusters()));
+
   protected readonly globeGroups = computed<GlobeGroup[]>(() =>
-    buildGlobeGroups(this.clusters(), this.rotLat(), this.rotLng())
+    projectGlobeGroups(this.staticGroups(), this.interaction.rotLat(), this.interaction.rotLng())
   );
 
   protected readonly expandedGeometry = computed(() => {
@@ -227,73 +234,52 @@ export class WorldGlobe {
     return buildExpandedGeometry(group);
   });
 
-  protected readonly nearbyClusters = computed<GlobeLocationCluster[]>(() => {
-    const active = this.selectedCluster();
-    if (!active) return [];
-    const near = this.clusters().filter((c) => {
-      if (c.inPerson !== active.inPerson && c.country !== active.country) return false;
-      const dLat = c.lat - active.lat;
-      const dLng = c.lng - active.lng;
-      return Math.hypot(dLat, dLng) <= 5.5;
-    });
-    return near.length > 1 ? near : [];
-  });
-
   constructor() {
     afterNextRender(() => {
-      this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       this.palette = readGlobePalette(this.canvasRef().nativeElement);
       this.setupCanvas();
       this.observeResize();
       this.observeVisibility();
-      this.startLoop();
+      this.interaction.init();
     });
 
     this.destroyRef.onDestroy(() => {
-      this.stopLoop();
+      this.interaction.dispose();
       this.resizeObserver?.disconnect();
       this.intersectionObserver?.disconnect();
     });
   }
 
+  protected singleAriaLabel(cluster: GlobeLocationCluster): string {
+    const eventPrefix = cluster.event ? `${cluster.event} · ` : '';
+    const place = cluster.city ? `${cluster.city}, ${cluster.country}` : cluster.country;
+    return `${eventPrefix}${place} (${cluster.episodes.length})`;
+  }
+
+  protected clusterAriaLabel(group: GlobeGroup): string {
+    return `${group.members.length} ${this.lang.t().globe.clusterLocationsLabel} ${group.label}`;
+  }
+
   protected toggleGroup(group: GlobeGroup): void {
+    this.interaction.pauseAndScheduleResume();
     this.expandedGroupKey.update((current) => (current === group.key ? null : group.key));
   }
 
   protected selectCluster(cluster: GlobeLocationCluster): void {
     this.selectedCluster.set(cluster);
     this.expandedGroupKey.set(null);
-    this.rotLng.set(cluster.lng);
-    this.rotLat.set(Math.max(-45, Math.min(45, cluster.lat)));
-    this.render();
+    this.interaction.focusOn(cluster.lat, cluster.lng);
+  }
+
+  protected onCardClosed(): void {
+    this.selectedCluster.set(null);
+    this.interaction.pauseAndScheduleResume();
   }
 
   protected onPointerDown(event: PointerEvent): void {
     if ((event.target as HTMLElement)?.closest('button')) return;
     this.expandedGroupKey.set(null);
-    this.isDragging = true;
-    this.dragStartX = event.clientX;
-    this.dragStartY = event.clientY;
-    this.dragStartLat = this.rotLat();
-    this.dragStartLng = this.rotLng();
-    this.stageRef().nativeElement.setPointerCapture(event.pointerId);
-  }
-
-  protected onPointerMove(event: PointerEvent): void {
-    if (!this.isDragging) return;
-    const dx = event.clientX - this.dragStartX;
-    const dy = event.clientY - this.dragStartY;
-    this.rotLng.set(this.dragStartLng - dx * 0.45);
-    this.rotLat.set(Math.max(-60, Math.min(60, this.dragStartLat + dy * 0.45)));
-    this.render();
-  }
-
-  protected onPointerUp(event: PointerEvent): void {
-    if (!this.isDragging) return;
-    this.isDragging = false;
-    if (this.stageRef().nativeElement.hasPointerCapture(event.pointerId)) {
-      this.stageRef().nativeElement.releasePointerCapture(event.pointerId);
-    }
+    this.interaction.onPointerDown(event, this.stageRef().nativeElement);
   }
 
   private observeResize(): void {
@@ -308,12 +294,7 @@ export class WorldGlobe {
       this.intersectionObserver = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            this.isIntersecting = entry.isIntersecting;
-            if (this.isIntersecting && !document.hidden) {
-              this.startLoop();
-            } else {
-              this.stopLoop();
-            }
+            this.interaction.setIntersecting(entry.isIntersecting);
           }
         },
         { threshold: 0 }
@@ -321,13 +302,7 @@ export class WorldGlobe {
       this.intersectionObserver.observe(stage);
     }
 
-    const onVisibilityChange = () => {
-      if (document.hidden) {
-        this.stopLoop();
-      } else if (this.isIntersecting) {
-        this.startLoop();
-      }
-    };
+    const onVisibilityChange = () => this.interaction.onVisibilityChange();
     document.addEventListener('visibilitychange', onVisibilityChange);
     this.destroyRef.onDestroy(() => {
       document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -344,37 +319,6 @@ export class WorldGlobe {
     this.render();
   }
 
-  private startLoop(): void {
-    if (this.reducedMotion || this.rafId || !this.isIntersecting || document.hidden) return;
-    const tick = () => {
-      if (!this.isIntersecting || document.hidden) {
-        this.rafId = 0;
-        return;
-      }
-      const targetSpeed =
-        this.isDragging || this.selectedCluster() || this.expandedGroupKey() || this.isHovering
-          ? 0
-          : 0.14;
-      this.spinSpeed += (targetSpeed - this.spinSpeed) * 0.06;
-      if (Math.abs(targetSpeed - this.spinSpeed) < 0.001) {
-        this.spinSpeed = targetSpeed;
-      }
-      if (this.spinSpeed > 0.001) {
-        this.rotLng.update((v) => (v + this.spinSpeed) % 360);
-        this.render();
-      }
-      this.rafId = requestAnimationFrame(tick);
-    };
-    this.rafId = requestAnimationFrame(tick);
-  }
-
-  private stopLoop(): void {
-    if (this.rafId) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = 0;
-    }
-  }
-
   private render(): void {
     if (!this.palette) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -382,9 +326,12 @@ export class WorldGlobe {
       this.canvasRef().nativeElement,
       this.stageSize,
       dpr,
-      this.rotLat(),
-      this.rotLng(),
+      this.interaction.rotLat(),
+      this.interaction.rotLng(),
       this.palette
     );
+    if (!this.isReady()) {
+      this.isReady.set(true);
+    }
   }
 }

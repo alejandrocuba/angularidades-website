@@ -33,6 +33,10 @@ export class StarfieldController {
       },
       onNoticeCleared: () => {
         if (this.disposed) return;
+        if (this.isReducedMotionActive() && !this.isForceIgnited) {
+          this.onNoticeChange({ reason: 'reduced-motion' });
+          return;
+        }
         this.onNoticeChange(null);
         if (!this.runtime?.isInitialized && !this.power.lowPowerActive) {
           this.scheduleInit();
@@ -48,18 +52,21 @@ export class StarfieldController {
     const hasConstraint = await this.power.setupPowerMonitoring();
     if (this.disposed) return;
 
-    const motionQuery =
-      typeof window.matchMedia === 'function'
-        ? window.matchMedia('(prefers-reduced-motion: reduce)')
-        : null;
-
-    if (motionQuery?.matches && !this.isForceIgnited) {
+    if (this.isReducedMotionActive() && !this.isForceIgnited) {
       this.onNoticeChange({ reason: 'reduced-motion' });
       return;
     }
 
     if (hasConstraint && !this.isForceIgnited) return;
     this.scheduleInit();
+  }
+
+  private isReducedMotionActive(): boolean {
+    return (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
   }
 
   forceEnable(): void {

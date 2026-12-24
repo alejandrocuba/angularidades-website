@@ -12,7 +12,7 @@
     "ng": "ng",
     "dev": "vite",
     "start": "vite",
-    "build": "vite build && cp -r dist/analog/public/* dist/ && cp dist/index.html dist/404.html && node scripts/generate-syndication.mjs",
+    "build": "rm -rf dist && vite build && cp -r dist/analog/public/* dist/ && cp dist/index.html dist/404.html && rm -rf dist/analog dist/ssr && node scripts/generate-syndication.mjs",
     "generate:syndication": "node scripts/generate-syndication.mjs",
     "watch": "vite build --watch",
     "test": "vitest run",

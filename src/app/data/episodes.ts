@@ -1,9 +1,9 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
 import episodesData from '../../content/episodes.yaml';
 import { Episode, EpisodesCatalog, GlobeLocationCluster } from './episode.model';
-import { matchesEpisodeTopic, TOPIC_FILTERS } from './episode-topics';
+import { findTopicByLabel, matchesEpisodeTopic, TOPIC_FILTERS } from './episode-topics';
 
-export { TOPIC_FILTERS, type TopicFilter } from './episode-topics';
+export { findTopicByLabel, TOPIC_FILTERS, type TopicFilter } from './episode-topics';
 
 const VIDEO_ID_PATTERN = /^[a-zA-Z0-9_-]{11}$/;
 
@@ -82,7 +82,7 @@ export function isValidYoutubeVideoId(videoId: string): boolean {
 
 export function buildYoutubeThumbnailUrl(
   videoId: string,
-  variant: 'maxresdefault' | 'hqdefault' = 'maxresdefault'
+  variant: 'maxresdefault' | 'sddefault' | 'hqdefault' = 'maxresdefault'
 ): string | null {
   const id = videoId.trim();
   if (!VIDEO_ID_PATTERN.test(id)) return null;
@@ -131,7 +131,9 @@ export function filterEpisodes(
 ): Episode[] {
   const q = normalizeSearchText(query);
   const loc = locationFilter ? normalizeSearchText(locationFilter) : null;
-  const topic = topicId ? (TOPIC_FILTERS.find((t) => t.id === topicId) ?? null) : null;
+  const explicitTopic = topicId ? (TOPIC_FILTERS.find((t) => t.id === topicId) ?? null) : null;
+  const queryTopic = !explicitTopic && q ? findTopicByLabel(q, normalizeSearchText) : null;
+  const topic = explicitTopic ?? queryTopic;
 
   return episodes.filter((ep) => {
     if (loc) {
@@ -145,7 +147,7 @@ export function filterEpisodes(
       return false;
     }
 
-    if (!q) return true;
+    if (!q || queryTopic) return true;
 
     const haystack = normalizeSearchText(
       [

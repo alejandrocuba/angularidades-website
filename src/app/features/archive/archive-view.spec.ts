@@ -45,7 +45,6 @@ describe('ArchiveView', () => {
 
     expect(fixture.nativeElement.querySelector('h1')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('app-world-globe')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('#shuffle-popover img')).toBeNull();
     expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(8);
 
     const firstTitle = fixture.nativeElement
@@ -56,7 +55,7 @@ describe('ArchiveView', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Invitados:');
 
     const viewMoreBtn = fixture.nativeElement.querySelector(
-      'app-episode-list button'
+      '.episode-feed-viewport > div > button'
     ) as HTMLButtonElement;
     expect(viewMoreBtn).not.toBeNull();
     viewMoreBtn.click();
@@ -70,26 +69,60 @@ describe('ArchiveView', () => {
     expect(signalsBtn).toBeDefined();
     signalsBtn!.click();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(1);
-
-    const allBtn = topicButtons[0];
-    allBtn.click();
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(8);
-
     const searchInput = fixture.nativeElement.querySelector(
       '#episode-search-input'
     ) as HTMLInputElement;
+    expect(searchInput.value).toBe('Signals');
+    expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(1);
+
+    signalsBtn!.click();
+    fixture.detectChanges();
+    expect(searchInput.value).toBe('');
+    expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(8);
+
     searchInput.value = 'Playwright';
     searchInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(1);
 
     const shuffleBtn = fixture.nativeElement.querySelector(
-      'button[popovertarget="shuffle-popover"]'
+      '.search-command-line button.indicator-action'
     ) as HTMLButtonElement;
     shuffleBtn.click();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('#shuffle-popover img')).not.toBeNull();
+    expect(shuffleBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(1);
+  });
+
+  it('populates the search input when clicking a country without keeping it selected', () => {
+    TestBed.configureTestingModule({
+      imports: [ArchiveView],
+      providers: [provideRouter([]), { provide: EPISODES_CATALOG, useValue: FIXTURE_EPISODES }]
+    });
+
+    const fixture = TestBed.createComponent(ArchiveView);
+    fixture.detectChanges();
+
+    const searchInput = fixture.nativeElement.querySelector(
+      '#episode-search-input'
+    ) as HTMLInputElement;
+    const countryButtons = Array.from(
+      fixture.nativeElement.querySelectorAll('.episode-row button.indicator-action')
+    ) as HTMLButtonElement[];
+    const colombiaBtn = countryButtons.find((btn) => btn.textContent?.trim() === 'Colombia');
+    expect(colombiaBtn).toBeDefined();
+
+    colombiaBtn!.click();
+    fixture.detectChanges();
+    expect(searchInput.value).toBe('Colombia');
+    expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(1);
+    expect(
+      fixture.nativeElement.querySelector('.episode-row button.indicator-action[aria-pressed]')
+    ).toBeNull();
+
+    searchInput.value = '';
+    searchInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(8);
   });
 });

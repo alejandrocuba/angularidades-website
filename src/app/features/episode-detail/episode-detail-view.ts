@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EpisodesRepository, formatEpisodeTitle } from '../../data/episodes';
 import { PODCAST_LINKS } from '../../data/podcast-meta';
 import { LanguageStore } from '../../i18n/language';
+import { SeoHeadService } from '../../layout/seo-head';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
 import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
@@ -90,7 +91,7 @@ import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
                   <a
                     [routerLink]="lang.routeFor('home')"
                     [queryParams]="{ q: guest }"
-                    class="indicator-action inline-flex min-h-9 items-center font-semibold text-[var(--ink-primary)] no-underline"
+                    class="indicator-action inline-flex min-h-11 items-center"
                   >
                     {{ guest }}
                   </a>
@@ -101,7 +102,7 @@ import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
                 <a
                   [routerLink]="lang.routeFor('home')"
                   [queryParams]="{ location: loc.country }"
-                  class="indicator-action inline-flex min-h-9 items-center font-semibold text-[var(--accent-gold)] no-underline"
+                  class="indicator-action inline-flex min-h-11 items-center"
                 >
                   {{ loc.country }}
                 </a>
@@ -110,12 +111,7 @@ import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
           }
 
           <div class="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <a
-              [href]="ep.youtubeUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--brand-orange)] px-4 py-2 text-sm font-bold text-[var(--ink-on-brand)] no-underline transition-colors hover:bg-[var(--brand-orange-hover)]"
-            >
+            <a [href]="ep.youtubeUrl" target="_blank" rel="noopener noreferrer" class="btn-primary">
               <app-icon name="youtube" [size]="18" />
               <span>{{ lang.t().detail.watchOnYoutube }}</span>
             </a>
@@ -151,7 +147,7 @@ import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
 
         <!-- Frameless Episode Notes -->
         @if (ep.description) {
-          <section class="reveal-on-scroll border-t border-[var(--border-hairline)] pt-8 pb-4">
+          <section class="reveal-on-scroll pt-4 pb-4">
             <h2 class="mt-0 mb-4 text-lg font-bold tracking-tight text-[var(--ink-primary)]">
               {{ lang.t().detail.descriptionTitle }}
             </h2>
@@ -183,10 +179,42 @@ import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
 })
 export class EpisodeDetailView {
   private readonly episodesRepo = inject(EpisodesRepository);
+  private readonly seoHead = inject(SeoHeadService);
   protected readonly lang = inject(LanguageStore);
   protected readonly links = PODCAST_LINKS;
 
   readonly slug = input.required<string>();
+
+  constructor() {
+    effect(() => {
+      const ep = this.episode();
+      if (!ep) {
+        this.seoHead.setJsonLd(null);
+        return;
+      }
+      const locale = this.lang.locale();
+      this.seoHead.setJsonLd({
+        '@context': 'https://schema.org',
+        '@type': 'PodcastEpisode',
+        episodeNumber: ep.number,
+        name: this.displayTitle(),
+        description: ep.description,
+        datePublished: ep.publishedAt,
+        inLanguage: locale,
+        url: `https://angularidades.com${this.lang.routeFor('episode', ep.slug)}`,
+        partOfSeries: {
+          '@type': 'PodcastSeries',
+          name: 'Angularidades',
+          url: `https://angularidades.com/${locale}`
+        },
+        associatedMedia: {
+          '@type': 'VideoObject',
+          name: this.displayTitle(),
+          contentUrl: ep.youtubeUrl
+        }
+      });
+    });
+  }
 
   protected readonly episode = computed(() => this.episodesRepo.bySlug(this.slug()));
   protected readonly adjacent = computed(() =>

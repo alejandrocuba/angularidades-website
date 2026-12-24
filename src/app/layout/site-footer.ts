@@ -84,6 +84,17 @@ import { BrandIcon } from '../ui/icons/brand-icons';
               <app-icon name="apple" [size]="18" />
             </a>
           </li>
+          <li>
+            <a
+              [href]="links.linkedin"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--brand-orange)]"
+            >
+              <app-icon name="linkedin" [size]="18" />
+            </a>
+          </li>
         </ul>
       </div>
     </footer>

@@ -22,6 +22,10 @@ describe('YoutubeFacade', () => {
 
     img.dispatchEvent(new Event('error'));
     fixture.detectChanges();
+    expect(img.src).toContain('https://i.ytimg.com/vi/dQw4w9WgXcQ/sddefault.jpg');
+
+    img.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
     expect(img.src).toContain('https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
 
     fixture.componentInstance.videoId.set('jNQXAC9IVRw');

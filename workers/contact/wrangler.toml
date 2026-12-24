@@ -1,0 +1,18 @@
+name = "angularidades-contact"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+workers_dev = false
+preview_urls = false
+
+[[routes]]
+pattern = "angularidades.com/api/contact"
+zone_name = "angularidades.com"
+
+[vars]
+ALLOWED_ORIGIN = "https://angularidades.com"
+TURNSTILE_HOSTNAMES = "angularidades.com"
+
+# Native Cloudflare Email Routing binding (verified destinations only)
+[[send_email]]
+name = "CONTACT_MAIL"
+allowed_destination_addresses = ["hola@angularidades.com", "patrocinios@angularidades.com"]

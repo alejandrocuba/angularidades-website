@@ -10,7 +10,7 @@ import {
 import { TRANSLATIONS_ES } from './translations.es';
 import { TRANSLATIONS_EN } from './translations.en';
 
-const STORAGE_KEY = 'angularidades-lang';
+const STORAGE_KEY = 'lang';
 
 @Injectable({ providedIn: 'root' })
 export class LanguageStore {
@@ -18,14 +18,27 @@ export class LanguageStore {
   private readonly document = inject(DOCUMENT);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
-  private readonly _locale = signal<Locale>('es');
+  private readonly _locale = signal<Locale>(this.resolveInitialLocale());
   readonly locale = this._locale.asReadonly();
   readonly t = computed<TranslationDictionary>(() =>
     this._locale() === 'en' ? TRANSLATIONS_EN : TRANSLATIONS_ES
   );
 
+  constructor() {
+    this.document.documentElement.lang = this._locale();
+  }
+
+  private resolveInitialLocale(): Locale {
+    const pathname = this.isBrowser
+      ? window.location.pathname
+      : (this.document.location?.pathname ?? '');
+    const fromPath = detectLocaleFromPath(pathname);
+    if (fromPath) return fromPath;
+    return this.detectPreferredLocale();
+  }
+
   detectPreferredLocale(): Locale {
-    if (!this.isBrowser) return 'en';
+    if (!this.isBrowser) return 'es';
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved === 'es' || saved === 'en') return saved;

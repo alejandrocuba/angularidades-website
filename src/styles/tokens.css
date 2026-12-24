@@ -9,13 +9,10 @@
   --bg-nebula-deep: #3b1503;
   --bg-nebula-ember: #ea7600;
   --bg-nebula-core: #ffb81c;
-  --bg-nebula-flare: #fff2ba;
 
   /* High-Contrast Obsidian App Surfaces */
   --surface-shell: rgba(18, 9, 4, 0.92);
   --surface-elevated: rgba(28, 15, 7, 0.96);
-  --surface-glass: rgba(16, 8, 3, 0.72);
-  --surface-glass-strong: rgba(20, 10, 4, 0.84);
   --surface-hover: rgba(255, 184, 28, 0.07);
   --surface-code: #120904;
 
@@ -31,7 +28,7 @@
   --brand-orange-hover: #ff8c1a;
   --accent-gold: #ffb81c;
   --accent-ember: #f58a07;
-  --focus-ring: #ffd166;
+  --focus-ring: #ea7600;
   --status-live: #4ade80;
 
   /* Borders & Hairlines */
@@ -40,8 +37,10 @@
   --border-hairline: rgba(250, 244, 238, 0.12);
 
   /* Globe Surface Tokens */
-  --globe-sphere-edge: #241005;
+  --globe-sphere-highlight: #4f2209;
   --globe-sphere-center: #3b1a07;
+  --globe-sphere-edge: #241005;
+  --globe-sphere-shadow: #140802;
   --globe-land-dot: rgba(255, 184, 28, 0.55);
   --globe-rim: rgba(234, 118, 0, 0.45);
 

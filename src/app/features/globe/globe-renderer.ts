@@ -1,20 +1,93 @@
 import { projectSphericalPoint, WORLD_CONTINENT_POLYGONS } from './world-land-dots';
 
 export interface GlobePalette {
+  sphereHighlight: string;
   sphereCenter: string;
   sphereEdge: string;
+  sphereShadow: string;
   rimStroke: string;
   landDot: string;
 }
 
+interface GlobeGradients {
+  size: number;
+  outerGlow: CanvasGradient;
+  sphereGrad: CanvasGradient;
+  landGrad: CanvasGradient;
+  innerRim: CanvasGradient;
+}
+
+const gradientCache = new WeakMap<CanvasRenderingContext2D, GlobeGradients>();
+
 export function readGlobePalette(canvas: HTMLCanvasElement): GlobePalette {
   const styles = getComputedStyle(canvas);
   return {
-    sphereCenter: styles.getPropertyValue('--globe-sphere-center').trim() || '#3b1a07',
-    sphereEdge: styles.getPropertyValue('--globe-sphere-edge').trim() || '#241005',
-    rimStroke: styles.getPropertyValue('--globe-rim').trim() || 'rgba(234, 118, 0, 0.45)',
-    landDot: styles.getPropertyValue('--globe-land-dot').trim() || 'rgba(255, 184, 28, 0.55)'
+    sphereHighlight: styles.getPropertyValue('--globe-sphere-highlight').trim(),
+    sphereCenter: styles.getPropertyValue('--globe-sphere-center').trim(),
+    sphereEdge: styles.getPropertyValue('--globe-sphere-edge').trim(),
+    sphereShadow: styles.getPropertyValue('--globe-sphere-shadow').trim(),
+    rimStroke: styles.getPropertyValue('--globe-rim').trim(),
+    landDot: styles.getPropertyValue('--globe-land-dot').trim()
   };
+}
+
+function getOrCreateGradients(
+  ctx: CanvasRenderingContext2D,
+  size: number,
+  cx: number,
+  cy: number,
+  radius: number,
+  palette: GlobePalette
+): GlobeGradients {
+  const cached = gradientCache.get(ctx);
+  if (cached && cached.size === size) return cached;
+
+  const outerGlow = ctx.createRadialGradient(cx, cy, radius * 0.88, cx, cy, radius * 1.22);
+  outerGlow.addColorStop(0, 'rgba(234, 118, 0, 0.28)');
+  outerGlow.addColorStop(0.35, 'rgba(255, 184, 28, 0.12)');
+  outerGlow.addColorStop(0.7, 'rgba(234, 118, 0, 0.04)');
+  outerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+  const sphereGrad = ctx.createRadialGradient(
+    cx - radius * 0.3,
+    cy - radius * 0.3,
+    radius * 0.08,
+    cx,
+    cy,
+    radius
+  );
+  sphereGrad.addColorStop(0, palette.sphereHighlight);
+  sphereGrad.addColorStop(0.45, palette.sphereCenter);
+  sphereGrad.addColorStop(0.85, palette.sphereEdge);
+  sphereGrad.addColorStop(1, palette.sphereShadow);
+
+  const landGrad = ctx.createRadialGradient(
+    cx - radius * 0.24,
+    cy - radius * 0.24,
+    radius * 0.05,
+    cx,
+    cy,
+    radius * 1.05
+  );
+  landGrad.addColorStop(0, 'rgba(255, 184, 28, 0.42)');
+  landGrad.addColorStop(0.58, 'rgba(234, 118, 0, 0.30)');
+  landGrad.addColorStop(1, 'rgba(130, 56, 12, 0.16)');
+
+  const innerRim = ctx.createRadialGradient(
+    cx - radius * 0.18,
+    cy - radius * 0.18,
+    radius * 0.62,
+    cx,
+    cy,
+    radius
+  );
+  innerRim.addColorStop(0, 'rgba(255, 184, 28, 0)');
+  innerRim.addColorStop(0.8, 'rgba(234, 118, 0, 0.05)');
+  innerRim.addColorStop(1, 'rgba(255, 184, 28, 0.24)');
+
+  const created: GlobeGradients = { size, outerGlow, sphereGrad, landGrad, innerRim };
+  gradientCache.set(ctx, created);
+  return created;
 }
 
 function projectToHorizon(
@@ -54,61 +127,28 @@ export function drawGlobeCanvas(
   const cx = size / 2;
   const cy = size / 2;
   const radius = size * 0.405;
+  const grads = getOrCreateGradients(ctx, size, cx, cy, radius, palette);
 
   ctx.save();
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, size, size);
 
-  // Clean atmospheric solar glow
-  const outerGlow = ctx.createRadialGradient(cx, cy, radius * 0.88, cx, cy, radius * 1.22);
-  outerGlow.addColorStop(0, 'rgba(234, 118, 0, 0.28)');
-  outerGlow.addColorStop(0.35, 'rgba(255, 184, 28, 0.12)');
-  outerGlow.addColorStop(0.7, 'rgba(234, 118, 0, 0.04)');
-  outerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.beginPath();
   ctx.arc(cx, cy, radius * 1.22, 0, Math.PI * 2);
-  ctx.fillStyle = outerGlow;
+  ctx.fillStyle = grads.outerGlow;
   ctx.fill();
-
-  // Fully opaque planetary sphere (blocks starfield behind it)
-  const sphereGrad = ctx.createRadialGradient(
-    cx - radius * 0.3,
-    cy - radius * 0.3,
-    radius * 0.08,
-    cx,
-    cy,
-    radius
-  );
-  sphereGrad.addColorStop(0, '#4f2209');
-  sphereGrad.addColorStop(0.45, palette.sphereCenter);
-  sphereGrad.addColorStop(0.85, palette.sphereEdge);
-  sphereGrad.addColorStop(1, '#140802');
 
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.fillStyle = sphereGrad;
+  ctx.fillStyle = grads.sphereGrad;
   ctx.fill();
 
-  // Clip continents and shading cleanly inside the sphere
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.clip();
 
-  // Cohesive sunlit landmass fill (no harsh outline strokes, no blobby curves)
-  const landGrad = ctx.createRadialGradient(
-    cx - radius * 0.24,
-    cy - radius * 0.24,
-    radius * 0.05,
-    cx,
-    cy,
-    radius * 1.05
-  );
-  landGrad.addColorStop(0, 'rgba(255, 184, 28, 0.42)');
-  landGrad.addColorStop(0.58, 'rgba(234, 118, 0, 0.30)');
-  landGrad.addColorStop(1, 'rgba(130, 56, 12, 0.16)');
-  ctx.fillStyle = landGrad;
-
+  ctx.fillStyle = grads.landGrad;
   for (const ring of WORLD_CONTINENT_POLYGONS) {
     let anyVisible = false;
     ctx.beginPath();
@@ -125,23 +165,10 @@ export function drawGlobeCanvas(
     }
   }
 
-  // Subtle inner Fresnel rim light
-  const innerRim = ctx.createRadialGradient(
-    cx - radius * 0.18,
-    cy - radius * 0.18,
-    radius * 0.62,
-    cx,
-    cy,
-    radius
-  );
-  innerRim.addColorStop(0, 'rgba(255, 184, 28, 0)');
-  innerRim.addColorStop(0.8, 'rgba(234, 118, 0, 0.05)');
-  innerRim.addColorStop(1, 'rgba(255, 184, 28, 0.24)');
-  ctx.fillStyle = innerRim;
+  ctx.fillStyle = grads.innerRim;
   ctx.fillRect(0, 0, size, size);
   ctx.restore();
 
-  // Subtle horizon edge
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.lineWidth = 1;

@@ -1,7 +1,6 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { afterNextRender, ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { filter } from 'rxjs';
 import { StarfieldHost } from './ui/starfield/starfield-host';
 import { SiteHeader } from './layout/site-header';
 import { SiteFooter } from './layout/site-footer';
@@ -28,18 +27,17 @@ export class App {
   private readonly router = inject(Router);
   private readonly seoHead = inject(SeoHeadService);
   protected readonly lang = inject(LanguageStore);
+  private readonly routerEvent = toSignal(this.router.events, { initialValue: null });
 
   constructor() {
     this.syncRouteState(this.router.url);
 
-    this.router.events
-      .pipe(
-        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        takeUntilDestroyed()
-      )
-      .subscribe((event) => {
+    effect(() => {
+      const event = this.routerEvent();
+      if (event instanceof NavigationEnd) {
         this.syncRouteState(event.urlAfterRedirects);
-      });
+      }
+    });
 
     afterNextRender(() => {
       if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {

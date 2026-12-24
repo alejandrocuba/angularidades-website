@@ -54,6 +54,7 @@ export interface TranslationDictionary {
     filterByLocation: string;
     closeCard: string;
     episodesCount: string;
+    clusterLocationsLabel: string;
     guestsTitle: string;
   };
   detail: {
@@ -74,24 +75,19 @@ export interface TranslationDictionary {
     notFoundBody: string;
   };
   cli: {
-    eyebrow: string;
     title: string;
     subtitle: string;
     installTitle: string;
     commandsTitle: string;
     workflowTitle: string;
+    workflowBody: string;
     viewOnGithub: string;
     commands: {
       cmd: string;
       desc: string;
     }[];
-    steps: {
-      title: string;
-      desc: string;
-    }[];
   };
   sponsorship: {
-    eyebrow: string;
     title: string;
     subtitle: string;
     metrics: {
@@ -102,37 +98,68 @@ export interface TranslationDictionary {
       durationLabel: string;
     };
     formatsTitle: string;
+    formatsHint: string;
     formats: {
       name: string;
       tag: string;
       desc: string;
       points: string[];
     }[];
+    form: {
+      titlePrefix: string;
+      changeFormat: string;
+      nameLabel: string;
+      namePlaceholder: string;
+      emailLabel: string;
+      emailPlaceholder: string;
+      messageLabel: string;
+      messagePlaceholder: string;
+      submitLabel: string;
+      sendingLabel: string;
+      requiredError: string;
+      emailError: string;
+      successTitle: string;
+      successBody: string;
+      mailtoAction: string;
+      turnstileError: string;
+      errorBodyStart: string;
+      errorBodyLinkLabel: string;
+      errorBodyEnd: string;
+    };
     audienceTitle: string;
     audienceDesc: string;
-    ctaTitle: string;
-    ctaDesc: string;
-    ctaLinkedin: string;
   };
   about: {
-    eyebrow: string;
     title: string;
-    subtitle: string;
-    originEyebrow: string;
     originTitle: string;
-    originBodyStart: string;
-    originBodyAfterLink: string;
+    originP1Start: string;
+    originMeetupLabel: string;
+    originMeetupUrl: string;
+    originP1End: string;
+    originP2Start: string;
+    originP2End: string;
+    originTodayTitle: string;
+    originP3: string;
+    collaborateIntroStart: string;
+    collaborateSponsorLink: string;
+    collaborateIntroEnd: string;
+    collaborateButton: string;
+    collaborateFormTitle: string;
+    collaborateFormPlaceholder: string;
+    collaborateLinkedin: string;
+    storyImageAlt: string;
+    storyImageCaption: string;
     hostTitle: string;
-    hostRole: string;
     hostBio: string;
+    hostImageAlt: string;
     hostWebsiteLabel: string;
-    productionEyebrow: string;
     productionTitle: string;
     productionDesc: string;
     productionItems: {
       name: string;
       role: string;
-      cliLinkLabel?: string;
+      href?: string;
+      route?: 'cli';
     }[];
   };
   footer: {

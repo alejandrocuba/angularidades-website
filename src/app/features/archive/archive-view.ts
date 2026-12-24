@@ -3,32 +3,36 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
+  linkedSignal,
   signal,
   viewChild
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { map } from 'rxjs';
 import {
   buildLocationClusters,
   EpisodesRepository,
   filterEpisodes,
+  findTopicByLabel,
+  normalizeSearchText,
   pickRandomEpisode,
   TOPIC_FILTERS
 } from '../../data/episodes';
 import { Episode } from '../../data/episode.model';
+import { PODCAST_LINKS } from '../../data/podcast-meta';
 import { LanguageStore } from '../../i18n/language';
+import { SeoHeadService } from '../../layout/seo-head';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 import { SlidingIndicatorController } from '../../ui/sliding-indicator/sliding-indicator';
 import { WorldGlobe } from '../globe/world-globe';
 import { EpisodeList } from './episode-list';
-import { ShufflePopover } from './shuffle-popover';
 
 @Component({
   selector: 'app-archive-view',
-  imports: [BrandIcon, EpisodeList, ShufflePopover, WorldGlobe],
+  imports: [BrandIcon, EpisodeList, WorldGlobe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col gap-4 sm:gap-6">
@@ -37,24 +41,21 @@ import { ShufflePopover } from './shuffle-popover';
         <div
           class="relative grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(24rem,1fr)] lg:gap-8"
         >
-          <div class="relative z-10">
+          <div class="relative z-10 text-center lg:text-start">
             <h1
-              class="m-0 max-w-[16ch] text-4xl font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl lg:text-[3.25rem]"
+              class="mx-auto my-0 max-w-[16ch] text-4xl font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl lg:mx-0 lg:text-[3.25rem]"
             >
               {{ lang.t().archive.heroTitle }}
             </h1>
             <p
-              class="mt-5 mb-0 max-w-[46ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-[1.125rem]"
+              class="mx-auto mt-5 mb-0 max-w-[46ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-[1.125rem] lg:mx-0"
             >
               {{ lang.t().archive.heroSubtitle }}
             </p>
           </div>
 
           <div class="relative z-0">
-            <app-world-globe
-              [clusters]="locationClusters()"
-              (filterByLocation)="applyLocationFilter($event)"
-            />
+            <app-world-globe [clusters]="locationClusters()" />
           </div>
         </div>
       </section>
@@ -97,10 +98,9 @@ import { ShufflePopover } from './shuffle-popover';
 
             <button
               type="button"
-              popovertarget="shuffle-popover"
-              popovertargetaction="show"
               (click)="spinRandomEpisode()"
-              class="indicator-action inline-flex min-h-11 shrink-0 items-center gap-1.5 px-2 text-sm font-medium cursor-pointer"
+              [attr.aria-pressed]="shuffledEpisode() !== null"
+              class="indicator-action indicator-action--flush inline-flex min-h-11 shrink-0 items-center gap-1.5 px-2 text-sm font-medium cursor-pointer"
             >
               <app-icon name="shuffle" [size]="15" />
               <span>{{ lang.t().archive.shuffle }}</span>
@@ -115,21 +115,9 @@ import { ShufflePopover } from './shuffle-popover';
             [attr.aria-label]="lang.t().archive.topicsLabel"
             (mouseleave)="syncTopicIndicator()"
           >
-            <button
-              type="button"
-              (click)="selectTopic(null)"
-              (mouseenter)="topicIndicator.moveTo($event.currentTarget)"
-              (focus)="topicIndicator.moveTo($event.currentTarget)"
-              [attr.aria-pressed]="selectedTopic() === null"
-              class="inline-flex min-h-11 items-center px-1 text-sm transition-colors cursor-pointer"
-              [class.font-semibold]="selectedTopic() === null"
-              [class.text-[var(--ink-pure)]]="selectedTopic() === null"
-              [class.font-medium]="selectedTopic() !== null"
-              [class.text-[var(--ink-secondary)]]="selectedTopic() !== null"
-              [class.hover:text-[var(--ink-pure)]]="selectedTopic() !== null"
-            >
-              {{ lang.t().archive.allTopics }}
-            </button>
+            <span class="text-sm font-medium text-[var(--ink-muted)]" aria-hidden="true">
+              {{ lang.locale() === 'es' ? 'Filtrar:' : 'Filter:' }}
+            </span>
 
             @for (topic of topics; track topic.id) {
               <button
@@ -138,12 +126,9 @@ import { ShufflePopover } from './shuffle-popover';
                 (mouseenter)="topicIndicator.moveTo($event.currentTarget)"
                 (focus)="topicIndicator.moveTo($event.currentTarget)"
                 [attr.aria-pressed]="selectedTopic() === topic.id"
-                class="inline-flex min-h-11 items-center px-1 text-sm transition-colors cursor-pointer"
+                class="inline-flex min-h-11 items-center px-1 text-sm text-[var(--ink-pure)] transition-colors cursor-pointer"
                 [class.font-semibold]="selectedTopic() === topic.id"
-                [class.text-[var(--ink-pure)]]="selectedTopic() === topic.id"
                 [class.font-medium]="selectedTopic() !== topic.id"
-                [class.text-[var(--ink-secondary)]]="selectedTopic() !== topic.id"
-                [class.hover:text-[var(--ink-pure)]]="selectedTopic() !== topic.id"
               >
                 {{ lang.locale() === 'en' ? topic.labelEn : topic.labelEs }}
               </button>
@@ -177,10 +162,13 @@ import { ShufflePopover } from './shuffle-popover';
           }
         </div>
 
-        <app-episode-list [episodes]="filteredEpisodes()" (resetFilters)="resetAllFilters()" />
+        <app-episode-list
+          [episodes]="filteredEpisodes()"
+          [interactiveLocations]="true"
+          (locationClick)="applyCountryQuery($event)"
+          (resetFilters)="resetAllFilters()"
+        />
       </section>
-
-      <app-shuffle-popover [episode]="shuffledEpisode()" (respin)="spinRandomEpisode()" />
     </div>
   `
 })
@@ -188,25 +176,41 @@ export class ArchiveView {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly episodesRepo = inject(EpisodesRepository);
+  private readonly seoHead = inject(SeoHeadService);
   protected readonly lang = inject(LanguageStore);
 
   protected readonly topics = TOPIC_FILTERS;
   protected readonly topicIndicator = new SlidingIndicatorController();
   private readonly topicBar = viewChild<ElementRef<HTMLElement>>('topicBar');
-  protected readonly query = signal<string>(this.route.snapshot.queryParamMap.get('q') ?? '');
-  protected readonly selectedTopic = signal<string | null>(null);
-  protected readonly locationFilter = toSignal(
-    this.route.queryParamMap.pipe(map((params) => params.get('location'))),
-    { initialValue: this.route.snapshot.queryParamMap.get('location') }
+  private readonly queryParamMap = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap
+  });
+  protected readonly query = linkedSignal<string>(() => this.queryParamMap().get('q') ?? '');
+  protected readonly selectedTopic = computed(
+    () => findTopicByLabel(this.query(), normalizeSearchText)?.id ?? null
   );
+  protected readonly locationFilter = computed(() => this.queryParamMap().get('location'));
   protected readonly shuffledEpisode = signal<Episode | null>(null);
 
   constructor() {
-    this.route.queryParamMap.subscribe((params) => {
-      const qParam = params.get('q');
-      if (qParam !== null && qParam !== this.query()) {
-        this.query.set(qParam);
-      }
+    effect(() => {
+      const locale = this.lang.locale();
+      const meta = this.lang.t().meta;
+      this.seoHead.setJsonLd({
+        '@context': 'https://schema.org',
+        '@type': 'PodcastSeries',
+        name: meta.siteName,
+        description: meta.homeDescription,
+        inLanguage: locale,
+        url: `https://angularidades.com/${locale}`,
+        webFeed: 'https://angularidades.com/feed.xml',
+        sameAs: [
+          PODCAST_LINKS.youtube,
+          PODCAST_LINKS.spotify,
+          PODCAST_LINKS.apple,
+          PODCAST_LINKS.linkedin
+        ]
+      });
     });
 
     afterNextRender(() => {
@@ -218,29 +222,34 @@ export class ArchiveView {
     buildLocationClusters(this.episodesRepo.all())
   );
 
-  protected readonly filteredEpisodes = computed(() =>
-    filterEpisodes(
-      this.episodesRepo.all(),
-      this.query(),
-      this.locationFilter(),
-      this.selectedTopic()
-    )
+  protected readonly baseFilteredEpisodes = computed(() =>
+    filterEpisodes(this.episodesRepo.all(), this.query(), this.locationFilter())
   );
+
+  protected readonly filteredEpisodes = computed(() => {
+    const picked = this.shuffledEpisode();
+    return picked ? [picked] : this.baseFilteredEpisodes();
+  });
 
   protected onSearchInput(event: Event): void {
     const input = event.target as HTMLInputElement | null;
+    this.shuffledEpisode.set(null);
     this.query.set(input?.value ?? '');
-  }
-
-  protected selectTopic(topicId: string | null): void {
-    this.selectedTopic.set(topicId);
     if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(() => this.syncTopicIndicator());
     }
   }
 
   protected toggleTopic(topicId: string): void {
-    this.selectedTopic.update((current) => (current === topicId ? null : topicId));
+    this.shuffledEpisode.set(null);
+    const topic = TOPIC_FILTERS.find((t) => t.id === topicId);
+    if (!topic) return;
+    if (this.selectedTopic() === topicId) {
+      this.query.set('');
+    } else {
+      const label = this.lang.locale() === 'en' ? topic.labelEn : topic.labelEs;
+      this.query.set(label);
+    }
     if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(() => this.syncTopicIndicator());
     }
@@ -250,26 +259,31 @@ export class ArchiveView {
     this.topicIndicator.syncToActive(this.topicBar()?.nativeElement, 'button[aria-pressed="true"]');
   }
 
-  protected applyLocationFilter(country: string): void {
-    this.updateLocationQueryParam(country);
-    if (typeof document !== 'undefined') {
-      document.getElementById('episodes-section')?.scrollIntoView({ behavior: 'smooth' });
+  protected applyCountryQuery(country: string): void {
+    this.shuffledEpisode.set(null);
+    this.query.set(country);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => this.syncTopicIndicator());
     }
   }
 
   protected clearLocationFilter(): void {
+    this.shuffledEpisode.set(null);
     this.updateLocationQueryParam(null);
   }
 
   protected resetAllFilters(): void {
+    this.shuffledEpisode.set(null);
     this.query.set('');
-    this.selectedTopic.set(null);
     this.updateLocationQueryParam(null);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => this.syncTopicIndicator());
+    }
   }
 
   protected spinRandomEpisode(): void {
     const all = this.episodesRepo.all();
-    const pool = this.filteredEpisodes().length > 0 ? this.filteredEpisodes() : all;
+    const pool = this.baseFilteredEpisodes().length > 0 ? this.baseFilteredEpisodes() : all;
     const currentSlug = this.shuffledEpisode()?.slug;
     this.shuffledEpisode.set(pickRandomEpisode(pool, currentSlug));
   }

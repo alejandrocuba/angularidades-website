@@ -59,6 +59,7 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
     filterByLocation: 'Filtrar episodios',
     closeCard: 'Cerrar ficha',
     episodesCount: 'episodios',
+    clusterLocationsLabel: 'ubicaciones:',
     guestsTitle: 'Invitados desde esta ubicación'
   },
   detail: {
@@ -79,14 +80,15 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
     notFoundBody: 'El número de episodio solicitado no existe en el archivo actual.'
   },
   cli: {
-    eyebrow: 'Herramienta de publicación de episodios',
-    title: 'angularidades-cli',
+    title: 'Angularidades CLI',
     subtitle:
       'La herramienta de línea de comandos que impulsa la planificación, postproducción y publicación de cada episodio de Angularidades.',
     installTitle: 'Instalación rápida',
     commandsTitle: 'Comandos principales',
     workflowTitle: 'Flujo de producción',
-    viewOnGithub: 'Ver repositorio en GitHub',
+    workflowBody:
+      'Todo comienza antes de grabar, generando el guion técnico en 0_planner/script.md a partir del perfil del invitado. Una vez terminada la entrevista, los subtítulos se dividen, se ajustan con vocabulario específico de Angular y se validan al 100%. Finalmente, un solo comando sincroniza los metadatos y la transcripción definitiva en español directamente con YouTube Data API v3.',
+    viewOnGithub: 'Ver en GitHub',
     commands: [
       {
         cmd: 'angularidades scaffold <episode>',
@@ -104,24 +106,9 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
         cmd: 'angularidades completion',
         desc: 'Genera autocompletado dinámico en Zsh para comandos, alias y números de episodio.'
       }
-    ],
-    steps: [
-      {
-        title: '1. Planificación asistida',
-        desc: 'El agente Planner genera el guion técnico en 0_planner/script.md a partir del perfil del invitado.'
-      },
-      {
-        title: '2. Postproducción y subtítulos',
-        desc: 'Los subtítulos se dividen, corrigen con vocabulario técnico de Angular y se validan al 100%.'
-      },
-      {
-        title: '3. Publicación sincronizada',
-        desc: 'Un solo comando sube metadatos y transcripción final en español mediante la YouTube Data API v3.'
-      }
     ]
   },
   sponsorship: {
-    eyebrow: 'Colaboraciones',
     title: 'Patrocina Angularidades',
     subtitle:
       'Llega directamente a desarrolladores senior, arquitectos frontend y líderes técnicos hispanohablantes que construyen productos con Angular cada día.',
@@ -133,6 +120,7 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
       durationLabel: 'Duración técnica promedio'
     },
     formatsTitle: 'Formatos de patrocinio',
+    formatsHint: 'Selecciona un formato para abrir el formulario de contacto.',
     formats: [
       {
         name: 'Mención Pre-Roll',
@@ -165,43 +153,93 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
         ]
       }
     ],
+    form: {
+      titlePrefix: 'Solicitud para',
+      changeFormat: 'Cambiar formato',
+      nameLabel: 'Nombre',
+      namePlaceholder: 'Nombre o empresa',
+      emailLabel: 'Correo electrónico',
+      emailPlaceholder: 'nombre@dominio.com',
+      messageLabel: 'Mensaje',
+      messagePlaceholder: 'Cuéntame sobre tu producto, fechas estimadas y objetivos.',
+      submitLabel: 'Enviar',
+      sendingLabel: 'Enviando...',
+      requiredError: 'Este campo es obligatorio.',
+      emailError: 'Introduce un correo electrónico válido.',
+      successTitle: 'Mensaje enviado',
+      successBody:
+        'Gracias por escribirnos. Recibimos tu mensaje y te responderemos lo antes posible.',
+      mailtoAction: 'Abrir correo con mi solicitud',
+      turnstileError: 'Por favor, completa la verificación antes de enviar.',
+      errorBodyStart: 'No se pudo enviar la solicitud. Intenta de nuevo o ',
+      errorBodyLinkLabel: 'escríbenos por LinkedIn',
+      errorBodyEnd: '.'
+    },
     audienceTitle: 'Audiencia técnica de alto impacto',
     audienceDesc:
-      'Angularidades reúne a Google Developer Experts, maintainers de librerías, tech leads y equipos enterprise de Latinoamérica, España y Estados Unidos.',
-    ctaTitle: 'Hablemos de tu próximo lanzamiento',
-    ctaDesc:
-      'Escríbeme con tus objetivos y fechas clave para armar una propuesta a medida para tu equipo.',
-    ctaLinkedin: 'Conectar en LinkedIn'
+      'Angularidades reúne a Google Developer Experts, maintainers de librerías, tech leads y equipos enterprise de Latinoamérica, España y Estados Unidos.'
   },
   about: {
-    eyebrow: 'El podcast',
     title: 'Acerca de Angularidades',
-    subtitle:
-      'Un espacio abierto para conversar sin prisa sobre ingeniería frontend, arquitectura y comunidad Angular en español.',
-    originEyebrow: 'El origen',
     originTitle: 'Cómo empezó todo',
-    originBodyStart:
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit, desde nuestro primer episodio del ',
-    originBodyAfterLink:
-      '. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+    originP1Start: 'A principios de 2023, mientras ejercía como coorganizador del ',
+    originMeetupLabel: 'Angular Community Meetup',
+    originMeetupUrl: 'https://www.meetup.com/angularcommunity/',
+    originP1End:
+      ', Alejandro Cuba Ruiz preparó un crucigrama titulado "Angularidades" como actividad de respaldo para sus eventos.',
+    originP2Start:
+      'A finales de julio de ese año decidió usar ese mismo nombre para un podcast que cubriera un espacio pendiente en la comunidad hispanohablante de Angular. El primer episodio se publicó el ',
+    originP2End:
+      ', invitando en las cinco primeras entregas a los otros organizadores hispanohablantes del Angular Community Meetup.',
+    originTodayTitle: 'El proyecto hoy en día',
+    originP3:
+      'Desde entonces, el proyecto ha reunido a decenas de referentes del ecosistema Angular desde múltiples lugares del mundo. Algunos episodios incluso se han grabado presencialmente en estudio gracias al apoyo de Google y de ng-conf, consolidando al podcast como uno de los espacios donde convergen las voces en torno al framework de Angular.',
+    collaborateIntroStart:
+      'Si quieres participar como invitado en un episodio, colaborar con el proyecto o ',
+    collaborateSponsorLink: 'apoyar el podcast como patrocinador',
+    collaborateIntroEnd: ', contáctanos:',
+    collaborateButton: 'Enviar mensaje',
+    collaborateFormTitle: 'Colaborar o participar como invitado',
+    collaborateFormPlaceholder:
+      'Cuéntanos tu idea, tema propuesto o cómo te gustaría colaborar con el podcast.',
+    collaborateLinkedin: 'Conectar en LinkedIn',
+    storyImageAlt:
+      'Teclado MIDI blanco usado para componer la música de intro y outro de Angularidades en GarageBand',
+    storyImageCaption:
+      'Teclado con el que Alejandro compuso la música original del intro y outro del podcast en GarageBand.',
     hostTitle: 'Detrás del micrófono',
-    hostRole: 'Principal Frontend Engineer, Google Developer Expert en Angular y ng-Champion',
     hostBio:
-      'Ingeniero frontend con base en Miami Beach, especializado en arquitectura web moderna y optimización de rendimiento. Además de conducir Angularidades, es speaker internacional, mentor técnico y escritor de ciencia ficción.',
-    hostWebsiteLabel: 'Sitio web personal',
-    productionEyebrow: 'Detrás de escena',
-    productionTitle: 'Cómo se produce',
+      'Host de Angularidades, ingeniero principal frontend y Google Developer Expert. Vive en Miami Beach y está especializado en arquitectura web moderna y optimización de rendimiento web.',
+    hostImageAlt: 'Retrato de Alejandro Cuba Ruiz al aire libre',
+    hostWebsiteLabel: 'alejandrocuba.com',
+    productionTitle: 'Detrás de la escena',
     productionDesc:
-      'Las herramientas de grabación, hardware y flujo editorial que sostienen cada episodio de Angularidades y este sitio.',
+      'Herramientas de grabación y flujo editorial utilizados en cada episodio de Angularidades.',
     productionItems: [
-      { name: 'Riverside', role: 'Grabación remota en alta calidad y producción en línea.' },
-      { name: 'Insta360', role: 'Cámara principal para captura de video en cada episodio.' },
-      { name: 'Audio-Technica', role: 'Micrófono para una voz limpia y consistente.' },
-      { name: 'Notion', role: 'Base de datos editorial, planificación e historial de invitados.' },
       {
-        name: 'angularidades-cli',
-        role: 'Gestión de contenido, estructuración en YouTube y publicación automatizada desde ',
-        cliLinkLabel: 'la sección de CLI'
+        name: 'Riverside',
+        role: 'Grabación remota en alta calidad y producción en línea.',
+        href: 'https://riverside.fm/'
+      },
+      {
+        name: 'Insta360 Link 2C',
+        role: 'Cámara principal para captura de video en cada episodio.',
+        href: 'https://www.insta360.com/product/insta360-link2'
+      },
+      {
+        name: 'Audio-Technica ATR2500x',
+        role: 'Micrófono para una voz limpia y consistente.',
+        href: 'https://www.audio-technica.com/en-us/atr2500x-usb'
+      },
+      {
+        name: 'Notion',
+        role: 'Base de datos editorial, planificación e historial de invitados.',
+        href: 'https://www.notion.so/'
+      },
+      {
+        name: 'Angularidades CLI',
+        role: 'Gestión de contenido, estructuración en YouTube y publicación automatizada.',
+        route: 'cli'
       }
     ]
   },
@@ -211,10 +249,10 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
   },
   starfield: {
     staticLabel: 'Fondo estelar estático',
-    reducedMotion: 'Movimiento reducido activo',
-    batterySaver: 'Batería por debajo del 8%',
-    dataSaver: 'Ahorro de datos activo',
-    slowConnection: 'Conexión lenta detectada',
+    reducedMotion: 'Fondo de estrellas pausado por tu preferencia de movimiento',
+    batterySaver: 'Fondo de estrellas pausado para ahorrar batería',
+    dataSaver: 'Fondo de estrellas pausado por ahorro de datos',
+    slowConnection: 'Fondo de estrellas pausado por conexión lenta',
     igniteAction: 'Activar',
     dismissLabel: 'Cerrar aviso'
   }

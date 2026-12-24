@@ -1,14 +1,20 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
-  linkedSignal
+  linkedSignal,
+  viewChild
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { buildYoutubeEmbedUrl, buildYoutubeThumbnailUrl } from '../../data/episodes';
 import { BrandIcon } from '../icons/brand-icons';
+
+type ThumbnailVariant = 'maxresdefault' | 'sddefault' | 'hqdefault';
+const THUMBNAIL_CASCADE: readonly ThumbnailVariant[] = ['maxresdefault', 'sddefault', 'hqdefault'];
 
 @Component({
   selector: 'app-youtube-facade',
@@ -34,8 +40,10 @@ import { BrandIcon } from '../icons/brand-icons';
         >
           @if (thumbnailUrl(); as thumb) {
             <img
+              #thumbImg
               [src]="thumb"
-              (error)="onThumbnailError()"
+              (load)="onThumbnailLoad($event)"
+              (error)="advanceThumbnail()"
               [alt]="title()"
               width="1280"
               height="720"
@@ -53,6 +61,7 @@ import { BrandIcon } from '../icons/brand-icons';
 })
 export class YoutubeFacade {
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly thumbImg = viewChild<ElementRef<HTMLImageElement>>('thumbImg');
 
   readonly videoId = input.required<string>();
   readonly title = input.required<string>();
@@ -62,13 +71,13 @@ export class YoutubeFacade {
     source: this.videoId,
     computation: () => false
   });
-  private readonly useFallbackThumb = linkedSignal({
+  private readonly variantIndex = linkedSignal({
     source: this.videoId,
-    computation: () => false
+    computation: () => 0
   });
 
   protected readonly thumbnailUrl = computed(() => {
-    const variant = this.useFallbackThumb() ? 'hqdefault' : 'maxresdefault';
+    const variant = THUMBNAIL_CASCADE[this.variantIndex()] ?? 'hqdefault';
     return buildYoutubeThumbnailUrl(this.videoId(), variant);
   });
 
@@ -77,11 +86,27 @@ export class YoutubeFacade {
     return url ? this.sanitizer.bypassSecurityTrustResourceUrl(url) : null;
   });
 
+  constructor() {
+    afterNextRender(() => {
+      const img = this.thumbImg()?.nativeElement;
+      if (img?.complete && img.naturalWidth <= 120) {
+        this.advanceThumbnail();
+      }
+    });
+  }
+
   protected activate(): void {
     this.isLoaded.set(true);
   }
 
-  protected onThumbnailError(): void {
-    this.useFallbackThumb.set(true);
+  protected onThumbnailLoad(event: Event): void {
+    const img = event.target as HTMLImageElement | null;
+    if (img && img.naturalWidth <= 120) {
+      this.advanceThumbnail();
+    }
+  }
+
+  protected advanceThumbnail(): void {
+    this.variantIndex.update((i) => Math.min(i + 1, THUMBNAIL_CASCADE.length - 1));
   }
 }
