@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { BrandIcon } from '../icons/brand-icons';
 
-export interface AdvisoryItem {
+export interface NotificationItem {
   id: string;
   message: string;
   actionLabel: string;
@@ -19,11 +19,11 @@ export interface AdvisoryItem {
 }
 
 @Injectable({ providedIn: 'root' })
-export class AdvisoryCenter {
-  private readonly _items = signal<AdvisoryItem[]>([]);
+export class NotificationCenter {
+  private readonly _items = signal<NotificationItem[]>([]);
   readonly items = this._items.asReadonly();
 
-  show(item: AdvisoryItem): void {
+  show(item: NotificationItem): void {
     this._items.update((list) => {
       const exists = list.some((i) => i.id === item.id);
       return exists ? list.map((i) => (i.id === item.id ? item : i)) : [...list, item];
@@ -36,12 +36,12 @@ export class AdvisoryCenter {
 }
 
 @Component({
-  selector: 'app-advisory-pill',
+  selector: 'app-notification',
   imports: [BrandIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
-      class="advisory-pill"
+      class="notification-toast"
       role="status"
       aria-live="polite"
       aria-atomic="true"
@@ -62,7 +62,7 @@ export class AdvisoryCenter {
     </div>
   `
 })
-export class AdvisoryPill {
+export class NotificationToast {
   readonly message = input.required<string>();
   readonly actionLabel = input.required<string>();
   readonly dismissLabel = input.required<string>();

@@ -15,7 +15,7 @@
 
 - [tokens.css](src/styles/tokens.css): Single source for colors (`--bg-*`, `--surface-*`, `--ink-*`, `--brand-*`, `--accent-*`, `--border-*`, `--focus-ring`, `--status-live`, `--globe-*`), fonts (`--font-sans`, `--font-mono`), and motion/layout (`--indicator-thickness`, `--ease-out-expo`, `--duration-*`, `--max-w`).
 - `src/styles.css`: Tailwind `@theme inline` bridge, base typography/focus/skip-link, `.obsidian-panel`, `.reveal-on-scroll`.
-- [nebula.css](src/styles/nebula.css): Fixed nebula backdrop, starfield canvas fade, `.advisory-stack` / `.advisory-pill`.
+- [nebula.css](src/styles/nebula.css): Fixed nebula backdrop, starfield canvas fade, `.notification-stack` / `.notification-toast`.
 - [overlays.css](src/styles/overlays.css): `.site-header`, `.nav-link`, `.indicator-action`, `.sliding-indicator`, `.btn-primary`, `.btn-secondary`, `[popover]`, `.app-popover`, `.mobile-menu-popover`, globe expand keyframes.
 - [episodes.css](src/styles/episodes.css): `.episode-feed-viewport` scroll mask, `.episode-row` reveal, `.tabular-meta`, `.youtube-facade`.
 

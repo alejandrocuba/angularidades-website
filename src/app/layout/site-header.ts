@@ -31,15 +31,33 @@ interface NavItem {
       <div class="header-inner">
         <a
           [routerLink]="lang.routeFor('home')"
-          class="flex min-h-11 items-center gap-2.5 rounded-lg py-1 pe-2 text-[var(--ink-primary)] no-underline"
+          class="group flex min-h-11 items-center gap-2.5 rounded-lg py-1 pe-2 text-[var(--ink-primary)] no-underline"
         >
-          <img
-            src="/assets/brand/icon-mark-orange.svg"
-            alt=""
+          <svg
             width="32"
             height="22"
-            class="h-6 w-auto"
-          />
+            viewBox="246 39 313 215"
+            fill="none"
+            aria-hidden="true"
+            class="h-6 w-auto text-[var(--brand-orange)] transition-colors duration-150 group-hover:text-[var(--brand-orange-hover)] group-focus-visible:text-[var(--brand-orange-hover)]"
+          >
+            <path
+              d="M292.674 254L404.758 39H263.298C253.749 39 246.008 46.7409 246.008 56.2898V236.71C246.008 246.259 253.749 254 263.298 254H292.674Z"
+              fill="currentColor"
+            />
+            <path
+              d="M361.479 231.039L349.758 254H461.424L456.841 231.039H361.479Z"
+              fill="currentColor"
+            />
+            <path
+              d="M432.306 93.0612L385.277 184.699H448.923L435.012 93.5018C434.801 92.1199 432.944 91.8176 432.306 93.0612Z"
+              fill="currentColor"
+            />
+            <path
+              d="M513.507 254L476.84 39H541.217C550.766 39 558.507 46.7409 558.507 56.2898V236.71C558.507 246.259 550.766 254 541.217 254H513.507Z"
+              fill="currentColor"
+            />
+          </svg>
           <img
             src="/assets/brand/logo-wordmark-white.svg"
             alt="Angularidades"

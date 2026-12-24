@@ -106,39 +106,32 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
   sponsorship: {
     title: 'Patrocina Angularidades',
     subtitle:
-      'Llega directamente a desarrolladores senior, arquitectos frontend y líderes técnicos hispanohablantes que construyen productos con Angular cada día.',
-    metrics: {
-      episodesLabel: 'Episodios publicados',
-      viewsRange: '150-1.2K',
-      viewsLabel: 'Vistas promedio en YouTube',
-      durationRange: '45-60m',
-      durationLabel: 'Duración técnica promedio'
-    },
-    formatsTitle: 'Formatos de patrocinio',
+      'Conecta con desarrolladores web, arquitectos frontend y líderes técnicos hispanohablantes en América, Europa y Asia que construyen productos y deciden sobre stack y tooling con IA y el framework de Angular.',
+    formatsTitle: 'Formatos de sponsorship',
     formatsHint: 'Selecciona un formato para abrir el formulario de contacto.',
     formats: [
       {
-        name: 'Mención Pre-Roll',
-        tag: '30 segundos al inicio',
-        desc: 'Presentación directa del sponsor antes de arrancar la conversación técnica del episodio.',
+        name: 'Banner en episodio',
+        tag: 'Presencia visual',
+        desc: 'Tu marca visible en momentos clave del episodio mediante un banner integrado en pantalla.',
         points: [
-          'Lectura natural por el host en YouTube y audio',
-          'Enlace destacado en las notas del episodio y descripción',
-          'Ideal para lanzamientos, eventos y herramientas dev'
+          'Banner en puntos relevantes del episodio en YouTube',
+          'Enlace destacado en la descripción y en la ficha del episodio',
+          'Ideal para productos dev, eventos y lanzamientos'
         ]
       },
       {
-        name: 'Bloque Mid-Roll',
+        name: 'Bloque mid-roll',
         tag: '60 a 90 segundos',
         desc: 'Espacio editorial en el punto de mayor retención para explicar el caso de uso real de tu producto.',
         points: [
           'Integración contextual con la temática técnica',
           'Mención en ficha web, YouTube, Spotify y Apple Podcasts',
-          'Código de seguimiento o UTM dedicado'
+          'Código de seguimiento / UTM dedicado'
         ]
       },
       {
-        name: 'Episodio Dedicado',
+        name: 'Episodio dedicado',
         tag: 'Conversación completa',
         desc: 'Un episodio técnico profundo junto a tu equipo de ingeniería explorando arquitectura, tooling o casos reales.',
         points: [
@@ -169,10 +162,7 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
       errorBodyStart: 'No se pudo enviar la solicitud. Intenta de nuevo o ',
       errorBodyLinkLabel: 'escríbenos por LinkedIn',
       errorBodyEnd: '.'
-    },
-    audienceTitle: 'Audiencia técnica de alto impacto',
-    audienceDesc:
-      'Angularidades reúne a Google Developer Experts, maintainers de librerías, tech leads y equipos enterprise de Latinoamérica, España y Estados Unidos.'
+    }
   },
   about: {
     title: 'Acerca de Angularidades',
@@ -183,7 +173,7 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
     originP1End:
       ', Alejandro Cuba Ruiz preparó un crucigrama titulado "Angularidades" como actividad de respaldo para sus eventos.',
     originP2:
-      'A finales de julio de ese año se decidió dar vida a ese nombre como podcast para abrir un espacio que faltaba en la comunidad hispanohablante de Angular. En agosto comenzaron a salir al aire los cinco primeros episodios, que contaron con la presencia de los demás organizadores del Angular Community Meetup que hablaban español.',
+      'A finales de julio de ese año se decidió dar vida a ese nombre como podcast para abrir un espacio que faltaba en la comunidad hispanohablante de Angular. En agosto comenzaron a salir al aire los cinco primeros episodios, con el apoyo de los demás organizadores del Angular Community Meetup que aceptaron sumarse como primeros invitados.',
     originTodayTitle: 'El proyecto hoy en día',
     originP3:
       'Desde entonces, el proyecto ha reunido a decenas de referentes del ecosistema Angular desde múltiples lugares del mundo. Algunos episodios incluso se han grabado presencialmente en estudio gracias al apoyo de Google y de ng-conf, consolidando al podcast como uno de los espacios donde convergen las voces en torno al framework de Angular.',

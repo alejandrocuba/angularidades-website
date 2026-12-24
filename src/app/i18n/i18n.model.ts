@@ -85,13 +85,6 @@ export interface TranslationDictionary {
   sponsorship: {
     title: string;
     subtitle: string;
-    metrics: {
-      episodesLabel: string;
-      viewsRange: string;
-      viewsLabel: string;
-      durationRange: string;
-      durationLabel: string;
-    };
     formatsTitle: string;
     formatsHint: string;
     formats: {
@@ -121,8 +114,6 @@ export interface TranslationDictionary {
       errorBodyLinkLabel: string;
       errorBodyEnd: string;
     };
-    audienceTitle: string;
-    audienceDesc: string;
   };
   about: {
     title: string;

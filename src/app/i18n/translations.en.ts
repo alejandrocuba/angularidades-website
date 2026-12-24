@@ -106,39 +106,32 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
   sponsorship: {
     title: 'Sponsor Angularidades',
     subtitle:
-      'Connect directly with senior frontend engineers, architects, and Spanish-speaking tech leads building with Angular every day.',
-    metrics: {
-      episodesLabel: 'Published episodes',
-      viewsRange: '150-1.2K',
-      viewsLabel: 'Avg. YouTube views per episode',
-      durationRange: '45-60m',
-      durationLabel: 'Avg. deep-dive length'
-    },
+      'Connect with web developers, frontend architects, and Spanish-speaking tech leads across the Americas, Europe, and Asia building products and making stack and tooling decisions with AI and the Angular framework.',
     formatsTitle: 'Sponsorship Formats',
     formatsHint: 'Select a format to open the contact form.',
     formats: [
       {
-        name: 'Pre-Roll Mention',
-        tag: '30 seconds at intro',
-        desc: 'Direct host-read introduction right before the technical conversation begins.',
+        name: 'In-episode banner',
+        tag: 'Visual placement',
+        desc: 'Your brand featured at key moments of the episode with an on-screen banner.',
         points: [
-          'Host-read delivery on YouTube and audio feeds',
-          'Featured link in episode notes and YouTube description',
-          'Great for launches, conferences, and dev tools'
+          'Banner placement during relevant moments on YouTube',
+          'Featured link in the YouTube description and episode page',
+          'Ideal for dev tools, events, and launches'
         ]
       },
       {
-        name: 'Mid-Roll Feature',
+        name: 'Mid-roll feature',
         tag: '60 to 90 seconds',
         desc: 'Focused mid-episode segment at peak listener retention explaining your real-world developer use case.',
         points: [
           'Contextual integration aligned with the technical topic',
           'Placement across web archive, YouTube, Spotify, and Apple',
-          'Dedicated tracking link or UTM attribution'
+          'Dedicated tracking link / UTM attribution'
         ]
       },
       {
-        name: 'Dedicated Episode',
+        name: 'Dedicated episode',
         tag: 'Full deep-dive',
         desc: 'An authentic engineering conversation with your team covering architecture, tooling, or production lessons.',
         points: [
@@ -169,10 +162,7 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
       errorBodyStart: 'Could not send your inquiry. Please try again or ',
       errorBodyLinkLabel: 'reach out on LinkedIn',
       errorBodyEnd: '.'
-    },
-    audienceTitle: 'High-Signal Engineering Audience',
-    audienceDesc:
-      'Angularidades brings together Google Developer Experts, library authors, tech leads, and enterprise teams across Latin America, Spain, and the US.'
+    }
   },
   about: {
     title: 'About Angularidades',
@@ -183,7 +173,7 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
     originP1End:
       ', Alejandro Cuba Ruiz created a crossword puzzle titled "Angularidades" as a backup activity for its events.',
     originP2:
-      'In late July of that year, that name came to life as a podcast to fill an open space in the Spanish-speaking Angular community. In August, the first five episodes began airing, featuring the other Spanish-speaking organizers of Angular Community Meetup.',
+      'In late July of that year, that name came to life as a podcast to fill an open space in the Spanish-speaking Angular community. In August, the first five episodes began airing, with the support of the other organizers of Angular Community Meetup who accepted the invitation to join as the very first guests.',
     originTodayTitle: 'The show today',
     originP3:
       'Since then, the show has brought together dozens of leading voices in the Angular ecosystem from around the world. Some episodes have even been recorded in person at studios thanks to the support of Google and ng-conf, establishing the podcast as a dedicated space for voices around the Angular framework.',
