@@ -122,7 +122,9 @@ export interface TranslationDictionary {
       successBody: string;
       mailtoAction: string;
       turnstileError: string;
-      errorBody: string;
+      errorBodyStart: string;
+      errorBodyLinkLabel: string;
+      errorBodyEnd: string;
     };
     audienceTitle: string;
     audienceDesc: string;

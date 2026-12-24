@@ -171,7 +171,9 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
         'Thank you for reaching out. We received your message and will get back to you shortly.',
       mailtoAction: 'Open email with my inquiry',
       turnstileError: 'Please complete the verification check before sending.',
-      errorBody: 'Could not send your inquiry. Please try again or reach out on LinkedIn.'
+      errorBodyStart: 'Could not send your inquiry. Please try again or ',
+      errorBodyLinkLabel: 'reach out on LinkedIn',
+      errorBodyEnd: '.'
     },
     audienceTitle: 'High-Signal Engineering Audience',
     audienceDesc:

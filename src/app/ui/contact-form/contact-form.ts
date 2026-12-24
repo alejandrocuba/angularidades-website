@@ -12,6 +12,7 @@ import {
   viewChild
 } from '@angular/core';
 import { email, form, FormField, required, submit } from '@angular/forms/signals';
+import { PODCAST_LINKS } from '../../data/podcast-meta';
 import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../icons/brand-icons';
 
@@ -188,9 +189,24 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
             <div #turnstileContainer class="sm:col-span-2"></div>
           }
 
-          @if (submitError()) {
+          @if (submitError(); as errorKind) {
             <p role="alert" class="m-0 text-sm text-[var(--brand-orange)] sm:col-span-2">
-              {{ submitError() }}
+              @if (errorKind === 'turnstile') {
+                {{ lang.t().sponsorship.form.turnstileError }}
+              } @else {
+                {{ lang.t().sponsorship.form.errorBodyStart
+                }}<a
+                  [href]="linkedinUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="indicator-action inline-flex items-center gap-0.5 whitespace-nowrap align-baseline"
+                  ><span>{{ lang.t().sponsorship.form.errorBodyLinkLabel }}</span
+                  ><app-icon
+                    name="arrow-up-right"
+                    [size]="13"
+                    class="shrink-0 text-[var(--ink-muted)]" /></a
+                >{{ lang.t().sponsorship.form.errorBodyEnd }}
+              }
             </p>
           }
 
@@ -228,9 +244,10 @@ export class ContactForm {
   private turnstileToken = '';
 
   protected readonly hasEndpoint = Boolean(CONTACT_ENDPOINT);
+  protected readonly linkedinUrl = PODCAST_LINKS.linkedin;
   protected readonly submitted = signal(false);
   protected readonly isSubmitting = signal(false);
-  protected readonly submitError = signal<string | null>(null);
+  protected readonly submitError = signal<'turnstile' | 'network' | null>(null);
 
   protected readonly contactModel = signal({
     name: '',
@@ -318,7 +335,7 @@ export class ContactForm {
       }
 
       if (!this.turnstileToken) {
-        this.submitError.set(this.lang.t().sponsorship.form.turnstileError);
+        this.submitError.set('turnstile');
         return;
       }
 
@@ -339,7 +356,7 @@ export class ContactForm {
         if (!res.ok) throw new Error('Request failed');
         this.submitted.set(true);
       } catch {
-        this.submitError.set(this.lang.t().sponsorship.form.errorBody);
+        this.submitError.set('network');
       } finally {
         this.isSubmitting.set(false);
         this.resetTurnstile();
