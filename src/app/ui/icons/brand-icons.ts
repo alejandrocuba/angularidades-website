@@ -17,7 +17,8 @@ export type IconName =
   | 'check'
   | 'linkedin'
   | 'mail'
-  | 'send';
+  | 'send'
+  | 'spinner';
 
 @Component({
   selector: 'app-icon',
@@ -282,6 +283,21 @@ export type IconName =
             d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z"
           />
           <path d="M6 12h16" />
+        </svg>
+      }
+      @case ('spinner') {
+        <svg
+          [attr.width]="size()"
+          [attr.height]="size()"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" opacity="0.25" />
+          <path d="M21 12a9 9 0 0 0-9-9" />
         </svg>
       }
     }

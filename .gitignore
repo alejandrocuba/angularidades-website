@@ -12,6 +12,7 @@ out/
 .nuxt/
 .cache/
 .parcel-cache/
+.wrangler/
 
 # Logs
 *.log
