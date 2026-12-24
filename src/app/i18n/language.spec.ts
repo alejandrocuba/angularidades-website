@@ -51,14 +51,16 @@ describe('LanguageStore', () => {
     expect(detectLocaleFromPath('/')).toBeNull();
   });
 
-  it('detects preferred browser locale and defaults to en when unavailable', () => {
+  it('defaults to es without auto-switching and respects explicit saved preference', () => {
     window.localStorage.removeItem('lang');
-    const langSpy = vi.spyOn(navigator, 'language', 'get').mockReturnValue('');
-    const langsSpy = vi.spyOn(navigator, 'languages', 'get').mockReturnValue([]);
-    expect(store.detectPreferredLocale()).toBe('en');
+    const langSpy = vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-US');
+    const langsSpy = vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en-US']);
+    expect(store.detectPreferredLocale()).toBe('es');
+    expect(store.isBrowserEnglish()).toBe(true);
 
     langsSpy.mockReturnValue(['es-ES']);
     expect(store.detectPreferredLocale()).toBe('es');
+    expect(store.isBrowserEnglish()).toBe(false);
 
     window.localStorage.setItem('lang', 'en');
     expect(store.detectPreferredLocale()).toBe('en');

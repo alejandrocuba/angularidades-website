@@ -30,7 +30,7 @@ const INSTALL_LINES = [
         </p>
 
         <div class="mt-6">
-          <a [href]="links.cliRepo" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+          <a [href]="links.cliRepo" target="_blank" rel="noopener noreferrer" class="btn-primary">
             <app-icon name="github" [size]="17" />
             <span>{{ lang.t().cli.viewOnGithub }}</span>
             <app-icon name="arrow-up-right" [size]="16" />

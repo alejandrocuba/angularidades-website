@@ -1,16 +1,14 @@
 import { IMAGE_LOADER, ImageLoaderConfig, NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { EpisodesRepository } from '../../data/episodes';
 import { HOST_PROFILE, PODCAST_LINKS } from '../../data/podcast-meta';
 import { LanguageStore } from '../../i18n/language';
 import { ContactForm } from '../../ui/contact-form/contact-form';
 import { BrandIcon } from '../../ui/icons/brand-icons';
-import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
 
 @Component({
   selector: 'app-about-view',
-  imports: [RouterLink, BrandIcon, EpisodeDatePipe, ContactForm, NgOptimizedImage],
+  imports: [RouterLink, BrandIcon, ContactForm, NgOptimizedImage],
   providers: [
     {
       provide: IMAGE_LOADER,
@@ -53,17 +51,7 @@ import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
         </p>
 
         <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
-          {{ lang.t().about.originP2Start }}
-          @if (firstEpisode; as first) {
-            <a
-              [routerLink]="lang.routeFor('episode', first.slug)"
-              class="indicator-action indicator-action--inline"
-              ><time [attr.datetime]="first.publishedAt">{{
-                first.publishedAt | episodeDate: lang.locale()
-              }}</time></a
-            >
-          }
-          {{ lang.t().about.originP2End }}
+          {{ lang.t().about.originP2 }}
         </p>
 
         <figure class="mx-0 mt-10 mb-0">
@@ -92,6 +80,32 @@ import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
         </p>
 
         <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+          {{ lang.t().about.followUpdatesStart
+          }}<a
+            [href]="links.youtube"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="indicator-action inline-flex items-center gap-1 whitespace-nowrap align-baseline"
+            ><span>{{ lang.t().about.followYoutubeLabel }}</span
+            ><app-icon
+              name="arrow-up-right"
+              [size]="14"
+              class="shrink-0 text-[var(--ink-muted)]" /></a
+          >{{ lang.t().about.followUpdatesMiddle
+          }}<a
+            [href]="links.linkedin"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="indicator-action inline-flex items-center gap-1 whitespace-nowrap align-baseline"
+            ><span>{{ lang.t().about.followLinkedinLabel }}</span
+            ><app-icon
+              name="arrow-up-right"
+              [size]="14"
+              class="shrink-0 text-[var(--ink-muted)]" /></a
+          >{{ lang.t().about.followUpdatesEnd }}
+        </p>
+
+        <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
           {{ lang.t().about.collaborateIntroStart }}
           <a
             [routerLink]="lang.routeFor('sponsorship')"
@@ -110,17 +124,6 @@ import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
             <app-icon name="mail" [size]="16" />
             <span>{{ lang.t().about.collaborateButton }}</span>
           </button>
-
-          <a
-            [href]="links.linkedin"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-secondary"
-          >
-            <app-icon name="linkedin" [size]="16" />
-            <span>{{ lang.t().about.collaborateLinkedin }}</span>
-            <app-icon name="arrow-up-right" [size]="16" />
-          </a>
         </div>
 
         @if (showContactForm()) {
@@ -146,23 +149,24 @@ import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
           {{ lang.t().about.productionDesc }}
         </p>
 
-        <ul
-          class="obsidian-panel mt-6 mb-0 list-none divide-y divide-[var(--border-hairline)] overflow-hidden p-0"
-          role="list"
+        <dl
+          class="obsidian-panel mt-6 mb-0 divide-y divide-[var(--border-hairline)] overflow-hidden"
         >
           @for (item of lang.t().about.productionItems; track item.name) {
-            <li
-              class="grid grid-cols-1 gap-1.5 px-6 py-5 transition-colors duration-150 hover:bg-[var(--surface-hover)] sm:grid-cols-[15rem_minmax(0,1fr)] sm:items-baseline sm:gap-6"
+            <div
+              class="grid grid-cols-1 gap-1.5 px-6 py-5 transition-colors duration-150 hover:bg-[var(--surface-hover)] sm:grid-cols-[18rem_minmax(0,1fr)] sm:items-baseline sm:gap-6"
             >
-              <p class="m-0 text-base font-bold text-[var(--ink-pure)] sm:text-lg">
+              <dt class="m-0 text-base font-bold text-[var(--ink-pure)] sm:text-lg">
                 @if (item.href; as href) {
                   <a
                     [href]="href"
                     target="_blank"
-                    rel="noopener noreferrer"
+                    [attr.rel]="
+                      item.affiliate ? 'noopener noreferrer sponsored' : 'noopener noreferrer'
+                    "
                     class="indicator-action inline-flex items-center gap-1"
                   >
-                    <span>{{ item.name }}</span>
+                    <span>{{ item.affiliate ? '*' : '' }}{{ item.name }}</span>
                     <app-icon name="arrow-up-right" [size]="14" class="text-[var(--ink-muted)]" />
                   </a>
                 } @else if (item.route; as route) {
@@ -172,13 +176,16 @@ import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
                 } @else {
                   {{ item.name }}
                 }
-              </p>
-              <p class="m-0 text-base leading-[1.6] text-[var(--ink-secondary)]">
+              </dt>
+              <dd class="m-0 text-base leading-[1.6] text-[var(--ink-secondary)]">
                 {{ item.role }}
-              </p>
-            </li>
+              </dd>
+            </div>
           }
-        </ul>
+        </dl>
+        <p class="mt-3 mb-0 text-sm text-[var(--ink-muted)]">
+          {{ lang.t().about.productionAffiliateNote }}
+        </p>
       </section>
 
       <!-- Behind the Mic (Host Portrait & Narrative Bio) -->
@@ -227,11 +234,9 @@ import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
   `
 })
 export class AboutView {
-  private readonly episodesRepo = inject(EpisodesRepository);
   protected readonly lang = inject(LanguageStore);
   protected readonly host = HOST_PROFILE;
   protected readonly links = PODCAST_LINKS;
-  protected readonly firstEpisode = this.episodesRepo.firstEpisode();
   protected readonly showContactForm = signal(false);
 
   protected toggleContactForm(): void {

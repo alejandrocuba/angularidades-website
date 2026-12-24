@@ -65,7 +65,7 @@ import { SponsorshipMetrics } from './sponsorship-metrics';
               >
                 <div class="flex flex-col gap-1">
                   <span
-                    class="block ps-10 text-xs font-bold uppercase tracking-[0.14em] text-[var(--brand-orange)]"
+                    class="block ps-10 text-sm font-bold uppercase tracking-[0.14em] text-[var(--brand-orange)]"
                   >
                     {{ format.tag }}
                   </span>

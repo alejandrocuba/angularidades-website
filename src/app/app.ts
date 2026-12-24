@@ -6,13 +6,30 @@ import { SiteHeader } from './layout/site-header';
 import { SiteFooter } from './layout/site-footer';
 import { SeoHeadService } from './layout/seo-head';
 import { LanguageStore } from './i18n/language';
+import { LanguagePrompt } from './i18n/language-prompt';
+import { AdvisoryCenter, AdvisoryPill } from './ui/advisory-pill/advisory-pill';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, StarfieldHost, SiteHeader, SiteFooter],
+  imports: [RouterOutlet, StarfieldHost, SiteHeader, SiteFooter, LanguagePrompt, AdvisoryPill],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-starfield />
+    <app-language-prompt />
+    @if (advisory.items().length > 0) {
+      <div class="advisory-stack">
+        @for (item of advisory.items(); track item.id) {
+          <app-advisory-pill
+            [message]="item.message"
+            [actionLabel]="item.actionLabel"
+            [dismissLabel]="item.dismissLabel"
+            [lang]="item.lang ?? ''"
+            (action)="item.onAction()"
+            (dismiss)="item.onDismiss()"
+          />
+        }
+      </div>
+    }
     <div class="app-shell-layer">
       <a class="skip-link" href="#main-content">{{ lang.t().nav.skipToContent }}</a>
       <app-site-header />
@@ -26,6 +43,7 @@ import { LanguageStore } from './i18n/language';
 export class App {
   private readonly router = inject(Router);
   private readonly seoHead = inject(SeoHeadService);
+  protected readonly advisory = inject(AdvisoryCenter);
   protected readonly lang = inject(LanguageStore);
   private readonly routerEvent = toSignal(this.router.events, { initialValue: null });
 

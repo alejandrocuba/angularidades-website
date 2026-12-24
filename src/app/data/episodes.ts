@@ -165,17 +165,6 @@ export function filterEpisodes(
   });
 }
 
-export function pickRandomEpisode(
-  episodes: readonly Episode[],
-  excludeSlug?: string
-): Episode | null {
-  if (episodes.length === 0) return null;
-  if (episodes.length === 1) return episodes[0];
-  const pool = excludeSlug ? episodes.filter((ep) => ep.slug !== excludeSlug) : episodes;
-  const source = pool.length > 0 ? pool : episodes;
-  return source[Math.floor(Math.random() * source.length)];
-}
-
 export function buildLocationClusters(episodes: readonly Episode[]): GlobeLocationCluster[] {
   const map = new Map<string, GlobeLocationCluster>();
 

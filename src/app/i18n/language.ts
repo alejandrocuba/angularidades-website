@@ -37,6 +37,22 @@ export class LanguageStore {
     return this.detectPreferredLocale();
   }
 
+  hasExplicitPreference(): boolean {
+    if (!this.isBrowser) return false;
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      return saved === 'es' || saved === 'en';
+    } catch {
+      return false;
+    }
+  }
+
+  isBrowserEnglish(): boolean {
+    if (!this.isBrowser || typeof navigator === 'undefined') return false;
+    const navLang = (navigator.languages?.[0] ?? navigator.language ?? '').toLowerCase();
+    return navLang.startsWith('en');
+  }
+
   detectPreferredLocale(): Locale {
     if (!this.isBrowser) return 'es';
     try {
@@ -45,10 +61,7 @@ export class LanguageStore {
     } catch {
       // Ignore storage access errors
     }
-    const navLang = (
-      typeof navigator !== 'undefined' ? (navigator.languages?.[0] ?? navigator.language ?? '') : ''
-    ).toLowerCase();
-    return navLang.startsWith('es') ? 'es' : 'en';
+    return 'es';
   }
 
   setLocale(next: Locale, persist = false): void {

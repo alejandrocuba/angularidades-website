@@ -50,44 +50,41 @@ interface NavItem {
         </a>
 
         <nav class="site-nav" [attr.aria-label]="lang.t().nav.primaryLabel">
-          <ul
-            #desktopList
-            class="relative hidden items-center gap-1 md:flex"
-            role="list"
-            (mouseleave)="syncIndicatorToActive()"
-          >
-            @for (item of navItems(); track item.section) {
-              <li>
-                <a
-                  class="nav-link"
-                  [routerLink]="item.route"
-                  routerLinkActive="is-active"
-                  [routerLinkActiveOptions]="{ exact: item.exact }"
-                  #rla="routerLinkActive"
-                  [attr.aria-current]="rla.isActive ? 'page' : null"
-                  (mouseenter)="indicator.moveTo($event.currentTarget, 10)"
-                  (focus)="indicator.moveTo($event.currentTarget, 10)"
-                >
-                  {{ item.label }}
-                </a>
-              </li>
-            }
-            <li
+          <div class="relative hidden md:block" (mouseleave)="syncIndicatorToActive()">
+            <ul #desktopList class="flex items-center gap-1" role="list">
+              @for (item of navItems(); track item.section) {
+                <li>
+                  <a
+                    class="nav-link"
+                    [routerLink]="item.route"
+                    routerLinkActive="is-active"
+                    [routerLinkActiveOptions]="{ exact: item.exact }"
+                    #rla="routerLinkActive"
+                    [attr.aria-current]="rla.isActive ? 'page' : null"
+                    (mouseenter)="indicator.moveTo($event.currentTarget, 10)"
+                    (focus)="indicator.moveTo($event.currentTarget, 10)"
+                  >
+                    {{ item.label }}
+                  </a>
+                </li>
+              }
+            </ul>
+            <span
               class="nav-sliding-indicator"
               [class.is-animated]="indicator.ready()"
               aria-hidden="true"
               [style.opacity]="indicator.visible() ? 1 : 0"
               [style.inline-size.px]="indicator.width()"
               [style.transform]="'translateX(' + indicator.left() + 'px)'"
-            ></li>
-          </ul>
+            ></span>
+          </div>
 
           <button
             type="button"
             popovertarget="mobile-site-menu"
             popovertargetaction="toggle"
             aria-controls="mobile-site-menu"
-            class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-[var(--ink-primary)] md:hidden cursor-pointer"
+            class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-2.5 text-sm font-semibold text-[var(--ink-primary)] md:hidden cursor-pointer"
           >
             <app-icon name="menu" [size]="18" />
             <span>{{ lang.t().nav.menu }}</span>

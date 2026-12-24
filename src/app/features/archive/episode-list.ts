@@ -47,13 +47,13 @@ const LOAD_MORE_STEP = 8;
         <ul class="m-0 list-none p-0" role="list">
           @for (ep of visibleEpisodes(); track ep.slug) {
             <li class="episode-row px-2 py-5 sm:px-3 sm:py-6">
-              <article class="flex items-center justify-between gap-5">
+              <article class="group relative flex items-center justify-between gap-5">
                 <div class="min-w-0 flex-1">
                   <div
                     class="mb-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[var(--ink-secondary)] tabular-meta"
                   >
                     <span
-                      class="rounded-md bg-[var(--brand-orange)] px-2.5 py-0.5 text-xs font-bold text-[var(--ink-on-brand)]"
+                      class="rounded-md bg-[var(--brand-orange)] px-2.5 py-0.5 text-sm font-bold text-[var(--ink-on-brand)]"
                     >
                       #{{ ep.slug }}
                     </span>
@@ -70,7 +70,7 @@ const LOAD_MORE_STEP = 8;
                         <button
                           type="button"
                           (click)="locationClick.emit(loc.country)"
-                          class="indicator-action inline-flex items-center px-0.5 text-sm cursor-pointer"
+                          class="indicator-action relative z-10 inline-flex items-center px-0.5 text-sm cursor-pointer"
                         >
                           {{ loc.country }}
                         </button>
@@ -86,7 +86,7 @@ const LOAD_MORE_STEP = 8;
                     <a
                       [routerLink]="lang.routeFor('episode', ep.slug)"
                       (click)="episodeClick.emit()"
-                      class="text-[var(--ink-primary)] no-underline transition-colors duration-150 hover:text-[var(--ink-pure)]"
+                      class="text-[var(--ink-primary)] no-underline transition-colors duration-150 after:absolute after:inset-0 after:content-[''] hover:text-[var(--ink-pure)]"
                     >
                       {{ displayTitle(ep) }}
                     </a>
@@ -94,13 +94,7 @@ const LOAD_MORE_STEP = 8;
                 </div>
 
                 @if (thumbnailUrl(ep); as thumb) {
-                  <a
-                    [routerLink]="lang.routeFor('episode', ep.slug)"
-                    (click)="episodeClick.emit()"
-                    tabindex="-1"
-                    aria-hidden="true"
-                    class="block shrink-0 overflow-hidden rounded-lg"
-                  >
+                  <div class="block shrink-0 overflow-hidden rounded-lg">
                     <img
                       [src]="thumb"
                       alt=""
@@ -108,9 +102,9 @@ const LOAD_MORE_STEP = 8;
                       height="90"
                       loading="lazy"
                       decoding="async"
-                      class="aspect-video w-32 object-cover transition-transform duration-200 hover:scale-105 sm:w-40"
+                      class="aspect-video w-32 object-cover transition-transform duration-200 group-hover:scale-105 sm:w-40"
                     />
-                  </a>
+                  </div>
                 }
               </article>
             </li>

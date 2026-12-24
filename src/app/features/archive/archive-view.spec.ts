@@ -84,14 +84,6 @@ describe('ArchiveView', () => {
     searchInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(1);
-
-    const shuffleBtn = fixture.nativeElement.querySelector(
-      '.search-command-line button.indicator-action'
-    ) as HTMLButtonElement;
-    shuffleBtn.click();
-    fixture.detectChanges();
-    expect(shuffleBtn.getAttribute('aria-pressed')).toBe('true');
-    expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(1);
   });
 
   it('populates the search input when clicking a country without keeping it selected', () => {

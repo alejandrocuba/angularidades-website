@@ -9,8 +9,7 @@ import {
   formatEpisodeTitle,
   getAdjacentEpisodes,
   getCatalogStats,
-  getEpisodeBySlug,
-  pickRandomEpisode
+  getEpisodeBySlug
 } from './episodes';
 
 const FIXTURE_EPISODES: Episode[] = [
@@ -101,12 +100,6 @@ describe('episodes data selectors', () => {
     const middle = getAdjacentEpisodes('02', FIXTURE_EPISODES);
     expect(middle.next?.slug).toBe('03');
     expect(middle.previous?.slug).toBe('01');
-  });
-
-  it('picks a random episode avoiding immediate repeat when possible', () => {
-    const picked = pickRandomEpisode(FIXTURE_EPISODES, '03');
-    expect(picked).not.toBeNull();
-    expect(picked?.slug).not.toBe('03');
   });
 
   it('aggregates city-level location clusters without duplicate or leaked guests', () => {
