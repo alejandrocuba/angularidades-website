@@ -60,9 +60,6 @@ const LOAD_MORE_STEP = 8;
                         {{ ep.publishedAt | episodeDate: lang.locale() }}
                       </time>
                     }
-                    @if (ep.publishedAt && showLocations() && ep.locations.length > 0) {
-                      <span aria-hidden="true" class="text-[var(--ink-muted)]">&middot;</span>
-                    }
                     @if (showLocations() && ep.locations.length > 0) {
                       <span class="inline-flex flex-wrap items-center gap-x-1">
                         @for (loc of ep.locations; track loc.country; let isFirst = $first) {
