@@ -42,11 +42,9 @@ export class App {
         this.syncRouteState(nextUrl);
         if (nextPath !== this.lastPath) {
           this.lastPath = nextPath;
-          if (
-            typeof window !== 'undefined' &&
-            !nextUrl.includes('?q=') &&
-            !nextUrl.includes('?location=')
-          ) {
+          const query = nextUrl.split('?')[1]?.split('#')[0] ?? '';
+          const params = new URLSearchParams(query);
+          if (typeof window !== 'undefined' && !params.has('q') && !params.has('location')) {
             window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
           }
         }

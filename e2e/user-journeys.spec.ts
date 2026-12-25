@@ -4,7 +4,7 @@ test.describe('Critical user journeys', () => {
   test('filters archive by topic, country, guest, and handles empty state reset', async ({
     page
   }) => {
-    await page.goto('/es', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'networkidle' });
 
     const rows = page.locator('app-episode-list ul[role="list"] > li.episode-row');
     await expect(rows).toHaveCount(8);
@@ -52,7 +52,7 @@ test.describe('Critical user journeys', () => {
   }) => {
     await page.route('**/youtube-nocookie.com/**', (route) => route.abort());
 
-    await page.goto('/es/episodios/74', { waitUntil: 'networkidle' });
+    await page.goto('/episodios/74', { waitUntil: 'networkidle' });
 
     const facadeBtn = page.locator('app-youtube-facade button.youtube-facade-btn');
     const playerIframe = page.locator('app-youtube-facade iframe');
@@ -79,7 +79,7 @@ test.describe('Critical user journeys', () => {
       expect(href).toMatch(/^https:\/\//);
     }
 
-    await page.goto('/es/episodios/87', { waitUntil: 'networkidle' });
+    await page.goto('/episodios/87', { waitUntil: 'networkidle' });
     await expect(facadeBtn).toBeVisible();
     await expect(playerIframe).toHaveCount(0);
     await facadeBtn.click();
@@ -93,22 +93,22 @@ test.describe('Critical user journeys', () => {
     });
     await expect(prevLink).toBeVisible();
     await prevLink.click();
-    await expect(page).toHaveURL(/\/es\/episodios\/86$/);
+    await expect(page).toHaveURL(/\/episodios\/86$/);
 
     const nextLink = page.locator('article nav a.btn-secondary', {
       hasText: 'Episodio siguiente'
     });
     await expect(nextLink).toBeVisible();
     await nextLink.click();
-    await expect(page).toHaveURL(/\/es\/episodios\/87$/);
+    await expect(page).toHaveURL(/\/episodios\/87$/);
 
-    const guestLink = page.locator('article header a[href*="/es"]').nth(2);
+    const guestLink = page.locator('article header a[href*="q="]').nth(2);
     const guestHref = await guestLink.getAttribute('href');
     expect(guestHref).toContain('q=');
     const guestLabel = (await guestLink.innerText()).trim();
     await guestLink.click();
 
-    await expect(page).toHaveURL(/\/es\?q=/);
+    await expect(page).toHaveURL(/\/\?q=/);
     await expect(page.locator('#episode-search-input')).toHaveValue(guestLabel);
   });
 
@@ -116,25 +116,25 @@ test.describe('Critical user journeys', () => {
     browser,
     page
   }) => {
-    await page.goto('/es/patrocinio', { waitUntil: 'networkidle' });
+    await page.goto('/patrocinio', { waitUntil: 'networkidle' });
     await page.locator('footer').getByRole('button', { name: 'English', exact: true }).click();
     await expect(page).toHaveURL(/\/en\/sponsorship$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
     await page.goto('/en/episodes/74', { waitUntil: 'networkidle' });
     await page.locator('footer').getByRole('button', { name: 'Español', exact: true }).click();
-    await expect(page).toHaveURL(/\/es\/episodios\/74$/);
+    await expect(page).toHaveURL(/\/episodios\/74$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
 
     const enContext = await browser.newContext({ locale: 'en-US' });
     const enPage = await enContext.newPage();
-    await enPage.goto('/es', { waitUntil: 'networkidle' });
+    await enPage.goto('/', { waitUntil: 'networkidle' });
     await expect(enPage.getByRole('status')).toHaveCount(0);
     await enContext.close();
 
     const esContext = await browser.newContext({ locale: 'es-ES' });
     const esPage = await esContext.newPage();
-    await esPage.goto('/es', { waitUntil: 'networkidle' });
+    await esPage.goto('/', { waitUntil: 'networkidle' });
     await expect(esPage.getByRole('status')).toHaveCount(0);
     await esContext.close();
   });
@@ -169,7 +169,7 @@ test.describe('Critical user journeys', () => {
       });
     });
 
-    await page.goto('/es/patrocinio', { waitUntil: 'networkidle' });
+    await page.goto('/patrocinio', { waitUntil: 'networkidle' });
     await page.locator('label').first().click();
     await expect(page.locator('#sponsor-inquiry-form')).toBeVisible();
 
@@ -181,7 +181,7 @@ test.describe('Critical user journeys', () => {
     await expect(page.locator('#sponsor-inquiry-form [role="status"]')).toBeVisible();
 
     shouldFail = true;
-    await page.goto('/es/patrocinio', { waitUntil: 'networkidle' });
+    await page.goto('/patrocinio', { waitUntil: 'networkidle' });
     await page.locator('label').first().click();
     await page.locator('#sponsor-inquiry-form-name').fill('Ada Lovelace');
     await page.locator('#sponsor-inquiry-form-email').fill('ada@example.com');
@@ -197,7 +197,7 @@ test.describe('Critical user journeys', () => {
     page
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/es', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'networkidle' });
 
     const homeOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
@@ -211,10 +211,10 @@ test.describe('Critical user journeys', () => {
     await expect(mobileMenu).toBeVisible();
 
     await mobileMenu.getByRole('link', { name: 'Acerca', exact: true }).click();
-    await expect(page).toHaveURL(/\/es\/acerca$/);
+    await expect(page).toHaveURL(/\/acerca$/);
     await expect(mobileMenu).not.toBeVisible();
 
-    await page.goto('/es/episodios/74', { waitUntil: 'networkidle' });
+    await page.goto('/episodios/74', { waitUntil: 'networkidle' });
     const detailOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
     );
@@ -222,14 +222,14 @@ test.describe('Critical user journeys', () => {
   });
 
   test('renders not-found episode fallback and links back to archive', async ({ page }) => {
-    await page.goto('/es/episodios/99999', { waitUntil: 'networkidle' });
+    await page.goto('/episodios/99999', { waitUntil: 'networkidle' });
 
     const heading = page.locator('main h1');
     await expect(heading).toBeVisible();
 
-    const backLink = page.locator('main a[href="/es"]');
+    const backLink = page.locator('main a[href="/"]');
     await expect(backLink).toBeVisible();
     await backLink.click();
-    await expect(page).toHaveURL(/\/es$/);
+    await expect(page).toHaveURL(/\/$/);
   });
 });

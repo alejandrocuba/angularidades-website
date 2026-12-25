@@ -15,7 +15,6 @@ export interface GlobeGroup extends StaticGlobeGroup {
   yPct: number;
   z: number;
   horizonOpacity: number;
-  horizonScale: number;
 }
 
 export interface ExpandedPinVertex {
@@ -31,7 +30,8 @@ export interface ExpandedGeometry {
 }
 
 const DEG_TO_RAD = Math.PI / 180;
-const GROUP_ANGLE_DEG = 8.5;
+export const DEFAULT_GROUP_ANGLE_DEG = 8.5;
+export const COMPACT_GROUP_ANGLE_DEG = 18;
 const FADE_START_Z = 0.04;
 const FADE_END_Z = 0.28;
 
@@ -55,46 +55,72 @@ function buildGroupLabel(members: GlobeLocationCluster[]): string {
   return `${names.slice(0, 3).join(' · ')} (+${names.length - 3})`;
 }
 
+function toUnitVector(latDeg: number, lngDeg: number): [number, number, number] {
+  const lat = latDeg * DEG_TO_RAD;
+  const lng = lngDeg * DEG_TO_RAD;
+  const cosLat = Math.cos(lat);
+  return [cosLat * Math.cos(lng), cosLat * Math.sin(lng), Math.sin(lat)];
+}
+
+function vectorToLatLng(x: number, y: number, z: number): { lat: number; lng: number } {
+  const hyp = Math.hypot(x, y);
+  return {
+    lat: Math.atan2(z, hyp) / DEG_TO_RAD,
+    lng: Math.atan2(y, x) / DEG_TO_RAD
+  };
+}
+
 /**
  * Clusters locations strictly in 3D spherical angle space so group membership
  * and badge counts never fluctuate during globe rotation.
  */
-export function buildStaticGlobeGroups(clusters: GlobeLocationCluster[]): StaticGlobeGroup[] {
+export function buildStaticGlobeGroups(
+  clusters: GlobeLocationCluster[],
+  groupAngleDeg = DEFAULT_GROUP_ANGLE_DEG
+): StaticGlobeGroup[] {
   const sorted = [...clusters].sort((a, b) => a.key.localeCompare(b.key));
-  const groups: { sumLat: number; sumLng: number; members: GlobeLocationCluster[] }[] = [];
+  const groups: { sumX: number; sumY: number; sumZ: number; members: GlobeLocationCluster[] }[] =
+    [];
 
   for (const cluster of sorted) {
+    const [vx, vy, vz] = toUnitVector(cluster.lat, cluster.lng);
     let target: (typeof groups)[number] | undefined;
     for (const g of groups) {
-      const cLat = g.sumLat / g.members.length;
-      const cLng = g.sumLng / g.members.length;
-      if (angularDistanceDeg(cluster.lat, cluster.lng, cLat, cLng) < GROUP_ANGLE_DEG) {
+      const centroid = vectorToLatLng(g.sumX, g.sumY, g.sumZ);
+      if (
+        angularDistanceDeg(cluster.lat, cluster.lng, centroid.lat, centroid.lng) < groupAngleDeg
+      ) {
         target = g;
         break;
       }
     }
 
     if (target) {
-      target.sumLat += cluster.lat;
-      target.sumLng += cluster.lng;
+      target.sumX += vx;
+      target.sumY += vy;
+      target.sumZ += vz;
       target.members.push(cluster);
     } else {
       groups.push({
-        sumLat: cluster.lat,
-        sumLng: cluster.lng,
+        sumX: vx,
+        sumY: vy,
+        sumZ: vz,
         members: [cluster]
       });
     }
   }
 
-  return groups.map((g) => ({
-    key: g.members.map((m) => m.key).join('|'),
-    lat: g.sumLat / g.members.length,
-    lng: g.sumLng / g.members.length,
-    members: g.members,
-    hasInPerson: g.members.some((m) => Boolean(m.inPerson)),
-    label: buildGroupLabel(g.members)
-  }));
+  return groups.map((g) => {
+    const centroid = vectorToLatLng(g.sumX, g.sumY, g.sumZ);
+    return {
+      key: g.members.map((m) => m.key).join('|'),
+      lat: centroid.lat,
+      lng: centroid.lng,
+      members: g.members,
+      hasInPerson: g.members.some((m) => Boolean(m.inPerson)),
+      label: buildGroupLabel(g.members)
+    };
+  });
 }
 
 export function projectGlobeGroups(
@@ -113,8 +139,7 @@ export function projectGlobeGroups(
       xPct: p.x,
       yPct: p.y,
       z: p.z,
-      horizonOpacity: smooth,
-      horizonScale: 0.78 + smooth * 0.22
+      horizonOpacity: smooth
     });
   }
   return visible;

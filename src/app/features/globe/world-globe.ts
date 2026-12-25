@@ -17,6 +17,8 @@ import { GlobeClusterCard } from './globe-cluster-card';
 import {
   buildExpandedGeometry,
   buildStaticGlobeGroups,
+  COMPACT_GROUP_ANGLE_DEG,
+  DEFAULT_GROUP_ANGLE_DEG,
   GlobeGroup,
   projectGlobeGroups
 } from './globe-clustering';
@@ -211,6 +213,7 @@ export class WorldGlobe {
   protected readonly selectedCluster = signal<GlobeLocationCluster | null>(null);
   protected readonly expandedGroupKey = signal<string | null>(null);
   protected readonly isReady = signal(false);
+  private readonly isCompactStage = signal(false);
 
   private stageSize = 320;
   private palette?: GlobePalette;
@@ -222,7 +225,12 @@ export class WorldGlobe {
     isBlocked: () => this.selectedCluster() !== null || this.expandedGroupKey() !== null
   });
 
-  private readonly staticGroups = computed(() => buildStaticGlobeGroups(this.clusters()));
+  private readonly staticGroups = computed(() =>
+    buildStaticGlobeGroups(
+      this.clusters(),
+      this.isCompactStage() ? COMPACT_GROUP_ANGLE_DEG : DEFAULT_GROUP_ANGLE_DEG
+    )
+  );
 
   protected readonly globeGroups = computed<GlobeGroup[]>(() =>
     projectGlobeGroups(this.staticGroups(), this.interaction.rotLat(), this.interaction.rotLng())
@@ -314,6 +322,7 @@ export class WorldGlobe {
   private setupCanvas(): void {
     const rect = this.stageRef().nativeElement.getBoundingClientRect();
     this.stageSize = Math.max(220, Math.round(rect.width || 320));
+    this.isCompactStage.set(this.stageSize < 520);
     const canvas = this.canvasRef().nativeElement;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = this.stageSize * dpr;

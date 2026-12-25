@@ -32,36 +32,7 @@ export class LanguageStore {
     const pathname = this.isBrowser
       ? window.location.pathname
       : (this.document.location?.pathname ?? '');
-    const fromPath = detectLocaleFromPath(pathname);
-    if (fromPath) return fromPath;
-    return this.detectPreferredLocale();
-  }
-
-  hasExplicitPreference(): boolean {
-    if (!this.isBrowser) return false;
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      return saved === 'es' || saved === 'en';
-    } catch {
-      return false;
-    }
-  }
-
-  isBrowserEnglish(): boolean {
-    if (!this.isBrowser || typeof navigator === 'undefined') return false;
-    const navLang = (navigator.languages?.[0] ?? navigator.language ?? '').toLowerCase();
-    return navLang.startsWith('en');
-  }
-
-  detectPreferredLocale(): Locale {
-    if (!this.isBrowser) return 'es';
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === 'es' || saved === 'en') return saved;
-    } catch {
-      // Ignore storage access errors
-    }
-    return 'es';
+    return detectLocaleFromPath(pathname);
   }
 
   setLocale(next: Locale, persist = false): void {
@@ -77,14 +48,7 @@ export class LanguageStore {
   }
 
   syncFromPath(url: string): void {
-    const detected = detectLocaleFromPath(url);
-    if (detected) {
-      this.setLocale(detected, false);
-    }
-  }
-
-  oppositeLocale(): Locale {
-    return this._locale() === 'es' ? 'en' : 'es';
+    this.setLocale(detectLocaleFromPath(url), false);
   }
 
   routeFor(

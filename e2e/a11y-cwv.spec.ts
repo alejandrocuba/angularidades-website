@@ -83,6 +83,20 @@ async function assertRouteHealth(
   expect(hreflangEs).toBeTruthy();
   expect(hreflangEn).toBeTruthy();
 
+  const jsonLdText = await page.locator('script#angularidades-jsonld').textContent();
+  if (jsonLdText) {
+    const jsonLd = JSON.parse(jsonLdText) as {
+      url?: string;
+      partOfSeries?: { url?: string };
+    };
+    if (jsonLd.url) {
+      expect(jsonLd.url).not.toMatch(/\/es(?:\/|$)/);
+    }
+    if (jsonLd.partOfSeries?.url) {
+      expect(jsonLd.partOfSeries.url).not.toMatch(/\/es(?:\/|$)/);
+    }
+  }
+
   const axeResults = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
@@ -102,12 +116,12 @@ async function assertRouteHealth(
 }
 
 test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
-  test('redirects / to /es and switches to English from footer without toast prompt', async ({
+  test('serves Spanish directly at / and switches to English from footer without toast prompt', async ({
     page
   }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
-    await expect(page).toHaveURL(/\/es$/);
-    await expect(page.locator('app-root-redirect-page')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page.getByRole('status')).toHaveCount(0);
 
     await page.locator('footer').getByRole('button', { name: 'English', exact: true }).click();
@@ -116,11 +130,11 @@ test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
 
   test('passes a11y, CWV, and SEO checks on all static bilingual routes', async ({ page }) => {
     const routes: [string, 'es' | 'en'][] = [
-      ['/es', 'es'],
+      ['/', 'es'],
       ['/en', 'en'],
-      ['/es/patrocinio', 'es'],
+      ['/patrocinio', 'es'],
       ['/en/sponsorship', 'en'],
-      ['/es/acerca', 'es'],
+      ['/acerca', 'es'],
       ['/en/about', 'en']
     ];
     for (const [route, lang] of routes) {
@@ -131,13 +145,13 @@ test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
   test('supports topic filter populating search input and sponsorship form validation', async ({
     page
   }) => {
-    await page.goto('/es', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'networkidle' });
     const searchInput = page.locator('#episode-search-input');
     const ssrBtn = page.getByRole('button', { name: 'SSR' });
     await ssrBtn.click();
     await expect(searchInput).toHaveValue('SSR');
 
-    await page.goto('/es/patrocinio', { waitUntil: 'networkidle' });
+    await page.goto('/patrocinio', { waitUntil: 'networkidle' });
     await page.locator('label').first().click();
     await expect(page.locator('#sponsor-inquiry-form')).toBeVisible();
     await page.getByRole('button', { name: 'Enviar' }).click();
@@ -147,7 +161,7 @@ test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
   });
 
   test('globe popover light-dismisses on Escape and clears aria-pressed', async ({ page }) => {
-    await page.goto('/es', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'networkidle' });
     const pinBtn = page.locator('app-world-globe button[popovertarget="location-popover"]').first();
     if ((await pinBtn.count()) > 0) {
       await pinBtn.click();
@@ -159,12 +173,12 @@ test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
   });
 
   test('passes a11y, CWV, and SEO checks on bilingual episode detail routes', async ({ page }) => {
-    await page.goto('/es', { waitUntil: 'networkidle' });
-    const firstHref = await page.locator('a[href^="/es/episodios/"]').first().getAttribute('href');
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const firstHref = await page.locator('a[href^="/episodios/"]').first().getAttribute('href');
     expect(firstHref).toBeTruthy();
-    const slug = firstHref!.replace('/es/episodios/', '').split(/[?#]/)[0];
+    const slug = firstHref!.replace('/episodios/', '').split(/[?#]/)[0];
 
-    await assertRouteHealth(page, `/es/episodios/${slug}`, 'es');
+    await assertRouteHealth(page, `/episodios/${slug}`, 'es');
     await assertRouteHealth(page, `/en/episodes/${slug}`, 'en');
   });
 

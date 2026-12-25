@@ -276,7 +276,7 @@ export class ArchiveView {
         name: meta.siteName,
         description: meta.homeDescription,
         inLanguage: locale,
-        url: `https://angularidades.com/${locale}`,
+        url: `https://angularidades.com${this.lang.routeFor('home')}`,
         webFeed: 'https://angularidades.com/feed.xml',
         sameAs: [
           PODCAST_LINKS.youtube,

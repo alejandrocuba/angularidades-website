@@ -3,10 +3,13 @@ import { RouteMeta } from '@analogjs/router';
 import { AboutView } from '../../features/about/about-view';
 import { TRANSLATIONS_EN } from '../../i18n/translations.en';
 
-export const routeMeta: RouteMeta = {
-  title: TRANSLATIONS_EN.meta.aboutTitle,
-  meta: [{ name: 'description', content: TRANSLATIONS_EN.meta.aboutDescription }]
-};
+import { buildStaticRouteMeta } from '../../layout/seo-head';
+
+export const routeMeta: RouteMeta = buildStaticRouteMeta(
+  TRANSLATIONS_EN.meta.aboutTitle,
+  TRANSLATIONS_EN.meta.aboutDescription,
+  '/en/about'
+);
 
 @Component({
   selector: 'app-en-about-page',

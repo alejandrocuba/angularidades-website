@@ -42,8 +42,17 @@
   --globe-sphere-center: #3b1a07;
   --globe-sphere-edge: #241005;
   --globe-sphere-shadow: #140802;
-  --globe-land-dot: rgba(255, 184, 28, 0.55);
   --globe-rim: rgba(234, 118, 0, 0.45);
+  --globe-glow-inner: rgba(234, 118, 0, 0.28);
+  --globe-glow-mid: rgba(255, 184, 28, 0.12);
+  --globe-glow-outer: rgba(234, 118, 0, 0.04);
+  --globe-glow-fade: rgba(0, 0, 0, 0);
+  --globe-land-inner: rgba(255, 184, 28, 0.42);
+  --globe-land-mid: rgba(234, 118, 0, 0.3);
+  --globe-land-outer: rgba(130, 56, 12, 0.16);
+  --globe-inner-rim-start: rgba(255, 184, 28, 0);
+  --globe-inner-rim-mid: rgba(234, 118, 0, 0.05);
+  --globe-inner-rim-end: rgba(255, 184, 28, 0.24);
 
   /* Typography */
   --font-sans: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;

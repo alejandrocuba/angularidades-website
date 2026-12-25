@@ -13,6 +13,7 @@
     "dev": "vite",
     "start": "vite",
     "build": "rm -rf dist && vite build && cp -r dist/analog/public/* dist/ && cp dist/index.html dist/404.html && rm -rf dist/analog dist/ssr && node scripts/generate-syndication.mjs",
+    "budget": "node scripts/check-bundle-budget.mjs",
     "generate:syndication": "node scripts/generate-syndication.mjs",
     "watch": "vite build --watch",
     "test": "vitest run",
@@ -27,7 +28,6 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@analogjs/content": "^3.2.0",
     "@analogjs/router": "^3.2.0",
     "@angular/common": "^22.3.4",
     "@angular/compiler": "^22.3.4",

@@ -56,7 +56,10 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
     script.async = true;
     script.defer = true;
     script.onload = () => resolve(window.turnstile ?? null);
-    script.onerror = () => resolve(null);
+    script.onerror = () => {
+      turnstileScriptPromise = null;
+      resolve(null);
+    };
     document.head.appendChild(script);
   });
   return turnstileScriptPromise;

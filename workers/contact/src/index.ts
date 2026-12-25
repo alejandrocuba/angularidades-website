@@ -16,6 +16,12 @@ const TOPIC_LABELS = {
 type Topic = keyof typeof TOPIC_LABELS;
 
 const FROM_ADDRESS = 'noreply@angularidades.com';
+const MAX_BODY_BYTES = 16 * 1024;
+const EMAIL_PATTERN = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+
+function logError(event: string, detail: Record<string, unknown>): void {
+  console.error(JSON.stringify({ level: 'error', event, ...detail }));
+}
 
 function corsHeaders(allowedOrigin: string): HeadersInit {
   return {
@@ -47,36 +53,71 @@ function buildRawEmail(
   ].join('\r\n');
 }
 
+async function readJsonWithLimit(
+  request: Request,
+  maxBytes: number
+): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; status: 400 | 413 }> {
+  const contentLength = Number(request.headers.get('Content-Length') ?? '0');
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    return { ok: false, status: 413 };
+  }
+  const text = await request.text();
+  if (new TextEncoder().encode(text).byteLength > maxBytes) {
+    return { ok: false, status: 413 };
+  }
+  try {
+    const parsed = JSON.parse(text) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ok: false, status: 400 };
+    }
+    return { ok: true, data: parsed as Record<string, unknown> };
+  } catch {
+    return { ok: false, status: 400 };
+  }
+}
+
 async function verifyTurnstile(
   token: string,
   secret: string,
   expectedAction: Topic,
   allowedHostnames: Set<string>,
   remoteIp: string
-): Promise<boolean> {
-  if (!token) return false;
+): Promise<'ok' | 'invalid' | 'unavailable'> {
+  if (!token) return 'invalid';
   const params = new URLSearchParams({ secret, response: token });
   if (remoteIp) params.set('remoteip', remoteIp);
 
-  const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    signal: AbortSignal.timeout(10_000),
-    body: params
-  });
-  if (!response.ok) return false;
-
-  const result = (await response.json()) as {
-    success?: boolean;
-    action?: string;
-    hostname?: string;
-  };
-  if (!result.success) return false;
-  if (result.action && result.action !== expectedAction) return false;
-  if (allowedHostnames.size > 0 && result.hostname && !allowedHostnames.has(result.hostname)) {
-    return false;
+  let response: Response;
+  try {
+    response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      signal: AbortSignal.timeout(10_000),
+      body: params
+    });
+  } catch (err) {
+    logError('turnstile_fetch_failed', { error: err instanceof Error ? err.message : String(err) });
+    return 'unavailable';
   }
-  return true;
+  if (!response.ok) {
+    logError('turnstile_http_error', { status: response.status });
+    return 'unavailable';
+  }
+
+  let result: { success?: boolean; action?: string; hostname?: string };
+  try {
+    result = (await response.json()) as { success?: boolean; action?: string; hostname?: string };
+  } catch {
+    logError('turnstile_invalid_json', {});
+    return 'unavailable';
+  }
+
+  if (!result.success) return 'invalid';
+  if (result.action !== expectedAction) return 'invalid';
+  if (allowedHostnames.size > 0 && !allowedHostnames.has(result.hostname ?? '')) {
+    return 'invalid';
+  }
+  return 'ok';
 }
 
 export default {
@@ -91,10 +132,14 @@ export default {
       return Response.json({ error: 'Forbidden' }, { status: 403, headers });
     }
 
-    const data = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-    if (!data) {
-      return Response.json({ error: 'Invalid JSON' }, { status: 400, headers });
+    const parsed = await readJsonWithLimit(request, MAX_BODY_BYTES);
+    if (!parsed.ok) {
+      return Response.json(
+        { error: parsed.status === 413 ? 'Payload too large' : 'Invalid JSON' },
+        { status: parsed.status, headers }
+      );
     }
+    const data = parsed.data;
 
     if (typeof data.website === 'string' && data.website.trim().length > 0) {
       return Response.json({ ok: true }, { status: 200, headers });
@@ -105,37 +150,48 @@ export default {
     const recipient = env.DESTINATION_EMAIL?.trim();
     const name = String(data.name ?? '').trim();
     const email = String(data.email ?? '').trim();
-    const subject = String(data.subject ?? 'Contact').trim();
+    const subject = String(data.subject ?? 'Contact')
+      .trim()
+      .slice(0, 120);
     const message = String(data.message ?? '').trim();
 
-    if (!topicLabel || !name || !email.includes('@') || !message) {
+    if (!topicLabel || !name || !EMAIL_PATTERN.test(email) || !message) {
       return Response.json({ error: 'Missing required fields' }, { status: 400, headers });
     }
     if (!recipient) {
+      logError('missing_destination_email', {});
       return Response.json({ error: 'Destination email not configured' }, { status: 500, headers });
     }
-    if (name.length > 120 || email.length > 254 || message.length > 4000) {
+    if (!env.TURNSTILE_SECRET?.trim()) {
+      logError('missing_turnstile_secret', {});
+      return Response.json({ error: 'Turnstile not configured' }, { status: 500, headers });
+    }
+    if (name.length > 120 || email.length > 254 || subject.length > 120 || message.length > 4000) {
       return Response.json({ error: 'Payload too large' }, { status: 400, headers });
     }
 
-    if (env.TURNSTILE_SECRET) {
-      const token = String(data['cf-turnstile-response'] ?? '');
-      const allowedHostnames = new Set(
-        env.TURNSTILE_HOSTNAMES.split(',')
-          .map((h) => h.trim())
-          .filter(Boolean)
+    const token = String(data['cf-turnstile-response'] ?? '');
+    const allowedHostnames = new Set(
+      env.TURNSTILE_HOSTNAMES.split(',')
+        .map((h) => h.trim())
+        .filter(Boolean)
+    );
+    const clientIp = request.headers.get('CF-Connecting-IP') ?? '';
+    const turnstileStatus = await verifyTurnstile(
+      token,
+      env.TURNSTILE_SECRET,
+      topic,
+      allowedHostnames,
+      clientIp
+    );
+    if (turnstileStatus === 'unavailable') {
+      return Response.json(
+        { error: 'Turnstile verification unavailable' },
+        { status: 503, headers }
       );
-      const clientIp = request.headers.get('CF-Connecting-IP') ?? '';
-      const valid = await verifyTurnstile(
-        token,
-        env.TURNSTILE_SECRET,
-        topic,
-        allowedHostnames,
-        clientIp
-      );
-      if (!valid) {
-        return Response.json({ error: 'Turnstile verification failed' }, { status: 403, headers });
-      }
+    }
+    if (turnstileStatus !== 'ok') {
+      return Response.json({ error: 'Turnstile verification failed' }, { status: 403, headers });
     }
 
     const raw = buildRawEmail(
@@ -148,7 +204,8 @@ export default {
 
     try {
       await env.CONTACT_MAIL.send(new EmailMessage(FROM_ADDRESS, recipient, raw));
-    } catch {
+    } catch (err) {
+      logError('email_send_failed', { error: err instanceof Error ? err.message : String(err) });
       return Response.json({ error: 'Email send failed' }, { status: 502, headers });
     }
     return Response.json({ ok: true }, { status: 200, headers });

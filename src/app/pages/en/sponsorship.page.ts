@@ -3,10 +3,13 @@ import { RouteMeta } from '@analogjs/router';
 import { SponsorshipView } from '../../features/sponsorship/sponsorship-view';
 import { TRANSLATIONS_EN } from '../../i18n/translations.en';
 
-export const routeMeta: RouteMeta = {
-  title: TRANSLATIONS_EN.meta.sponsorshipTitle,
-  meta: [{ name: 'description', content: TRANSLATIONS_EN.meta.sponsorshipDescription }]
-};
+import { buildStaticRouteMeta } from '../../layout/seo-head';
+
+export const routeMeta: RouteMeta = buildStaticRouteMeta(
+  TRANSLATIONS_EN.meta.sponsorshipTitle,
+  TRANSLATIONS_EN.meta.sponsorshipDescription,
+  '/en/sponsorship'
+);
 
 @Component({
   selector: 'app-en-sponsorship-page',

@@ -3,10 +3,13 @@ import { RouteMeta } from '@analogjs/router';
 import { ArchiveView } from '../../features/archive/archive-view';
 import { TRANSLATIONS_EN } from '../../i18n/translations.en';
 
-export const routeMeta: RouteMeta = {
-  title: TRANSLATIONS_EN.meta.homeTitle,
-  meta: [{ name: 'description', content: TRANSLATIONS_EN.meta.homeDescription }]
-};
+import { buildStaticRouteMeta } from '../../layout/seo-head';
+
+export const routeMeta: RouteMeta = buildStaticRouteMeta(
+  TRANSLATIONS_EN.meta.homeTitle,
+  TRANSLATIONS_EN.meta.homeDescription,
+  '/en'
+);
 
 @Component({
   selector: 'app-en-home-page',

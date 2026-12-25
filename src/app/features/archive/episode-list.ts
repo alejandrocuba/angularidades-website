@@ -62,7 +62,11 @@ const LOAD_MORE_STEP = 8;
                     }
                     @if (showLocations() && ep.locations.length > 0) {
                       <span class="inline-flex flex-wrap items-center gap-x-1">
-                        @for (loc of ep.locations; track loc.country; let isFirst = $first) {
+                        @for (
+                          loc of ep.locations;
+                          track loc.country + ':' + (loc.city ?? '');
+                          let isFirst = $first
+                        ) {
                           @if (!isFirst) {
                             <span aria-hidden="true" class="text-[var(--ink-muted)]">&middot;</span>
                           }

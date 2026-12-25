@@ -12,16 +12,21 @@
   </a>
 </p>
 
-Official web application for the **Angularidades** podcast, hosted by [Alejandro Cuba Ruiz](https://github.com/alejandrocuba). Built with AnalogJS, Angular, Tailwind CSS, Angular CDK, and Three.js, and deployed statically to GitHub Pages at [angularidades.com](https://angularidades.com).
+Official web application for the **Angularidades** podcast, hosted by [Alejandro Cuba Ruiz](https://github.com/alejandrocuba). Built with AnalogJS, Angular, Tailwind CSS, and Three.js, and deployed statically to GitHub Pages (behind Cloudflare) at [angularidades.com](https://angularidades.com).
 
 ## Features
 
-- **Bilingual ES / EN Routes:** Automatic browser locale detection with persisted manual switching (`/es` and `/en`, `/es/episodios/:slug` and `/en/episodes/:slug`).
+- **Bilingual ES / EN Routes:** Spanish served directly at the root (`/`, `/patrocinio`, `/acerca`, `/episodios/:slug`) and English under `/en` (`/en`, `/en/sponsorship`, `/en/about`, `/en/episodes/:slug`), with footer language switching.
 - **Interactive Solar Starfield:** Three.js WebGL starfield with pointer wake, gravity well, meteors, adaptive DPR/FPS, and battery/reduced-motion governor.
-- **CDK Infinite Scroll & Search:** Accent-insensitive search across episode numbers, titles, descriptions, guests, and locations with progressive loading via `@angular/cdk/scrolling`.
-- **3D Community World Globe:** Lightweight Canvas 2D orthographic dot-matrix globe with touch/pointer rotation and location filtering.
-- **Shuffle Popover & YouTube Facade:** Native `popover="auto"` random episode picker and click-to-load `youtube-nocookie.com` embeds.
+- **Searchable Episode Archive:** Accent-insensitive search across episode numbers, titles, descriptions, guests, and locations with horizontal topic chip filters and progressive batch loading.
+- **3D Community World Globe:** Lightweight Canvas 2D orthographic dot-matrix globe with touch/pointer rotation, responsive clustering, and native popover location details.
+- **Click-to-Load YouTube Facade:** Privacy-enhanced `youtube-nocookie.com` embeds with timestamp seek support from episode notes.
 - **Automated Episode Sync:** `scripts/sync-episodes.mjs` syncs YouTube episodes into `src/content/episodes.yaml` while preserving hand-curated guest and location metadata.
+- **Contact & Sponsorship Worker:** Cloudflare Worker (`workers/contact/`) with fail-closed Turnstile verification, strict input validation, structured error logs, and native Email Routing delivery.
+
+## Hosting & Security Headers
+
+The static bundle deploys to GitHub Pages via `.github/workflows/deploy.yml` (`public/CNAME`). Note that GitHub Pages ignores `public/_headers`; mirror the CSP, security headers, and `Cache-Control` rules defined in `public/_headers` via Cloudflare Transform Rules / Cache Rules (and configure a WAF Rate Limiting rule on `angularidades.com/api/contact`) unless migrating static hosting to Cloudflare Pages.
 
 ## Prerequisites
 
@@ -38,8 +43,10 @@ pnpm dev
 ## Scripts
 
 - `pnpm dev`: Start local Vite dev server
-- `pnpm build`: Build and prerender static output into `dist/`
+- `pnpm build`: Build and prerender static output into `dist/` and generate syndication files (`sitemap.xml`, `feed.xml`, `llms.txt`, `llms-full.txt`)
+- `pnpm budget`: Verify gzipped JS/CSS bundle size budgets against `dist/assets/`
 - `pnpm test`: Run Vitest unit tests
+- `pnpm test:e2e`: Run Playwright accessibility, CWV, SEO, and user journey tests
 - `pnpm lint`: Run ESLint across TypeScript and HTML templates
 - `pnpm format:check`: Verify Prettier formatting
 - `pnpm sync:episodes`: Sync latest episodes from YouTube into `src/content/episodes.yaml` (requires `yt-dlp`)
