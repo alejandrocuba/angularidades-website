@@ -1,12 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  output
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { Router } from '@angular/router';
 import { GlobeLocationCluster } from '../../data/episode.model';
 import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../../ui/icons/brand-icons';
@@ -24,7 +17,9 @@ import { EpisodeList } from '../archive/episode-list';
       (toggle)="onPopoverToggle($event)"
     >
       @if (cluster(); as active) {
-        <div class="flex items-start justify-between gap-3 pb-3">
+        <div
+          class="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-4 sm:px-6 sm:py-5"
+        >
           <div class="min-w-0">
             @if (active.event) {
               <p
@@ -38,6 +33,7 @@ import { EpisodeList } from '../archive/episode-list';
               class="m-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xl font-bold leading-snug tracking-tight text-[var(--ink-pure)]"
             >
               <span>{{ active.city ? active.city + ', ' + active.country : active.country }}</span>
+              <span class="text-[var(--ink-muted)]" aria-hidden="true">&middot;</span>
               <span class="font-medium text-[var(--ink-muted)] tabular-meta">
                 {{ episodeCountLabel() }}
               </span>
@@ -54,57 +50,24 @@ import { EpisodeList } from '../archive/episode-list';
           </button>
         </div>
 
-        @if (active.guests.length > 0) {
-          <div
-            class="mt-1 mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[var(--border-hairline)] pt-3"
-          >
-            <span class="text-sm font-medium text-[var(--ink-muted)]">
-              {{
-                active.guests.length === 1
-                  ? lang.locale() === 'es'
-                    ? 'Invitado:'
-                    : 'Guest:'
-                  : lang.t().archive.guestsLabel
-              }}
-            </span>
-            <ul class="m-0 flex list-none flex-wrap items-center gap-x-3 gap-y-1 p-0" role="list">
-              @for (guest of active.guests; track guest) {
-                <li>
-                  <button
-                    type="button"
-                    (click)="toggleGuest(guest)"
-                    [attr.aria-pressed]="selectedGuest() === guest"
-                    class="indicator-action inline-flex min-h-11 items-center px-0.5 text-sm cursor-pointer"
-                  >
-                    {{ guest }}
-                  </button>
-                </li>
-              }
-            </ul>
-          </div>
-        }
-
-        <div class="border-t border-[var(--border-hairline)] pt-1">
-          <app-episode-list
-            [episodes]="visibleEpisodes()"
-            [showScrollCue]="false"
-            transitionSource="popover"
-          />
-        </div>
+        <app-episode-list
+          class="flex min-h-0 flex-1 flex-col"
+          [episodes]="active.episodes"
+          [showLocations]="false"
+          [showGuests]="true"
+          transitionSource="popover"
+          (guestClick)="onGuestClick($event)"
+        />
       }
     </div>
   `
 })
 export class GlobeClusterCard {
+  private readonly router = inject(Router);
   protected readonly lang = inject(LanguageStore);
 
   readonly cluster = input<GlobeLocationCluster | null>(null);
   readonly closeCard = output<void>();
-
-  protected readonly selectedGuest = linkedSignal<GlobeLocationCluster | null, string | null>({
-    source: this.cluster,
-    computation: () => null
-  });
 
   protected readonly episodeCountLabel = computed(() => {
     const active = this.cluster();
@@ -116,16 +79,28 @@ export class GlobeClusterCard {
     return `${count} ${count === 1 ? 'episode' : 'episodes'}`;
   });
 
-  protected readonly visibleEpisodes = computed(() => {
-    const active = this.cluster();
-    if (!active) return [];
-    const guest = this.selectedGuest();
-    if (!guest) return active.episodes;
-    return active.episodes.filter((ep) => ep.guests.includes(guest));
-  });
-
-  protected toggleGuest(guest: string): void {
-    this.selectedGuest.update((current) => (current === guest ? null : guest));
+  protected onGuestClick(guest: string): void {
+    const popover = document.getElementById('location-popover') as
+      (HTMLElement & { hidePopover?: () => void }) | null;
+    popover?.hidePopover?.();
+    this.closeCard.emit();
+    void this.router.navigate([this.lang.routeFor('home')], {
+      queryParams: { q: guest },
+      replaceUrl: true
+    });
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() => {
+      document.getElementById('episodes-section')?.scrollIntoView({
+        behavior: reducedMotion ? 'auto' : 'smooth',
+        block: 'start'
+      });
+      const searchInput = document.getElementById(
+        'episode-search-input'
+      ) as HTMLInputElement | null;
+      searchInput?.focus({ preventScroll: true });
+    });
   }
 
   protected onPopoverToggle(event: Event): void {

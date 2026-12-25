@@ -77,10 +77,14 @@ describe('episodes data selectors', () => {
     const byLocation = filterEpisodes(FIXTURE_EPISODES, '', 'espana');
     expect(byLocation.map((e) => e.slug)).toEqual(['03', '02']);
 
-    const byTopic = filterEpisodes(FIXTURE_EPISODES, '', null, 'signals');
+    const ssrEpisodes: Episode[] = [
+      { ...FIXTURE_EPISODES[0], title: 'SSR en Angular' },
+      ...FIXTURE_EPISODES.slice(1)
+    ];
+    const byTopic = filterEpisodes(ssrEpisodes, '', null, 'ssr');
     expect(byTopic.map((e) => e.slug)).toEqual(['03']);
 
-    const byTopicAndQuery = filterEpisodes(FIXTURE_EPISODES, 'Ana', null, 'signals');
+    const byTopicAndQuery = filterEpisodes(ssrEpisodes, 'Ana', null, 'ssr');
     expect(byTopicAndQuery.map((e) => e.slug)).toEqual(['03']);
 
     const releaseEpisodes: Episode[] = [

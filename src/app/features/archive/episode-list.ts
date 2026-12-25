@@ -17,7 +17,6 @@ import { RouterLink } from '@angular/router';
 import { Episode } from '../../data/episode.model';
 import { buildYoutubeThumbnailUrl, formatEpisodeTitle } from '../../data/episodes';
 import { LanguageStore } from '../../i18n/language';
-import { BrandIcon } from '../../ui/icons/brand-icons';
 import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
 import {
   EpisodeTransitionSource,
@@ -29,12 +28,12 @@ const LOAD_MORE_STEP = 8;
 
 @Component({
   selector: 'app-episode-list',
-  imports: [RouterLink, EpisodeDatePipe, BrandIcon],
+  imports: [RouterLink, EpisodeDatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
       #scrollContainer
-      class="episode-feed-viewport overflow-y-auto"
+      class="episode-feed-viewport min-h-0 flex-1 overflow-y-auto"
       [class.has-scroll-top]="canScrollUp()"
       [class.has-scroll-bottom]="canScrollDown()"
     >
@@ -48,23 +47,23 @@ const LOAD_MORE_STEP = 8;
       } @else {
         <ul class="m-0 list-none p-0" role="list">
           @for (ep of visibleEpisodes(); track ep.slug) {
-            <li class="episode-row px-2 py-5 sm:px-3 sm:py-6">
+            <li class="episode-row px-5 py-5 sm:px-6 sm:py-6">
               <article
-                class="group relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5"
+                class="group relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 lg:gap-8"
               >
                 <div class="min-w-0 flex-1">
                   <div
-                    class="mb-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-base text-[var(--ink-secondary)] tabular-meta"
+                    class="mb-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-base text-[var(--ink-muted)] tabular-meta"
                   >
                     @if (ep.publishedAt) {
                       <time [attr.datetime]="ep.publishedAt">
                         {{ ep.publishedAt | episodeDate: lang.locale() }}
                       </time>
                     }
-                    @if (ep.publishedAt && ep.locations.length > 0) {
+                    @if (ep.publishedAt && showLocations() && ep.locations.length > 0) {
                       <span aria-hidden="true" class="text-[var(--ink-muted)]">&middot;</span>
                     }
-                    @if (ep.locations.length > 0) {
+                    @if (showLocations() && ep.locations.length > 0) {
                       <span class="inline-flex flex-wrap items-center gap-x-1">
                         @for (loc of ep.locations; track loc.country; let isFirst = $first) {
                           @if (!isFirst) {
@@ -112,13 +111,17 @@ const LOAD_MORE_STEP = 8;
                       }}</span>
                       @for (guest of ep.guests; track guest; let isLast = $last) {
                         <span class="inline-flex items-baseline">
-                          <button
-                            type="button"
-                            (click)="guestClick.emit(guest)"
-                            class="indicator-action indicator-action--inline relative z-10 text-start cursor-pointer"
-                          >
-                            {{ guest }}
-                          </button>
+                          @if (interactiveGuests()) {
+                            <button
+                              type="button"
+                              (click)="guestClick.emit(guest)"
+                              class="indicator-action indicator-action--inline relative z-10 text-start cursor-pointer"
+                            >
+                              {{ guest }}
+                            </button>
+                          } @else {
+                            <span class="text-[var(--ink-secondary)]">{{ guest }}</span>
+                          }
                           @if (!isLast) {
                             <span aria-hidden="true" class="text-[var(--ink-muted)]">,</span>
                           }
@@ -130,7 +133,7 @@ const LOAD_MORE_STEP = 8;
 
                 @if (thumbnailUrl(ep); as thumb) {
                   <div
-                    class="block w-full shrink-0 overflow-hidden rounded-xl sm:w-52 sm:rounded-lg"
+                    class="block w-full shrink-0 overflow-hidden rounded-xl sm:w-52 sm:rounded-lg lg:w-72"
                     [style.view-transition-name]="
                       episodeTransition.activeSlug() === ep.slug &&
                       episodeTransition.activeSource() === transitionSource()
@@ -167,23 +170,6 @@ const LOAD_MORE_STEP = 8;
         }
       }
     </div>
-
-    @if (showScrollCue() && episodes().length > 0 && canScrollDown()) {
-      <div class="mt-2 flex justify-center">
-        <button
-          type="button"
-          (click)="scrollDownMore()"
-          class="indicator-action inline-flex min-h-11 items-center gap-2 px-3 text-sm font-medium tracking-[0.02em] cursor-pointer"
-        >
-          <app-icon
-            name="chevron-down"
-            [size]="15"
-            class="episode-scroll-cue-icon text-[var(--brand-orange)]"
-          />
-          <span>{{ lang.t().archive.scrollForMore }}</span>
-        </button>
-      </div>
-    }
   `
 })
 export class EpisodeList {
@@ -192,9 +178,10 @@ export class EpisodeList {
   protected readonly episodeTransition = inject(EpisodeTransitionState);
 
   readonly episodes = input.required<Episode[]>();
-  readonly showScrollCue = input<boolean>(true);
+  readonly showLocations = input<boolean>(true);
   readonly interactiveLocations = input<boolean>(false);
   readonly showGuests = input<boolean>(false);
+  readonly interactiveGuests = input<boolean>(true);
   readonly transitionSource = input<EpisodeTransitionSource>('list');
   readonly resetFilters = output<void>();
   readonly episodeClick = output<void>();
@@ -254,18 +241,6 @@ export class EpisodeList {
           if (scrollRaf) cancelAnimationFrame(scrollRaf);
         });
       }
-    });
-  }
-
-  protected scrollDownMore(): void {
-    const el = this.scrollContainer()?.nativeElement;
-    if (!el) return;
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollBy({
-      top: Math.max(200, Math.round(el.clientHeight * 0.75)),
-      behavior: reducedMotion ? 'auto' : 'smooth'
     });
   }
 

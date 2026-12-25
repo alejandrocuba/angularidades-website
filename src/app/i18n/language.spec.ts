@@ -30,7 +30,6 @@ describe('LanguageStore', () => {
     expect(store.switchLocaleUrl('/en/episodes/87', 'es')).toBe('/es/episodios/87');
     expect(store.switchLocaleUrl('/es/patrocinio', 'en')).toBe('/en/sponsorship');
     expect(store.switchLocaleUrl('/en/about', 'es')).toBe('/es/acerca');
-    expect(store.switchLocaleUrl('/es/cli', 'en')).toBe('/en/cli');
     expect(store.switchLocaleUrl('/en?location=Spain', 'es')).toBe('/es?location=Spain');
   });
 
@@ -47,7 +46,7 @@ describe('LanguageStore', () => {
   it('detects locale from URL paths', () => {
     expect(detectLocaleFromPath('/en')).toBe('en');
     expect(detectLocaleFromPath('/en/episodes/01')).toBe('en');
-    expect(detectLocaleFromPath('/es/cli')).toBe('es');
+    expect(detectLocaleFromPath('/es/acerca')).toBe('es');
     expect(detectLocaleFromPath('/')).toBeNull();
   });
 

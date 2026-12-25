@@ -102,10 +102,10 @@ interface NavItem {
             popovertarget="mobile-site-menu"
             popovertargetaction="toggle"
             aria-controls="mobile-site-menu"
-            class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-2.5 text-sm font-semibold text-[var(--ink-primary)] md:hidden cursor-pointer"
+            [attr.aria-label]="lang.t().nav.menu"
+            class="mobile-menu-trigger inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-transparent text-[var(--ink-pure)] transition-colors duration-150 hover:border-[var(--brand-orange-hover)] hover:bg-[var(--brand-orange-hover)] hover:text-[var(--ink-on-brand)] focus-visible:border-[var(--brand-orange-hover)] focus-visible:bg-[var(--brand-orange-hover)] focus-visible:text-[var(--ink-on-brand)] md:hidden cursor-pointer"
           >
-            <app-icon name="menu" [size]="18" />
-            <span>{{ lang.t().nav.menu }}</span>
+            <app-icon name="menu" [size]="20" />
           </button>
 
           <ul
@@ -118,7 +118,7 @@ interface NavItem {
             @for (item of navItems(); track item.section) {
               <li>
                 <a
-                  class="nav-link w-full"
+                  class="nav-link"
                   [routerLink]="item.route"
                   routerLinkActive="is-active"
                   [routerLinkActiveOptions]="{ exact: item.exact }"
@@ -150,7 +150,6 @@ export class SiteHeader {
     const nav = this.lang.t().nav;
     return [
       { section: 'home', route: this.lang.routeFor('home'), label: nav.episodes, exact: true },
-      { section: 'cli', route: this.lang.routeFor('cli'), label: nav.cli, exact: false },
       {
         section: 'sponsorship',
         route: this.lang.routeFor('sponsorship'),

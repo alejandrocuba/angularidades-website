@@ -6,33 +6,16 @@ import { SiteHeader } from './layout/site-header';
 import { SiteFooter } from './layout/site-footer';
 import { SeoHeadService } from './layout/seo-head';
 import { LanguageStore } from './i18n/language';
-import { LanguagePrompt } from './i18n/language-prompt';
-import { NotificationCenter, NotificationToast } from './ui/notification/notification';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, StarfieldHost, SiteHeader, SiteFooter, LanguagePrompt, NotificationToast],
+  imports: [RouterOutlet, StarfieldHost, SiteHeader, SiteFooter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-starfield />
-    <app-language-prompt />
     <div class="app-shell-layer">
       <a class="skip-link" href="#main-content">{{ lang.t().nav.skipToContent }}</a>
       <app-site-header />
-      @if (notifications.items().length > 0) {
-        <div class="notification-stack">
-          @for (item of notifications.items(); track item.id) {
-            <app-notification
-              [message]="item.message"
-              [actionLabel]="item.actionLabel"
-              [dismissLabel]="item.dismissLabel"
-              [lang]="item.lang ?? ''"
-              (action)="item.onAction()"
-              (dismiss)="item.onDismiss()"
-            />
-          }
-        </div>
-      }
       <main id="main-content" class="app-main" tabindex="-1">
         <router-outlet />
       </main>
@@ -43,17 +26,30 @@ import { NotificationCenter, NotificationToast } from './ui/notification/notific
 export class App {
   private readonly router = inject(Router);
   private readonly seoHead = inject(SeoHeadService);
-  protected readonly notifications = inject(NotificationCenter);
   protected readonly lang = inject(LanguageStore);
   private readonly routerEvent = toSignal(this.router.events, { initialValue: null });
+  private lastPath = '';
 
   constructor() {
+    this.lastPath = this.router.url.split('?')[0].split('#')[0];
     this.syncRouteState(this.router.url);
 
     effect(() => {
       const event = this.routerEvent();
       if (event instanceof NavigationEnd) {
-        this.syncRouteState(event.urlAfterRedirects);
+        const nextUrl = event.urlAfterRedirects;
+        const nextPath = nextUrl.split('?')[0].split('#')[0];
+        this.syncRouteState(nextUrl);
+        if (nextPath !== this.lastPath) {
+          this.lastPath = nextPath;
+          if (
+            typeof window !== 'undefined' &&
+            !nextUrl.includes('?q=') &&
+            !nextUrl.includes('?location=')
+          ) {
+            window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+          }
+        }
       }
     });
 

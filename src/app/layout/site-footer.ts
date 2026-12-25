@@ -12,10 +12,10 @@ import { BrandIcon } from '../ui/icons/brand-icons';
   template: `
     <footer class="relative z-10 bg-[var(--surface-shell)] py-6">
       <div
-        class="mx-auto flex max-w-[var(--max-w)] flex-wrap items-center justify-start gap-x-4 gap-y-2 px-4 sm:flex-nowrap sm:justify-between sm:px-8"
+        class="mx-auto flex max-w-[var(--max-w)] flex-wrap items-center justify-start gap-x-3 gap-y-2 px-4 sm:flex-nowrap sm:justify-between sm:px-8"
       >
         <p class="order-3 m-0 basis-full text-sm text-[var(--ink-muted)] sm:order-1 sm:basis-auto">
-          &copy; {{ currentYear }} {{ lang.t().footer.rights }} · {{ lang.t().footer.tagline }}
+          &copy; {{ currentYear }} {{ lang.t().footer.rights }}
         </p>
 
         <div
@@ -29,7 +29,7 @@ import { BrandIcon } from '../ui/icons/brand-icons';
             [attr.aria-pressed]="lang.locale() === 'es'"
             class="inline-flex min-h-11 items-center rounded px-1.5 transition-colors cursor-pointer"
             [class.font-semibold]="lang.locale() === 'es'"
-            [class.text-[var(--ink-primary)]]="lang.locale() === 'es'"
+            [class.text-[var(--ink-secondary)]]="lang.locale() === 'es'"
             [class.text-[var(--ink-muted)]]="lang.locale() !== 'es'"
             [class.hover:text-[var(--ink-primary)]]="lang.locale() !== 'es'"
           >
@@ -42,7 +42,7 @@ import { BrandIcon } from '../ui/icons/brand-icons';
             [attr.aria-pressed]="lang.locale() === 'en'"
             class="inline-flex min-h-11 items-center rounded px-1.5 transition-colors cursor-pointer"
             [class.font-semibold]="lang.locale() === 'en'"
-            [class.text-[var(--ink-primary)]]="lang.locale() === 'en'"
+            [class.text-[var(--ink-secondary)]]="lang.locale() === 'en'"
             [class.text-[var(--ink-muted)]]="lang.locale() !== 'en'"
             [class.hover:text-[var(--ink-primary)]]="lang.locale() !== 'en'"
           >

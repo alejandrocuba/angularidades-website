@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 export type IconName =
   | 'search'
+  | 'filter'
   | 'close'
   | 'menu'
   | 'youtube'
@@ -12,6 +13,8 @@ export type IconName =
   | 'arrow-left'
   | 'arrow-right'
   | 'chevron-down'
+  | 'chevron-left'
+  | 'chevron-right'
   | 'map-pin'
   | 'play'
   | 'copy'
@@ -40,6 +43,21 @@ export type IconName =
         >
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.3-4.3" />
+        </svg>
+      }
+      @case ('filter') {
+        <svg
+          [attr.width]="size()"
+          [attr.height]="size()"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
         </svg>
       }
       @case ('close') {
@@ -188,6 +206,36 @@ export type IconName =
           aria-hidden="true"
         >
           <path d="m6 9 6 6 6-6" />
+        </svg>
+      }
+      @case ('chevron-left') {
+        <svg
+          [attr.width]="size()"
+          [attr.height]="size()"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+      }
+      @case ('chevron-right') {
+        <svg
+          [attr.width]="size()"
+          [attr.height]="size()"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m9 18 6-6-6-6" />
         </svg>
       }
       @case ('map-pin') {

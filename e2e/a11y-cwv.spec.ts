@@ -102,18 +102,15 @@ async function assertRouteHealth(
 }
 
 test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
-  test('redirects / to /es and offers English prompt when browser prefers English', async ({
+  test('redirects / to /es and switches to English from footer without toast prompt', async ({
     page
   }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page).toHaveURL(/\/es$/);
     await expect(page.locator('app-root-redirect-page')).toHaveCount(0);
+    await expect(page.getByRole('status')).toHaveCount(0);
 
-    const switchToEnglish = page
-      .getByRole('status')
-      .getByRole('button', { name: 'English', exact: true });
-    await expect(switchToEnglish).toBeVisible();
-    await switchToEnglish.click();
+    await page.locator('footer').getByRole('button', { name: 'English', exact: true }).click();
     await expect(page).toHaveURL(/\/en$/);
   });
 
@@ -121,8 +118,6 @@ test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
     const routes: [string, 'es' | 'en'][] = [
       ['/es', 'es'],
       ['/en', 'en'],
-      ['/es/cli', 'es'],
-      ['/en/cli', 'en'],
       ['/es/patrocinio', 'es'],
       ['/en/sponsorship', 'en'],
       ['/es/acerca', 'es'],
@@ -138,9 +133,9 @@ test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
   }) => {
     await page.goto('/es', { waitUntil: 'networkidle' });
     const searchInput = page.locator('#episode-search-input');
-    const signalsBtn = page.getByRole('button', { name: 'Signals' });
-    await signalsBtn.click();
-    await expect(searchInput).toHaveValue('Signals');
+    const ssrBtn = page.getByRole('button', { name: 'SSR' });
+    await ssrBtn.click();
+    await expect(searchInput).toHaveValue('SSR');
 
     await page.goto('/es/patrocinio', { waitUntil: 'networkidle' });
     await page.locator('label').first().click();

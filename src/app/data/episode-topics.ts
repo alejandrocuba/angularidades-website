@@ -58,12 +58,6 @@ export const TOPIC_FILTERS: readonly TopicFilter[] = [
     terms: ['performance', 'rendimiento', 'optimiz']
   },
   {
-    id: 'testing',
-    labelEs: 'Testing',
-    labelEn: 'Testing',
-    terms: ['test', 'prueba', 'playwright', 'vitest', 'jest', 'cypress']
-  },
-  {
     id: 'microfrontends',
     labelEs: 'Microfrontends',
     labelEn: 'Microfrontends',

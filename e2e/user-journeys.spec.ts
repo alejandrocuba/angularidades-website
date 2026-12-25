@@ -11,11 +11,11 @@ test.describe('Critical user journeys', () => {
 
     const searchInput = page.locator('#episode-search-input');
 
-    await page.getByRole('button', { name: 'Signals', exact: true }).click();
-    await expect(searchInput).toHaveValue('Signals');
+    await page.getByRole('button', { name: 'SSR', exact: true }).click();
+    await expect(searchInput).toHaveValue('SSR');
     expect(await rows.count()).toBeGreaterThan(0);
 
-    const clearSearchBtn = page.locator('#episodes-section search button[aria-label]');
+    const clearSearchBtn = page.locator('#episodes-section search button[aria-label]').first();
     await clearSearchBtn.click();
     await expect(searchInput).toHaveValue('');
     await expect(rows).toHaveCount(8);
@@ -112,7 +112,7 @@ test.describe('Critical user journeys', () => {
     await expect(page.locator('#episode-search-input')).toHaveValue(guestLabel);
   });
 
-  test('switches bilingual routes in place and respects language prompt dismissal and es-ES locale', async ({
+  test('switches bilingual routes from footer without floating language toast', async ({
     browser,
     page
   }) => {
@@ -129,24 +129,13 @@ test.describe('Critical user journeys', () => {
     const enContext = await browser.newContext({ locale: 'en-US' });
     const enPage = await enContext.newPage();
     await enPage.goto('/es', { waitUntil: 'networkidle' });
-    const promptEnglishBtn = enPage
-      .getByRole('status')
-      .getByRole('button', { name: 'English', exact: true });
-    await expect(promptEnglishBtn).toBeVisible();
-
-    await enPage.getByRole('status').locator('button[aria-label]').click();
-    await expect(promptEnglishBtn).toHaveCount(0);
-
-    await enPage.reload({ waitUntil: 'networkidle' });
-    await expect(promptEnglishBtn).toHaveCount(0);
+    await expect(enPage.getByRole('status')).toHaveCount(0);
     await enContext.close();
 
     const esContext = await browser.newContext({ locale: 'es-ES' });
     const esPage = await esContext.newPage();
     await esPage.goto('/es', { waitUntil: 'networkidle' });
-    await expect(
-      esPage.getByRole('status').getByRole('button', { name: 'English', exact: true })
-    ).toHaveCount(0);
+    await expect(esPage.getByRole('status')).toHaveCount(0);
     await esContext.close();
   });
 

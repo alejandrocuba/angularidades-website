@@ -67,28 +67,29 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
   imports: [FormField, BrandIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <fieldset [id]="fieldsetId()" class="obsidian-panel m-0 min-w-0 p-6 sm:p-8">
-      <legend class="sr-only">{{ heading() }}</legend>
+    @if (heading() || showChangeAction()) {
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        @if (heading()) {
+          <h3
+            [id]="fieldsetId() + '-heading'"
+            class="m-0 scroll-mt-20 text-xl font-bold tracking-[-0.015em] text-[var(--ink-pure)] sm:text-2xl"
+          >
+            {{ heading() }}
+          </h3>
+        }
+        @if (showChangeAction()) {
+          <button
+            type="button"
+            (click)="changeAction.emit()"
+            class="indicator-action inline-flex min-h-11 items-center px-0.5 text-sm cursor-pointer"
+          >
+            {{ changeActionLabel() }}
+          </button>
+        }
+      </div>
+    }
 
-      @if (heading() || showChangeAction()) {
-        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-          @if (heading()) {
-            <h3 class="m-0 text-xl font-bold text-[var(--ink-pure)] sm:text-2xl">
-              {{ heading() }}
-            </h3>
-          }
-          @if (showChangeAction()) {
-            <button
-              type="button"
-              (click)="changeAction.emit()"
-              class="indicator-action inline-flex min-h-11 items-center px-0.5 text-sm cursor-pointer"
-            >
-              {{ changeActionLabel() }}
-            </button>
-          }
-        </div>
-      }
-
+    <div [id]="fieldsetId()" class="obsidian-panel m-0 min-w-0 p-6 sm:p-8">
       @if (submitted()) {
         <div
           role="status"
@@ -110,6 +111,7 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
       } @else {
         <form
           (submit)="onSubmit(); $event.preventDefault()"
+          [attr.aria-labelledby]="heading() ? fieldsetId() + '-heading' : null"
           class="m-0 grid grid-cols-1 gap-5 sm:grid-cols-2"
           novalidate
         >
@@ -231,7 +233,7 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
           </div>
         </form>
       }
-    </fieldset>
+    </div>
   `
 })
 export class ContactForm {

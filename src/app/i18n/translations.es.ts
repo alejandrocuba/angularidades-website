@@ -4,7 +4,7 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
   meta: {
     siteName: 'Angularidades',
     tagline: 'Conversaciones alrededor de Angular en español',
-    homeTitle: 'Angularidades | Episodios, invitados y mapa de la comunidad Angular',
+    homeTitle: 'Angularidades Podcast',
     homeDescription:
       'Podcast con invitados hispanohablantes compartiendo aprendizajes para desarrolladores Angular. Busca episodios por tema, invitado o país.',
     cliTitle: 'angularidades-cli | Automatización del podcast Angularidades',
@@ -108,7 +108,7 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
     subtitle:
       'Conecta con desarrolladores web, arquitectos frontend y líderes técnicos hispanohablantes en América, Europa y Asia que construyen productos y deciden sobre stack y tooling con IA y el framework de Angular.',
     formatsTitle: 'Formatos de sponsorship',
-    formatsHint: 'Selecciona un formato para abrir el formulario de contacto.',
+    formatsHint: 'Selecciona una opción para abrir el formulario de contacto correspondiente.',
     formats: [
       {
         name: 'Banner en episodio',
@@ -123,7 +123,7 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
       {
         name: 'Bloque mid-roll',
         tag: '60 a 90 segundos',
-        desc: 'Espacio editorial en el punto de mayor retención para explicar el caso de uso real de tu producto.',
+        desc: 'Espacio editorial de 60 a 90 segundos en el punto de mayor retención para explicar el caso de uso real de tu producto.',
         points: [
           'Integración contextual con la temática técnica',
           'Mención en ficha web, YouTube, Spotify y Apple Podcasts',
@@ -142,7 +142,7 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
       }
     ],
     form: {
-      titlePrefix: 'Solicitud para',
+      titlePrefix: 'Solicitud de patrocinio para',
       changeFormat: 'Cambiar formato',
       nameLabel: 'Nombre',
       namePlaceholder: 'Nombre o empresa',
@@ -236,7 +236,7 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
       {
         name: 'Angularidades CLI',
         role: 'Gestión de contenido, estructuración en YouTube y publicación automatizada.',
-        route: 'cli'
+        href: 'https://github.com/alejandrocuba/angularidades-cli'
       }
     ]
   },

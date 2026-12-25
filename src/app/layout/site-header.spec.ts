@@ -20,7 +20,7 @@ describe('SiteHeader', () => {
     mobileMenu.hidePopover = hideSpy;
 
     const mobileLinks = mobileMenu.querySelectorAll('a.nav-link');
-    expect(mobileLinks.length).toBe(4);
+    expect(mobileLinks.length).toBe(3);
     (mobileLinks[0] as HTMLAnchorElement).click();
     await fixture.whenStable();
 
