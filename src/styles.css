@@ -118,6 +118,31 @@
   }
 }
 
+/* Global Custom Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) var(--surface-code);
+}
+
+*::-webkit-scrollbar {
+  inline-size: 10px;
+  block-size: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background-color: var(--surface-code);
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--border-subtle);
+  border-radius: 9999px;
+  border: 2px solid var(--surface-code);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--brand-orange);
+}
+
 @media (forced-colors: active) {
   .obsidian-panel,
   [aria-pressed='true'] {

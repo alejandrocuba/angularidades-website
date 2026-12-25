@@ -85,11 +85,7 @@ import { EpisodeList } from '../archive/episode-list';
         }
 
         <div class="border-t border-[var(--border-hairline)] pt-1">
-          <app-episode-list
-            [episodes]="visibleEpisodes()"
-            [showScrollCue]="false"
-            transitionSource="popover"
-          />
+          <app-episode-list [episodes]="visibleEpisodes()" transitionSource="popover" />
         </div>
       }
     </div>

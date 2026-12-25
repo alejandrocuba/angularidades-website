@@ -138,9 +138,9 @@ test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
   }) => {
     await page.goto('/es', { waitUntil: 'networkidle' });
     const searchInput = page.locator('#episode-search-input');
-    const signalsBtn = page.getByRole('button', { name: 'Signals' });
-    await signalsBtn.click();
-    await expect(searchInput).toHaveValue('Signals');
+    const ssrBtn = page.getByRole('button', { name: 'SSR' });
+    await ssrBtn.click();
+    await expect(searchInput).toHaveValue('SSR');
 
     await page.goto('/es/patrocinio', { waitUntil: 'networkidle' });
     await page.locator('label').first().click();

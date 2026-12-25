@@ -102,7 +102,7 @@ interface NavItem {
             popovertarget="mobile-site-menu"
             popovertargetaction="toggle"
             aria-controls="mobile-site-menu"
-            class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-2.5 text-sm font-semibold text-[var(--ink-primary)] md:hidden cursor-pointer"
+            class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-2.5 text-base font-semibold text-[var(--ink-primary)] md:hidden cursor-pointer"
           >
             <app-icon name="menu" [size]="18" />
             <span>{{ lang.t().nav.menu }}</span>

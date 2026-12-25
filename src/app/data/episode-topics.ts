@@ -32,7 +32,6 @@ export const TOPIC_FILTERS: readonly TopicFilter[] = [
       'inteligencia artificial'
     ]
   },
-  { id: 'signals', labelEs: 'Signals', labelEn: 'Signals', terms: ['signal'] },
   {
     id: 'interviews',
     labelEs: 'Entrevistas',
@@ -56,12 +55,6 @@ export const TOPIC_FILTERS: readonly TopicFilter[] = [
     labelEs: 'Rendimiento',
     labelEn: 'Performance',
     terms: ['performance', 'rendimiento', 'optimiz']
-  },
-  {
-    id: 'testing',
-    labelEs: 'Testing',
-    labelEn: 'Testing',
-    terms: ['test', 'prueba', 'playwright', 'vitest', 'jest', 'cypress']
   },
   {
     id: 'microfrontends',

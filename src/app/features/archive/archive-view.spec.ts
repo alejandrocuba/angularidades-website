@@ -67,17 +67,17 @@ describe('ArchiveView', () => {
     const topicButtons = Array.from(
       fixture.nativeElement.querySelectorAll('[role="group"] button')
     ) as HTMLButtonElement[];
-    const signalsBtn = topicButtons.find((btn) => btn.textContent?.trim() === 'Signals');
-    expect(signalsBtn).toBeDefined();
-    signalsBtn!.click();
+    const ssrBtn = topicButtons.find((btn) => btn.textContent?.trim() === 'SSR');
+    expect(ssrBtn).toBeDefined();
+    ssrBtn!.click();
     fixture.detectChanges();
     const searchInput = fixture.nativeElement.querySelector(
       '#episode-search-input'
     ) as HTMLInputElement;
-    expect(searchInput.value).toBe('Signals');
+    expect(searchInput.value).toBe('SSR');
     expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(1);
 
-    signalsBtn!.click();
+    ssrBtn!.click();
     fixture.detectChanges();
     expect(searchInput.value).toBe('');
     expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(8);

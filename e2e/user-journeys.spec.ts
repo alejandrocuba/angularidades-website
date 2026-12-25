@@ -11,11 +11,11 @@ test.describe('Critical user journeys', () => {
 
     const searchInput = page.locator('#episode-search-input');
 
-    await page.getByRole('button', { name: 'Signals', exact: true }).click();
-    await expect(searchInput).toHaveValue('Signals');
+    await page.getByRole('button', { name: 'SSR', exact: true }).click();
+    await expect(searchInput).toHaveValue('SSR');
     expect(await rows.count()).toBeGreaterThan(0);
 
-    const clearSearchBtn = page.locator('#episodes-section search button[aria-label]');
+    const clearSearchBtn = page.locator('#episodes-section search button[aria-label]').first();
     await clearSearchBtn.click();
     await expect(searchInput).toHaveValue('');
     await expect(rows).toHaveCount(8);
