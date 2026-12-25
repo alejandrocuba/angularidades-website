@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.3.0...v1.3.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **ui:** keep platform icons compact and remove date-location dot ([#20](https://github.com/alejandrocuba/angularidades-website/issues/20)) ([7304408](https://github.com/alejandrocuba/angularidades-website/commit/7304408da3d6cea814d19ef06ea0062c00675778))
+
 ## [1.3.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.2.1...v1.3.0) (2026-12-24)
 
 
