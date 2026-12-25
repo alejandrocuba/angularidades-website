@@ -51,8 +51,8 @@ function buildGroupLabel(members: GlobeLocationCluster[]): string {
     return m.event || m.city || m.country;
   }
   const names = Array.from(new Set(members.map((m) => m.event || m.city || m.country)));
-  if (names.length <= 3) return names.join(', ');
-  return `${names.slice(0, 3).join(', ')} (+${names.length - 3})`;
+  if (names.length <= 3) return names.join(' · ');
+  return `${names.slice(0, 3).join(' · ')} (+${names.length - 3})`;
 }
 
 /**

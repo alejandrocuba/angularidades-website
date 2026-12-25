@@ -28,14 +28,28 @@ export class App {
   private readonly seoHead = inject(SeoHeadService);
   protected readonly lang = inject(LanguageStore);
   private readonly routerEvent = toSignal(this.router.events, { initialValue: null });
+  private lastPath = '';
 
   constructor() {
+    this.lastPath = this.router.url.split('?')[0].split('#')[0];
     this.syncRouteState(this.router.url);
 
     effect(() => {
       const event = this.routerEvent();
       if (event instanceof NavigationEnd) {
-        this.syncRouteState(event.urlAfterRedirects);
+        const nextUrl = event.urlAfterRedirects;
+        const nextPath = nextUrl.split('?')[0].split('#')[0];
+        this.syncRouteState(nextUrl);
+        if (nextPath !== this.lastPath) {
+          this.lastPath = nextPath;
+          if (
+            typeof window !== 'undefined' &&
+            !nextUrl.includes('?q=') &&
+            !nextUrl.includes('?location=')
+          ) {
+            window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+          }
+        }
       }
     });
 

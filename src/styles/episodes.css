@@ -79,7 +79,8 @@
   animation-play-state: paused;
 }
 
-.obsidian-panel .episode-feed-viewport {
+.obsidian-panel .episode-feed-viewport,
+.app-popover .episode-feed-viewport {
   max-block-size: none;
 }
 

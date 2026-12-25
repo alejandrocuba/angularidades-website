@@ -53,17 +53,17 @@ const LOAD_MORE_STEP = 8;
               >
                 <div class="min-w-0 flex-1">
                   <div
-                    class="mb-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-base text-[var(--ink-secondary)] tabular-meta"
+                    class="mb-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-base text-[var(--ink-muted)] tabular-meta"
                   >
                     @if (ep.publishedAt) {
                       <time [attr.datetime]="ep.publishedAt">
                         {{ ep.publishedAt | episodeDate: lang.locale() }}
                       </time>
                     }
-                    @if (ep.publishedAt && ep.locations.length > 0) {
+                    @if (ep.publishedAt && showLocations() && ep.locations.length > 0) {
                       <span aria-hidden="true" class="text-[var(--ink-muted)]">&middot;</span>
                     }
-                    @if (ep.locations.length > 0) {
+                    @if (showLocations() && ep.locations.length > 0) {
                       <span class="inline-flex flex-wrap items-center gap-x-1">
                         @for (loc of ep.locations; track loc.country; let isFirst = $first) {
                           @if (!isFirst) {
@@ -111,13 +111,17 @@ const LOAD_MORE_STEP = 8;
                       }}</span>
                       @for (guest of ep.guests; track guest; let isLast = $last) {
                         <span class="inline-flex items-baseline">
-                          <button
-                            type="button"
-                            (click)="guestClick.emit(guest)"
-                            class="indicator-action indicator-action--inline relative z-10 text-start cursor-pointer"
-                          >
-                            {{ guest }}
-                          </button>
+                          @if (interactiveGuests()) {
+                            <button
+                              type="button"
+                              (click)="guestClick.emit(guest)"
+                              class="indicator-action indicator-action--inline relative z-10 text-start cursor-pointer"
+                            >
+                              {{ guest }}
+                            </button>
+                          } @else {
+                            <span class="text-[var(--ink-secondary)]">{{ guest }}</span>
+                          }
                           @if (!isLast) {
                             <span aria-hidden="true" class="text-[var(--ink-muted)]">,</span>
                           }
@@ -174,8 +178,10 @@ export class EpisodeList {
   protected readonly episodeTransition = inject(EpisodeTransitionState);
 
   readonly episodes = input.required<Episode[]>();
+  readonly showLocations = input<boolean>(true);
   readonly interactiveLocations = input<boolean>(false);
   readonly showGuests = input<boolean>(false);
+  readonly interactiveGuests = input<boolean>(true);
   readonly transitionSource = input<EpisodeTransitionSource>('list');
   readonly resetFilters = output<void>();
   readonly episodeClick = output<void>();

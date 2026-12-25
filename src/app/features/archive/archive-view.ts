@@ -102,7 +102,10 @@ import { EpisodeList } from './episode-list';
       </section>
 
       <!-- Search, Topic Filter & Episodes Table (Obsidian Panel) -->
-      <section id="episodes-section" class="relative z-10 mx-auto w-full max-w-4xl pb-2">
+      <section
+        id="episodes-section"
+        class="relative z-10 mx-auto w-full max-w-4xl scroll-mt-20 pb-2"
+      >
         <div class="obsidian-panel flex max-h-[90dvh] flex-col overflow-hidden">
           <div class="shrink-0 border-b border-[var(--border-hairline)] p-4 sm:p-6">
             <search class="block">
@@ -127,7 +130,7 @@ import { EpisodeList } from './episode-list';
                 @if (query()) {
                   <button
                     type="button"
-                    (click)="query.set('')"
+                    (click)="clearSearch()"
                     [attr.aria-label]="lang.t().archive.clearSearch"
                     class="absolute inset-y-0 end-0 my-auto me-0.5 inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-pure)] cursor-pointer"
                   >
@@ -285,6 +288,10 @@ export class ArchiveView {
     });
 
     afterNextRender(() => {
+      if (this.queryParamMap().get('q') || this.queryParamMap().get('location')) {
+        this.focusSearch();
+      }
+
       const rail = this.chipRail()?.nativeElement;
       if (!rail) return;
       this.updateChipScrollState();
@@ -345,37 +352,68 @@ export class ArchiveView {
 
   protected onSearchInput(event: Event): void {
     const input = event.target as HTMLInputElement | null;
-    this.query.set(input?.value ?? '');
+    this.setQuery(input?.value ?? '');
+  }
+
+  protected clearSearch(): void {
+    this.setQuery('');
+    this.focusSearch();
   }
 
   protected toggleTopic(topicId: string): void {
     const topic = TOPIC_FILTERS.find((t) => t.id === topicId);
     if (!topic) return;
     if (this.selectedTopic() === topicId) {
-      this.query.set('');
+      this.setQuery('');
     } else {
       const label = this.lang.locale() === 'en' ? topic.labelEn : topic.labelEs;
-      this.query.set(label);
+      this.setQuery(label);
     }
+    this.focusSearch();
   }
 
   protected applyCountryQuery(country: string): void {
-    this.query.set(country);
+    this.setQuery(country);
+    this.focusSearch();
   }
 
   protected clearLocationFilter(): void {
-    this.updateLocationQueryParam(null);
+    this.updateQueryParams({ location: null });
+    this.focusSearch();
   }
 
   protected resetAllFilters(): void {
     this.query.set('');
-    this.updateLocationQueryParam(null);
+    this.updateQueryParams({ q: null, location: null });
+    this.focusSearch();
   }
 
-  private updateLocationQueryParam(location: string | null): void {
+  private focusSearch(): void {
+    if (typeof document === 'undefined') return;
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() => {
+      document.getElementById('episodes-section')?.scrollIntoView({
+        behavior: reducedMotion ? 'auto' : 'smooth',
+        block: 'start'
+      });
+      const searchInput = document.getElementById(
+        'episode-search-input'
+      ) as HTMLInputElement | null;
+      searchInput?.focus({ preventScroll: true });
+    });
+  }
+
+  private setQuery(value: string): void {
+    this.query.set(value);
+    this.updateQueryParams({ q: value.trim() || null });
+  }
+
+  private updateQueryParams(params: { q?: string | null; location?: string | null }): void {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { location: location || null },
+      queryParams: params,
       queryParamsHandling: 'merge',
       replaceUrl: true
     });

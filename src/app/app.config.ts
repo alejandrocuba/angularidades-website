@@ -13,10 +13,16 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideFileRouter(
       withComponentInputBinding(),
-      withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }),
+      withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'disabled' }),
       withViewTransitions({
         skipInitialTransition: true,
-        onViewTransitionCreated: ({ transition }) => {
+        onViewTransitionCreated: ({ transition, from, to }) => {
+          const fromPath = from.url.map((s) => s.path).join('/');
+          const toPath = to.url.map((s) => s.path).join('/');
+          if (fromPath === toPath) {
+            transition.skipTransition();
+            return;
+          }
           const episodeTransition = inject(EpisodeTransitionState);
           void transition.finished.finally(() => episodeTransition.clear());
         }

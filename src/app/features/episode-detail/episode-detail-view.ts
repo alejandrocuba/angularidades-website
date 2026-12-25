@@ -29,7 +29,7 @@ import { parseNoteBlocks } from './linkify';
         <header class="platform-actions-container flex flex-col gap-2.5">
           @if (ep.publishedAt || ep.locations.length > 0) {
             <p
-              class="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[var(--ink-muted)] tabular-meta"
+              class="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-base text-[var(--ink-muted)] tabular-meta"
             >
               @if (ep.publishedAt) {
                 <time [attr.datetime]="ep.publishedAt">
@@ -47,8 +47,8 @@ import { parseNoteBlocks } from './linkify';
                     }
                     <a
                       [routerLink]="lang.routeFor('home')"
-                      [queryParams]="{ location: loc.country }"
-                      class="indicator-action inline-flex items-center px-0.5 text-sm"
+                      [queryParams]="{ q: loc.country }"
+                      class="indicator-action inline-flex items-center px-0.5 text-base"
                     >
                       {{ loc.country }}
                     </a>
@@ -66,7 +66,7 @@ import { parseNoteBlocks } from './linkify';
           </h1>
 
           @if (ep.guests.length > 0) {
-            <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-sm leading-relaxed">
+            <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-base leading-relaxed">
               <span class="text-[var(--ink-muted)]">{{ guestsHeading() }}</span>
               @for (guest of ep.guests; track guest; let isLast = $last) {
                 <span class="inline-flex items-baseline">

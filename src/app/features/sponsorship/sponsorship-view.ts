@@ -119,15 +119,18 @@ export class SponsorshipView {
 
   protected onFormatChange(): void {
     if (typeof document !== 'undefined') {
+      const isDesktop =
+        typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches;
       requestAnimationFrame(() => {
-        document.getElementById('sponsorship-formats')?.scrollIntoView({
+        const targetId = isDesktop ? 'sponsorship-formats' : 'sponsor-inquiry-form-heading';
+        document.getElementById(targetId)?.scrollIntoView({
           behavior: 'smooth',
           block: 'start'
         });
         const nameInput = document.getElementById(
           'sponsor-inquiry-form-name'
         ) as HTMLInputElement | null;
-        nameInput?.focus({ preventScroll: true });
+        nameInput?.focus({ preventScroll: isDesktop });
       });
     }
   }

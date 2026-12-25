@@ -4,7 +4,7 @@ export const TRANSLATIONS_ES: TranslationDictionary = {
   meta: {
     siteName: 'Angularidades',
     tagline: 'Conversaciones alrededor de Angular en español',
-    homeTitle: 'Angularidades | Episodios, invitados y mapa de la comunidad Angular',
+    homeTitle: 'Angularidades Podcast',
     homeDescription:
       'Podcast con invitados hispanohablantes compartiendo aprendizajes para desarrolladores Angular. Busca episodios por tema, invitado o país.',
     cliTitle: 'angularidades-cli | Automatización del podcast Angularidades',
