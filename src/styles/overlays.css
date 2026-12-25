@@ -206,10 +206,6 @@ input[type='search']::-webkit-search-decoration {
   color: var(--ink-on-brand);
 }
 
-.platform-actions-container {
-  container-type: inline-size;
-}
-
 .platform-actions {
   display: flex;
   flex-wrap: wrap;
@@ -217,24 +213,22 @@ input[type='search']::-webkit-search-decoration {
   gap: 0.75rem;
 }
 
-@container (max-width: 35rem) {
-  .platform-actions .btn-secondary {
-    padding-inline: 0.75rem;
-    min-inline-size: 2.75rem;
-  }
+.platform-actions .btn-secondary {
+  padding-inline: 0.75rem;
+  min-inline-size: 2.75rem;
+}
 
-  .platform-actions .platform-btn-label {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+.platform-actions .platform-btn-label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
-  .platform-actions .platform-btn-ext {
-    display: none;
-  }
+.platform-actions .platform-btn-ext {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

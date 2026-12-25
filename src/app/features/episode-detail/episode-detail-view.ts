@@ -36,9 +36,6 @@ import { parseNoteBlocks } from './linkify';
                   {{ ep.publishedAt | episodeDate: lang.locale() }}
                 </time>
               }
-              @if (ep.publishedAt && ep.locations.length > 0) {
-                <span aria-hidden="true">&middot;</span>
-              }
               @if (ep.locations.length > 0) {
                 <span class="inline-flex flex-wrap items-center gap-x-1">
                   @for (loc of ep.locations; track loc.country; let isFirst = $first) {
