@@ -102,12 +102,19 @@ async function assertRouteHealth(
 }
 
 test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
-  test('redirects / directly to browser locale (/en by default) without language picker', async ({
+  test('redirects / to /es and offers English prompt when browser prefers English', async ({
     page
   }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
-    await expect(page).toHaveURL(/\/en$/);
+    await expect(page).toHaveURL(/\/es$/);
     await expect(page.locator('app-root-redirect-page')).toHaveCount(0);
+
+    const switchToEnglish = page
+      .getByRole('status')
+      .getByRole('button', { name: 'English', exact: true });
+    await expect(switchToEnglish).toBeVisible();
+    await switchToEnglish.click();
+    await expect(page).toHaveURL(/\/en$/);
   });
 
   test('passes a11y, CWV, and SEO checks on all static bilingual routes', async ({ page }) => {
@@ -186,10 +193,14 @@ test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
 
     const llmsFull = await request.get('/llms-full.txt');
     expect(llmsFull.status()).toBe(200);
-    expect(await llmsFull.text()).toContain('## All Episodes');
+    const llmsFullText = await llmsFull.text();
+    expect(llmsFullText).toContain('## All Episodes');
+    expect(llmsFullText).not.toContain('undefined,');
 
     const robots = await request.get('/robots.txt');
     expect(robots.status()).toBe(200);
-    expect(await robots.text()).toContain('OAI-SearchBot');
+    const robotsText = await robots.text();
+    expect(robotsText).toContain('OAI-SearchBot');
+    expect(robotsText).toContain('Sitemap: https://angularidades.com/sitemap.xml');
   });
 });

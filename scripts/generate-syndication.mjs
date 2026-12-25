@@ -42,6 +42,12 @@ function formatRfc822Date(raw) {
   return new Date(`${iso}T12:00:00Z`).toUTCString();
 }
 
+function cleanEpisodeTitle(raw) {
+  return String(raw ?? '')
+    .replace(/\s+[–—-]\s+(?:Angularidades|Episodio|Episode)\s*#?\d+\s*$/i, '')
+    .trim();
+}
+
 function formatDuration(seconds) {
   if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds <= 0) return '';
   const total = Math.round(seconds);
@@ -111,7 +117,7 @@ function buildFeedXml(episodes, latestDate) {
   const items = episodes.map((ep) => {
     const slug = String(ep.slug ?? ep.number ?? '').trim();
     const link = `${SITE_ORIGIN}/es/episodios/${slug}`;
-    const title = `#${slug} · ${ep.title}`;
+    const title = `#${slug} · ${cleanEpisodeTitle(ep.title)}`;
     const duration = formatDuration(ep.durationSeconds);
     const description = ep.description || ep.title || '';
 
@@ -150,7 +156,7 @@ function buildLlmsTxt(episodes) {
   const latest = episodes.slice(0, 15).map((ep) => {
     const slug = String(ep.slug ?? ep.number ?? '').trim();
     const date = formatIsoDate(ep.publishedAt);
-    return `- [#${slug} · ${ep.title}](${SITE_ORIGIN}/es/episodios/${slug}) (${date})`;
+    return `- [#${slug} · ${cleanEpisodeTitle(ep.title)}](${SITE_ORIGIN}/es/episodios/${slug}) (${date})`;
   });
 
   return [
@@ -196,11 +202,13 @@ function buildLlmsFullTxt(episodes) {
     const guests = Array.isArray(ep.guests) && ep.guests.length > 0 ? ep.guests.join(', ') : 'N/A';
     const locations =
       Array.isArray(ep.locations) && ep.locations.length > 0
-        ? ep.locations.map((loc) => `${loc.city}, ${loc.country}`).join('; ')
+        ? ep.locations
+            .map((loc) => (loc.city ? `${loc.city}, ${loc.country}` : loc.country))
+            .join('; ')
         : 'N/A';
 
     return [
-      `### #${slug} · ${ep.title}`,
+      `### #${slug} · ${cleanEpisodeTitle(ep.title)}`,
       `- Published: ${date}`,
       ...(duration ? [`- Duration: ${duration}`] : []),
       `- Guests: ${guests}`,
@@ -215,7 +223,7 @@ function buildLlmsFullTxt(episodes) {
   });
 
   return [
-    '# Angularidades Podcast — Full Catalog',
+    '# Angularidades Podcast: Full Catalog',
     '',
     '> Bilingual (ES/EN) catalog of every Angularidades episode, host metadata, CLI tooling, and sponsorship overview.',
     '',
