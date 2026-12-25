@@ -29,6 +29,10 @@ trustPolicy: no-downgrade
 # This "timelock" mitigates supply-chain risks by giving the security community time
 # to identify and withdraw compromised package updates.
 minimumReleaseAge: 4320
+
+# ==============================================================================
+# Project-Specific Custom Workspace Settings
+# ==============================================================================
 minimumReleaseAgeExclude:
   - '@angular/common@22.3.4'
   - '@angular/compiler-cli@22.3.4'
