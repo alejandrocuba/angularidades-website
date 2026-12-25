@@ -1,5 +1,5 @@
 import { IMAGE_LOADER, ImageLoaderConfig, NgOptimizedImage } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HOST_PROFILE, PODCAST_LINKS } from '../../data/podcast-meta';
 import { LanguageStore } from '../../i18n/language';
@@ -192,6 +192,68 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
         </p>
       </section>
 
+      <!-- Angularidades CLI Section -->
+      <section id="angularidades-cli" class="reveal-on-scroll">
+        <h2 class="m-0 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl">
+          {{ lang.t().cli.title }}
+        </h2>
+        <p class="mt-3 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+          {{ lang.t().cli.subtitle }}
+        </p>
+        <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+          {{ lang.t().cli.workflowBody }}
+        </p>
+
+        <div class="mt-6">
+          <a [href]="links.cliRepo" target="_blank" rel="noopener noreferrer" class="btn-primary">
+            <app-icon name="github" [size]="17" />
+            <span>{{ lang.t().cli.viewOnGithub }}</span>
+            <app-icon name="arrow-up-right" [size]="16" />
+          </a>
+        </div>
+
+        <h3 class="mt-10 mb-4 text-xl font-bold tracking-[-0.015em] text-[var(--ink-pure)]">
+          {{ lang.t().cli.commandsTitle }}
+        </h3>
+        <ul
+          class="obsidian-panel m-0 list-none divide-y divide-[var(--border-hairline)] overflow-hidden p-0"
+          role="list"
+        >
+          @for (item of lang.t().cli.commands; track item.cmd) {
+            <li
+              class="grid grid-cols-1 gap-2 px-6 py-5 transition-colors duration-150 hover:bg-[var(--surface-hover)] md:grid-cols-[minmax(0,0.48fr)_minmax(0,0.52fr)] md:items-baseline md:gap-8"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <pre
+                  class="m-0 min-w-0 whitespace-pre-wrap break-words font-mono text-sm font-semibold text-[var(--accent-gold)] sm:text-base"
+                ><code>{{ item.cmd }}</code></pre>
+                <button
+                  type="button"
+                  (click)="copyText(item.cmd, item.cmd)"
+                  [attr.aria-label]="
+                    copiedKey() === item.cmd
+                      ? lang.locale() === 'es'
+                        ? 'Comando copiado'
+                        : 'Command copied'
+                      : (lang.locale() === 'es' ? 'Copiar ' : 'Copy ') + item.cmd
+                  "
+                  class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-[var(--ink-muted)] transition-colors hover:bg-white/5 hover:text-[var(--ink-pure)] cursor-pointer"
+                >
+                  <app-icon
+                    [name]="copiedKey() === item.cmd ? 'check' : 'copy'"
+                    [size]="15"
+                    [class.text-[var(--status-live)]]="copiedKey() === item.cmd"
+                  />
+                </button>
+              </div>
+              <p class="m-0 text-base leading-[1.6] text-[var(--ink-secondary)]">
+                {{ item.desc }}
+              </p>
+            </li>
+          }
+        </ul>
+      </section>
+
       <!-- Behind the Mic (Host Portrait & Narrative Bio) -->
       <section class="reveal-on-scroll pb-4">
         <h2 class="m-0 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl">
@@ -238,10 +300,32 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
   `
 })
 export class AboutView {
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly lang = inject(LanguageStore);
   protected readonly host = HOST_PROFILE;
   protected readonly links = PODCAST_LINKS;
   protected readonly showContactForm = signal(false);
+  protected readonly copiedKey = signal<string | null>(null);
+
+  private copyTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.copyTimer));
+  }
+
+  protected copyText(key: string, text: string): void {
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
+    void navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        this.copiedKey.set(key);
+        clearTimeout(this.copyTimer);
+        this.copyTimer = setTimeout(() => this.copiedKey.set(null), 2000);
+      })
+      .catch(() => {
+        this.copiedKey.set(null);
+      });
+  }
 
   protected toggleContactForm(): void {
     const next = !this.showContactForm();

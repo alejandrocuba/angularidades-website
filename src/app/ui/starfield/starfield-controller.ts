@@ -1,4 +1,4 @@
-import { createCleanupRegistry, StarfieldNotice } from './starfield.model';
+import { createCleanupRegistry } from './starfield.model';
 import { StarfieldPowerManager } from './starfield-power';
 import type { StarfieldRuntime } from './starfield-runtime';
 
@@ -8,15 +8,11 @@ export class StarfieldController {
   private runtime?: StarfieldRuntime;
   private canvasEl?: HTMLCanvasElement;
   private snapshotEl: HTMLImageElement;
-  private isForceIgnited = false;
   private isInitializing = false;
   private disposed = false;
   private cancelScheduledInit?: () => void;
 
-  constructor(
-    private readonly hostEl: HTMLElement,
-    private readonly onNoticeChange: (notice: StarfieldNotice | null) => void
-  ) {
+  constructor(private readonly hostEl: HTMLElement) {
     this.snapshotEl = document.createElement('img');
     this.snapshotEl.src = '/starfield-static.svg';
     this.snapshotEl.alt = '';
@@ -26,18 +22,9 @@ export class StarfieldController {
     this.hostEl.prepend(this.snapshotEl);
 
     this.power = new StarfieldPowerManager(this.cleanup, {
-      onNoticeTriggered: (notice) => {
-        if (!this.disposed && !this.isForceIgnited) {
-          this.onNoticeChange(notice);
-        }
-      },
+      onNoticeTriggered: () => undefined,
       onNoticeCleared: () => {
-        if (this.disposed) return;
-        if (this.isReducedMotionActive() && !this.isForceIgnited) {
-          this.onNoticeChange({ reason: 'reduced-motion' });
-          return;
-        }
-        this.onNoticeChange(null);
+        if (this.disposed || this.isReducedMotionActive()) return;
         if (!this.runtime?.isInitialized && !this.power.lowPowerActive) {
           this.scheduleInit();
         }
@@ -52,12 +39,7 @@ export class StarfieldController {
     const hasConstraint = await this.power.setupPowerMonitoring();
     if (this.disposed) return;
 
-    if (this.isReducedMotionActive() && !this.isForceIgnited) {
-      this.onNoticeChange({ reason: 'reduced-motion' });
-      return;
-    }
-
-    if (hasConstraint && !this.isForceIgnited) return;
+    if (this.isReducedMotionActive() || hasConstraint) return;
     this.scheduleInit();
   }
 
@@ -67,18 +49,6 @@ export class StarfieldController {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
-  }
-
-  forceEnable(): void {
-    if (this.disposed) return;
-    this.isForceIgnited = true;
-    this.power.deactivateLowPowerMode();
-    this.onNoticeChange(null);
-    void this.initThree();
-  }
-
-  dismissNotice(): void {
-    this.onNoticeChange(null);
   }
 
   private scheduleInit(): void {
@@ -136,7 +106,6 @@ export class StarfieldController {
       }
       if (started) {
         this.hostEl.classList.add('has-canvas');
-        this.onNoticeChange(null);
       }
     } finally {
       this.isInitializing = false;
@@ -147,7 +116,6 @@ export class StarfieldController {
     this.disposed = true;
     this.cancelScheduledInit?.();
     this.cancelScheduledInit = undefined;
-    this.onNoticeChange(null);
     this.cleanup.dispose();
     this.canvasEl?.remove();
     this.snapshotEl.remove();

@@ -150,7 +150,6 @@ export class SiteHeader {
     const nav = this.lang.t().nav;
     return [
       { section: 'home', route: this.lang.routeFor('home'), label: nav.episodes, exact: true },
-      { section: 'cli', route: this.lang.routeFor('cli'), label: nav.cli, exact: false },
       {
         section: 'sponsorship',
         route: this.lang.routeFor('sponsorship'),

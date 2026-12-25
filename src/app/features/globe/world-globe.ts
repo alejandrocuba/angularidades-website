@@ -105,11 +105,13 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
                   />
                 } @else {
                   <span
-                    class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] shadow-lg"
+                    class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] text-xs font-extrabold text-[var(--ink-on-brand)] shadow-lg tabular-meta"
                     [class.bg-[var(--accent-gold)]]="selectedCluster()?.key === single.key"
                     [class.scale-110]="selectedCluster()?.key === single.key"
                     [class.bg-[var(--brand-orange)]]="selectedCluster()?.key !== single.key"
-                  ></span>
+                  >
+                    1
+                  </span>
                 }
                 <span
                   class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2 py-1 text-xs font-medium leading-none text-[var(--ink-pure)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"

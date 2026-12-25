@@ -14,7 +14,6 @@ const SITE_ORIGIN = 'https://angularidades.com';
 
 const STATIC_PAIRS = [
   { es: '/es', en: '/en', priority: '1.0', changefreq: 'weekly' },
-  { es: '/es/cli', en: '/en/cli', priority: '0.8', changefreq: 'monthly' },
   { es: '/es/patrocinio', en: '/en/sponsorship', priority: '0.8', changefreq: 'monthly' },
   { es: '/es/acerca', en: '/en/about', priority: '0.8', changefreq: 'monthly' }
 ];
@@ -169,8 +168,7 @@ function buildLlmsTxt(episodes) {
     '## Core Pages',
     `- [Episode Archive (ES)](${SITE_ORIGIN}/es): Full episode archive, search, and interactive community globe.`,
     `- [Episode Archive (EN)](${SITE_ORIGIN}/en): English interface for the Angularidades episode catalog.`,
-    `- [angularidades-cli (ES)](${SITE_ORIGIN}/es/cli): CLI toolkit for planning, scaffolding, validating, and publishing episodes.`,
-    `- [angularidades-cli (EN)](${SITE_ORIGIN}/en/cli): English documentation for angularidades-cli.`,
+    `- [Acerca de (ES)](${SITE_ORIGIN}/es/acerca): Podcast origin, production tools, angularidades-cli, and host bio.`,
     `- [Patrocinio (ES)](${SITE_ORIGIN}/es/patrocinio): Sponsorship opportunities for the Angular community.`,
     `- [Sponsorship (EN)](${SITE_ORIGIN}/en/sponsorship): English sponsorship overview.`,
     `- [Acerca de (ES)](${SITE_ORIGIN}/es/acerca): About Angularidades and host Alejandro Cuba Ruiz.`,

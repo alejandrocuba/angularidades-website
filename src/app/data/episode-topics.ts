@@ -32,6 +32,7 @@ export const TOPIC_FILTERS: readonly TopicFilter[] = [
       'inteligencia artificial'
     ]
   },
+  { id: 'signals', labelEs: 'Signals', labelEn: 'Signals', terms: ['signal'] },
   {
     id: 'interviews',
     labelEs: 'Entrevistas',

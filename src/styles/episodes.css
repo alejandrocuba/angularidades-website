@@ -83,6 +83,14 @@
   max-block-size: none;
 }
 
+.chip-rail {
+  scrollbar-width: none;
+}
+
+.chip-rail::-webkit-scrollbar {
+  display: none;
+}
+
 .episode-row {
   border-block-end: 1px solid var(--border-hairline);
   transition: background-color var(--duration-fast) var(--ease-out-expo);

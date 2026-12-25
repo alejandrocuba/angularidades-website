@@ -1,10 +1,15 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
+  ElementRef,
   inject,
-  linkedSignal
+  linkedSignal,
+  signal,
+  viewChild
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -132,35 +137,75 @@ import { EpisodeList } from './episode-list';
               </div>
             </search>
 
-            <div
-              class="mt-4 flex flex-wrap items-center gap-2"
-              role="group"
-              [attr.aria-label]="lang.t().archive.topicsLabel"
-            >
-              <span class="me-1 text-sm font-medium text-[var(--ink-muted)]" aria-hidden="true">
-                {{ lang.locale() === 'es' ? 'Filtrar:' : 'Filter:' }}
-              </span>
-
-              @for (topic of topics; track topic.id) {
-                <button
-                  type="button"
-                  (click)="toggleTopic(topic.id)"
-                  [attr.aria-pressed]="selectedTopic() === topic.id"
-                  class="inline-flex min-h-11 items-center rounded-full border px-3.5 text-sm transition-colors duration-150 sm:min-h-9 cursor-pointer"
-                  [class.border-[var(--brand-orange)]]="selectedTopic() === topic.id"
-                  [class.bg-[var(--brand-orange)]]="selectedTopic() === topic.id"
-                  [class.text-[var(--ink-on-brand)]]="selectedTopic() === topic.id"
-                  [class.font-semibold]="selectedTopic() === topic.id"
-                  [class.border-[var(--border-subtle)]]="selectedTopic() !== topic.id"
-                  [class.bg-black/25]="selectedTopic() !== topic.id"
-                  [class.text-[var(--ink-primary)]]="selectedTopic() !== topic.id"
-                  [class.font-medium]="selectedTopic() !== topic.id"
-                  [class.hover:border-[var(--border-strong)]]="selectedTopic() !== topic.id"
-                  [class.hover:bg-[var(--surface-hover)]]="selectedTopic() !== topic.id"
-                  [class.hover:text-[var(--ink-pure)]]="selectedTopic() !== topic.id"
+            <div class="relative mt-4 flex items-center">
+              @if (canScrollLeft()) {
+                <div
+                  class="pointer-events-none absolute inset-y-0 start-0 z-10 flex items-center bg-gradient-to-r from-[var(--surface-shell)] via-[var(--surface-shell)]/85 to-transparent pe-4"
                 >
-                  {{ lang.locale() === 'en' ? topic.labelEn : topic.labelEs }}
-                </button>
+                  <button
+                    type="button"
+                    (click)="scrollChips('left')"
+                    [attr.aria-label]="
+                      lang.locale() === 'es' ? 'Ver filtros anteriores' : 'Scroll filters left'
+                    "
+                    class="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--ink-pure)] transition-colors duration-150 hover:border-[var(--brand-orange-hover)] hover:bg-[var(--brand-orange-hover)] hover:text-[var(--ink-on-brand)] focus-visible:border-[var(--brand-orange-hover)] focus-visible:bg-[var(--brand-orange-hover)] focus-visible:text-[var(--ink-on-brand)] sm:h-9 sm:w-9 cursor-pointer"
+                  >
+                    <app-icon name="arrow-left" [size]="16" />
+                  </button>
+                </div>
+              }
+
+              <div
+                #chipRail
+                class="chip-rail flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto scroll-smooth"
+                role="group"
+                [attr.aria-label]="lang.t().archive.topicsLabel"
+              >
+                <span
+                  class="me-1 shrink-0 text-sm font-medium text-[var(--ink-muted)]"
+                  aria-hidden="true"
+                >
+                  {{ lang.locale() === 'es' ? 'Filtrar:' : 'Filter:' }}
+                </span>
+
+                @for (topic of topics; track topic.id) {
+                  <button
+                    type="button"
+                    (click)="toggleTopic(topic.id)"
+                    [attr.aria-pressed]="selectedTopic() === topic.id"
+                    class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 text-sm transition-colors duration-150 sm:min-h-9 cursor-pointer"
+                    [class.border-[var(--brand-orange)]]="selectedTopic() === topic.id"
+                    [class.bg-[var(--brand-orange)]]="selectedTopic() === topic.id"
+                    [class.text-[var(--ink-on-brand)]]="selectedTopic() === topic.id"
+                    [class.font-semibold]="selectedTopic() === topic.id"
+                    [class.border-[var(--border-subtle)]]="selectedTopic() !== topic.id"
+                    [class.bg-black/25]="selectedTopic() !== topic.id"
+                    [class.text-[var(--ink-primary)]]="selectedTopic() !== topic.id"
+                    [class.font-medium]="selectedTopic() !== topic.id"
+                    [class.hover:border-[var(--border-strong)]]="selectedTopic() !== topic.id"
+                    [class.hover:bg-[var(--surface-hover)]]="selectedTopic() !== topic.id"
+                    [class.hover:text-[var(--ink-pure)]]="selectedTopic() !== topic.id"
+                  >
+                    {{ lang.locale() === 'en' ? topic.labelEn : topic.labelEs }}
+                  </button>
+                }
+              </div>
+
+              @if (canScrollRight()) {
+                <div
+                  class="pointer-events-none absolute inset-y-0 end-0 z-10 flex items-center bg-gradient-to-l from-[var(--surface-shell)] via-[var(--surface-shell)]/85 to-transparent ps-4"
+                >
+                  <button
+                    type="button"
+                    (click)="scrollChips('right')"
+                    [attr.aria-label]="
+                      lang.locale() === 'es' ? 'Ver más filtros' : 'Scroll filters right'
+                    "
+                    class="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--ink-pure)] transition-colors duration-150 hover:border-[var(--brand-orange-hover)] hover:bg-[var(--brand-orange-hover)] hover:text-[var(--ink-on-brand)] focus-visible:border-[var(--brand-orange-hover)] focus-visible:bg-[var(--brand-orange-hover)] focus-visible:text-[var(--ink-on-brand)] sm:h-9 sm:w-9 cursor-pointer"
+                  >
+                    <app-icon name="arrow-right" [size]="16" />
+                  </button>
+                </div>
               }
             </div>
 
@@ -197,6 +242,7 @@ import { EpisodeList } from './episode-list';
   `
 })
 export class ArchiveView {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly episodesRepo = inject(EpisodesRepository);
@@ -205,6 +251,9 @@ export class ArchiveView {
   protected readonly links = PODCAST_LINKS;
 
   protected readonly topics = TOPIC_FILTERS;
+  private readonly chipRail = viewChild<ElementRef<HTMLElement>>('chipRail');
+  protected readonly canScrollLeft = signal(false);
+  protected readonly canScrollRight = signal(false);
   private readonly queryParamMap = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap
   });
@@ -234,6 +283,56 @@ export class ArchiveView {
         ]
       });
     });
+
+    afterNextRender(() => {
+      const rail = this.chipRail()?.nativeElement;
+      if (!rail) return;
+      this.updateChipScrollState();
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => this.updateChipScrollState());
+        ro.observe(rail);
+        this.destroyRef.onDestroy(() => ro.disconnect());
+      }
+
+      let raf = 0;
+      const onScroll = () => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          this.updateChipScrollState();
+        });
+      };
+      rail.addEventListener('scroll', onScroll, { passive: true });
+      this.destroyRef.onDestroy(() => {
+        rail.removeEventListener('scroll', onScroll);
+        if (raf) cancelAnimationFrame(raf);
+      });
+    });
+  }
+
+  protected scrollChips(direction: 'left' | 'right'): void {
+    const rail = this.chipRail()?.nativeElement;
+    if (!rail) return;
+    const distance = Math.max(160, Math.round(rail.clientWidth * 0.65));
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    rail.scrollBy({
+      left: direction === 'right' ? distance : -distance,
+      behavior: reducedMotion ? 'auto' : 'smooth'
+    });
+  }
+
+  private updateChipScrollState(): void {
+    const rail = this.chipRail()?.nativeElement;
+    if (!rail) {
+      this.canScrollLeft.set(false);
+      this.canScrollRight.set(false);
+      return;
+    }
+    this.canScrollLeft.set(rail.scrollLeft > 4);
+    this.canScrollRight.set(rail.scrollWidth - rail.scrollLeft - rail.clientWidth > 4);
   }
 
   protected readonly locationClusters = computed(() =>

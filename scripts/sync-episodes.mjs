@@ -98,7 +98,15 @@ function fetchFlatPlaylist(ytDlpBin) {
   console.log(`Fetching YouTube flat playlist from ${CHANNEL_VIDEOS_URL}...`);
   const stdout = execFileSync(
     ytDlpBin,
-    ['--flat-playlist', '--ignore-errors', '--dump-json', '--no-warnings', CHANNEL_VIDEOS_URL],
+    [
+      '--flat-playlist',
+      '--ignore-errors',
+      '--dump-json',
+      '--no-warnings',
+      '--extractor-args',
+      'youtube:lang=es',
+      CHANNEL_VIDEOS_URL
+    ],
     { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }
   );
 
@@ -124,6 +132,8 @@ async function fetchVideoDetail(ytDlpBin, videoId) {
         '--skip-download',
         '--dump-json',
         '--no-warnings',
+        '--extractor-args',
+        'youtube:lang=es',
         `https://www.youtube.com/watch?v=${videoId}`
       ],
       { maxBuffer: 8 * 1024 * 1024 }

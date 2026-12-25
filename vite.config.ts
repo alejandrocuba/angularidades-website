@@ -63,8 +63,6 @@ export default defineConfig(({ mode }) => ({
             '/',
             '/es',
             '/en',
-            '/es/cli',
-            '/en/cli',
             '/es/patrocinio',
             '/en/sponsorship',
             '/es/acerca',

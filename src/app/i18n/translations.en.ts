@@ -108,7 +108,7 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
     subtitle:
       'Connect with web developers, frontend architects, and Spanish-speaking tech leads across the Americas, Europe, and Asia building products and making stack and tooling decisions with AI and the Angular framework.',
     formatsTitle: 'Sponsorship Formats',
-    formatsHint: 'Select a format to open the contact form.',
+    formatsHint: 'Select an option to open the corresponding contact form.',
     formats: [
       {
         name: 'In-episode banner',
@@ -123,7 +123,7 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
       {
         name: 'Mid-roll feature',
         tag: '60 to 90 seconds',
-        desc: 'Focused mid-episode segment at peak listener retention explaining your real-world developer use case.',
+        desc: 'Focused 60 to 90 second segment at peak listener retention explaining your real-world developer use case.',
         points: [
           'Contextual integration aligned with the technical topic',
           'Placement across web archive, YouTube, Spotify, and Apple',
@@ -142,7 +142,7 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
       }
     ],
     form: {
-      titlePrefix: 'Inquiry for',
+      titlePrefix: 'Sponsorship inquiry for',
       changeFormat: 'Change format',
       nameLabel: 'Name',
       namePlaceholder: 'Name or company',
@@ -234,7 +234,7 @@ export const TRANSLATIONS_EN: TranslationDictionary = {
       {
         name: 'Angularidades CLI',
         role: 'Content management, YouTube structuring, and automated publishing.',
-        route: 'cli'
+        href: 'https://github.com/alejandrocuba/angularidades-cli'
       }
     ]
   },
