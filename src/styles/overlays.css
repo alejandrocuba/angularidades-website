@@ -87,8 +87,8 @@
   box-shadow: 0 1px 0 0 color-mix(in srgb, var(--brand-orange) 60%, transparent);
 }
 
-.search-command-line input[type='search']::-webkit-search-cancel-button,
-.search-command-line input[type='search']::-webkit-search-decoration {
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration {
   -webkit-appearance: none;
   appearance: none;
   display: none;
