@@ -62,18 +62,6 @@ export class EpisodesRepository {
   locationClusters(): GlobeLocationCluster[] {
     return buildLocationClusters(this.episodes);
   }
-
-  stats(): CatalogStats {
-    return getCatalogStats(this.episodes);
-  }
-
-  firstEpisode(): Episode | undefined {
-    return this.episodes[this.episodes.length - 1];
-  }
-
-  firstPublishedAt(fallback = '2023-08-13'): string {
-    return this.episodes[this.episodes.length - 1]?.publishedAt || fallback;
-  }
 }
 
 export function isValidYoutubeVideoId(videoId: string): boolean {

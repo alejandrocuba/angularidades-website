@@ -61,13 +61,12 @@ export default defineConfig(({ mode }) => ({
           const slugs = readEpisodeSlugs();
           return [
             '/',
-            '/es',
             '/en',
-            '/es/patrocinio',
+            '/patrocinio',
             '/en/sponsorship',
-            '/es/acerca',
+            '/acerca',
             '/en/about',
-            ...slugs.map((slug) => `/es/episodios/${slug}`),
+            ...slugs.map((slug) => `/episodios/${slug}`),
             ...slugs.map((slug) => `/en/episodes/${slug}`)
           ];
         }

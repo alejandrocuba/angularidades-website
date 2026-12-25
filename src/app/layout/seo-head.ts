@@ -1,7 +1,27 @@
 import { DOCUMENT, inject, Injectable } from '@angular/core';
+import { RouteMeta } from '@analogjs/router';
 import { switchLocaleUrl } from '../i18n/localized-routes';
 
 const SITE_ORIGIN = 'https://angularidades.com';
+
+export function buildStaticRouteMeta(title: string, description: string, path: string): RouteMeta {
+  const url = `${SITE_ORIGIN}${path}`;
+  return {
+    title,
+    meta: [
+      { name: 'description', content: description },
+      { property: 'og:title', content: title },
+      { property: 'og:description', content: description },
+      { property: 'og:url', content: url },
+      { name: 'twitter:title', content: title },
+      { name: 'twitter:description', content: description }
+    ]
+  };
+}
+
+export function serializeJsonLd(data: Record<string, unknown>): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
 
 @Injectable({ providedIn: 'root' })
 export class SeoHeadService {
@@ -11,25 +31,6 @@ export class SeoHeadService {
     const cleanPath = this.normalizePath(url);
     const canonicalHref = `${SITE_ORIGIN}${cleanPath}`;
     this.upsertLink('link[rel="canonical"]', { rel: 'canonical', href: canonicalHref });
-
-    if (cleanPath === '/') {
-      this.upsertLink('link[rel="alternate"][hreflang="es"]', {
-        rel: 'alternate',
-        hreflang: 'es',
-        href: `${SITE_ORIGIN}/es`
-      });
-      this.upsertLink('link[rel="alternate"][hreflang="en"]', {
-        rel: 'alternate',
-        hreflang: 'en',
-        href: `${SITE_ORIGIN}/en`
-      });
-      this.upsertLink('link[rel="alternate"][hreflang="x-default"]', {
-        rel: 'alternate',
-        hreflang: 'x-default',
-        href: `${SITE_ORIGIN}/`
-      });
-      return;
-    }
 
     const esPath = switchLocaleUrl(cleanPath, 'es');
     const enPath = switchLocaleUrl(cleanPath, 'en');
@@ -63,7 +64,7 @@ export class SeoHeadService {
     const script = (existing as HTMLScriptElement | null) ?? this.document.createElement('script');
     script.id = 'angularidades-jsonld';
     script.type = 'application/ld+json';
-    script.textContent = JSON.stringify(data);
+    script.textContent = serializeJsonLd(data);
     if (!existing) {
       head.appendChild(script);
     }

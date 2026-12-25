@@ -1,8 +1,14 @@
 name = "angularidades-contact"
 main = "src/index.ts"
-compatibility_date = "2025-01-01"
+compatibility_date = "2026-12-25"
 workers_dev = false
 preview_urls = false
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
 
 [[routes]]
 pattern = "angularidades.com/api/contact"
@@ -12,6 +18,8 @@ zone_name = "angularidades.com"
 ALLOWED_ORIGIN = "https://angularidades.com"
 TURNSTILE_HOSTNAMES = "angularidades.com"
 
-# Native Cloudflare Email Routing binding (sends only to verified destination addresses)
+# Native Cloudflare Email Routing binding (sends only to verified destination addresses).
+# Configure a Cloudflare WAF Rate Limiting rule on angularidades.com/api/contact
+# (e.g. 5 POST requests / minute per IP) in the dashboard to protect this endpoint.
 [[send_email]]
 name = "CONTACT_MAIL"

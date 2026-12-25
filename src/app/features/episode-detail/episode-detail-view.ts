@@ -263,7 +263,7 @@ export class EpisodeDetailView {
         partOfSeries: {
           '@type': 'PodcastSeries',
           name: 'Angularidades',
-          url: `https://angularidades.com/${locale}`
+          url: `https://angularidades.com${this.lang.routeFor('home')}`
         },
         associatedMedia: {
           '@type': 'VideoObject',

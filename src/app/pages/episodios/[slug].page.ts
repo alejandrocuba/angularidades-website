@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
 import { RouteMeta } from '@analogjs/router';
-import { buildYoutubeThumbnailUrl, getEpisodeBySlug } from '../../../data/episodes';
-import { EpisodeDetailView } from '../../../features/episode-detail/episode-detail-view';
-import { TRANSLATIONS_ES } from '../../../i18n/translations.es';
+import { buildYoutubeThumbnailUrl, getEpisodeBySlug } from '../../data/episodes';
+import { EpisodeDetailView } from '../../features/episode-detail/episode-detail-view';
+import { TRANSLATIONS_ES } from '../../i18n/translations.es';
 
 function resolveEpisodeMeta(route: ActivatedRouteSnapshot) {
   const slug = route.paramMap.get('slug') ?? '';
@@ -12,7 +12,7 @@ function resolveEpisodeMeta(route: ActivatedRouteSnapshot) {
     return {
       title: `${TRANSLATIONS_ES.detail.notFoundTitle} | Angularidades`,
       description: TRANSLATIONS_ES.detail.notFoundBody,
-      url: `https://angularidades.com/es/episodios/${slug}`,
+      url: `https://angularidades.com/episodios/${slug}`,
       image: 'https://angularidades.com/assets/brand/og-cover.jpg'
     };
   }
@@ -20,7 +20,7 @@ function resolveEpisodeMeta(route: ActivatedRouteSnapshot) {
   return {
     title: `#${ep.slug} · ${ep.title} | Angularidades`,
     description,
-    url: `https://angularidades.com/es/episodios/${ep.slug}`,
+    url: `https://angularidades.com/episodios/${ep.slug}`,
     image:
       buildYoutubeThumbnailUrl(ep.videoId, 'hqdefault') ??
       'https://angularidades.com/assets/brand/og-cover.jpg'

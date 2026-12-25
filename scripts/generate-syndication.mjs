@@ -13,9 +13,9 @@ const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const SITE_ORIGIN = 'https://angularidades.com';
 
 const STATIC_PAIRS = [
-  { es: '/es', en: '/en', priority: '1.0', changefreq: 'weekly' },
-  { es: '/es/patrocinio', en: '/en/sponsorship', priority: '0.8', changefreq: 'monthly' },
-  { es: '/es/acerca', en: '/en/about', priority: '0.8', changefreq: 'monthly' }
+  { es: '/', en: '/en', priority: '1.0', changefreq: 'weekly' },
+  { es: '/patrocinio', en: '/en/sponsorship', priority: '0.8', changefreq: 'monthly' },
+  { es: '/acerca', en: '/en/about', priority: '0.8', changefreq: 'monthly' }
 ];
 
 function escapeXml(value) {
@@ -100,7 +100,7 @@ function buildSitemapXml(episodes, latestDate) {
     const slug = String(ep.slug ?? ep.number ?? '').trim();
     if (!slug) continue;
     const lastmod = formatIsoDate(ep.publishedAt || latestDate);
-    pushPair(`/es/episodios/${slug}`, `/en/episodes/${slug}`, lastmod, '0.7', 'monthly');
+    pushPair(`/episodios/${slug}`, `/en/episodes/${slug}`, lastmod, '0.7', 'monthly');
   }
 
   return [
@@ -115,7 +115,7 @@ function buildSitemapXml(episodes, latestDate) {
 function buildFeedXml(episodes, latestDate) {
   const items = episodes.map((ep) => {
     const slug = String(ep.slug ?? ep.number ?? '').trim();
-    const link = `${SITE_ORIGIN}/es/episodios/${slug}`;
+    const link = `${SITE_ORIGIN}/episodios/${slug}`;
     const title = `#${slug} · ${cleanEpisodeTitle(ep.title)}`;
     const duration = formatDuration(ep.durationSeconds);
     const description = ep.description || ep.title || '';
@@ -137,7 +137,7 @@ function buildFeedXml(episodes, latestDate) {
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">',
     '  <channel>',
     '    <title>Angularidades</title>',
-    `    <link>${SITE_ORIGIN}/es</link>`,
+    `    <link>${SITE_ORIGIN}/</link>`,
     `    <atom:link href="${SITE_ORIGIN}/feed.xml" rel="self" type="application/rss+xml" />`,
     '    <description>Conversaciones alrededor de Angular en español. Episodios, invitados y comunidad global.</description>',
     '    <language>es</language>',
@@ -155,7 +155,7 @@ function buildLlmsTxt(episodes) {
   const latest = episodes.slice(0, 15).map((ep) => {
     const slug = String(ep.slug ?? ep.number ?? '').trim();
     const date = formatIsoDate(ep.publishedAt);
-    return `- [#${slug} · ${cleanEpisodeTitle(ep.title)}](${SITE_ORIGIN}/es/episodios/${slug}) (${date})`;
+    return `- [#${slug} · ${cleanEpisodeTitle(ep.title)}](${SITE_ORIGIN}/episodios/${slug}) (${date})`;
   });
 
   return [
@@ -166,12 +166,11 @@ function buildLlmsTxt(episodes) {
     `Catalog: ${episodes.length} episodes. Full machine-readable catalog: ${SITE_ORIGIN}/llms-full.txt`,
     '',
     '## Core Pages',
-    `- [Episode Archive (ES)](${SITE_ORIGIN}/es): Full episode archive, search, and interactive community globe.`,
+    `- [Episode Archive (ES)](${SITE_ORIGIN}/): Full episode archive, search, and interactive community globe.`,
     `- [Episode Archive (EN)](${SITE_ORIGIN}/en): English interface for the Angularidades episode catalog.`,
-    `- [Acerca de (ES)](${SITE_ORIGIN}/es/acerca): Podcast origin, production tools, angularidades-cli, and host bio.`,
-    `- [Patrocinio (ES)](${SITE_ORIGIN}/es/patrocinio): Sponsorship opportunities for the Angular community.`,
+    `- [Acerca de (ES)](${SITE_ORIGIN}/acerca): Podcast origin, production tools, angularidades-cli, and host bio.`,
+    `- [Patrocinio (ES)](${SITE_ORIGIN}/patrocinio): Sponsorship opportunities for the Angular community.`,
     `- [Sponsorship (EN)](${SITE_ORIGIN}/en/sponsorship): English sponsorship overview.`,
-    `- [Acerca de (ES)](${SITE_ORIGIN}/es/acerca): About Angularidades and host Alejandro Cuba Ruiz.`,
     `- [About (EN)](${SITE_ORIGIN}/en/about): English about page.`,
     '',
     '## Feeds & Syndication',
@@ -211,7 +210,7 @@ function buildLlmsFullTxt(episodes) {
       ...(duration ? [`- Duration: ${duration}`] : []),
       `- Guests: ${guests}`,
       `- Locations: ${locations}`,
-      `- ES URL: ${SITE_ORIGIN}/es/episodios/${slug}`,
+      `- ES URL: ${SITE_ORIGIN}/episodios/${slug}`,
       `- EN URL: ${SITE_ORIGIN}/en/episodes/${slug}`,
       `- YouTube: ${ep.youtubeUrl}`,
       '',

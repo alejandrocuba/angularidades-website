@@ -6,7 +6,16 @@ export interface GlobePalette {
   sphereEdge: string;
   sphereShadow: string;
   rimStroke: string;
-  landDot: string;
+  glowInner: string;
+  glowMid: string;
+  glowOuter: string;
+  glowFade: string;
+  landInner: string;
+  landMid: string;
+  landOuter: string;
+  innerRimStart: string;
+  innerRimMid: string;
+  innerRimEnd: string;
 }
 
 interface GlobeGradients {
@@ -27,7 +36,16 @@ export function readGlobePalette(canvas: HTMLCanvasElement): GlobePalette {
     sphereEdge: styles.getPropertyValue('--globe-sphere-edge').trim(),
     sphereShadow: styles.getPropertyValue('--globe-sphere-shadow').trim(),
     rimStroke: styles.getPropertyValue('--globe-rim').trim(),
-    landDot: styles.getPropertyValue('--globe-land-dot').trim()
+    glowInner: styles.getPropertyValue('--globe-glow-inner').trim(),
+    glowMid: styles.getPropertyValue('--globe-glow-mid').trim(),
+    glowOuter: styles.getPropertyValue('--globe-glow-outer').trim(),
+    glowFade: styles.getPropertyValue('--globe-glow-fade').trim(),
+    landInner: styles.getPropertyValue('--globe-land-inner').trim(),
+    landMid: styles.getPropertyValue('--globe-land-mid').trim(),
+    landOuter: styles.getPropertyValue('--globe-land-outer').trim(),
+    innerRimStart: styles.getPropertyValue('--globe-inner-rim-start').trim(),
+    innerRimMid: styles.getPropertyValue('--globe-inner-rim-mid').trim(),
+    innerRimEnd: styles.getPropertyValue('--globe-inner-rim-end').trim()
   };
 }
 
@@ -43,10 +61,10 @@ function getOrCreateGradients(
   if (cached && cached.size === size) return cached;
 
   const outerGlow = ctx.createRadialGradient(cx, cy, radius * 0.88, cx, cy, radius * 1.22);
-  outerGlow.addColorStop(0, 'rgba(234, 118, 0, 0.28)');
-  outerGlow.addColorStop(0.35, 'rgba(255, 184, 28, 0.12)');
-  outerGlow.addColorStop(0.7, 'rgba(234, 118, 0, 0.04)');
-  outerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  outerGlow.addColorStop(0, palette.glowInner);
+  outerGlow.addColorStop(0.35, palette.glowMid);
+  outerGlow.addColorStop(0.7, palette.glowOuter);
+  outerGlow.addColorStop(1, palette.glowFade);
 
   const sphereGrad = ctx.createRadialGradient(
     cx - radius * 0.3,
@@ -69,9 +87,9 @@ function getOrCreateGradients(
     cy,
     radius * 1.05
   );
-  landGrad.addColorStop(0, 'rgba(255, 184, 28, 0.42)');
-  landGrad.addColorStop(0.58, 'rgba(234, 118, 0, 0.30)');
-  landGrad.addColorStop(1, 'rgba(130, 56, 12, 0.16)');
+  landGrad.addColorStop(0, palette.landInner);
+  landGrad.addColorStop(0.58, palette.landMid);
+  landGrad.addColorStop(1, palette.landOuter);
 
   const innerRim = ctx.createRadialGradient(
     cx - radius * 0.18,
@@ -81,9 +99,9 @@ function getOrCreateGradients(
     cy,
     radius
   );
-  innerRim.addColorStop(0, 'rgba(255, 184, 28, 0)');
-  innerRim.addColorStop(0.8, 'rgba(234, 118, 0, 0.05)');
-  innerRim.addColorStop(1, 'rgba(255, 184, 28, 0.24)');
+  innerRim.addColorStop(0, palette.innerRimStart);
+  innerRim.addColorStop(0.8, palette.innerRimMid);
+  innerRim.addColorStop(1, palette.innerRimEnd);
 
   const created: GlobeGradients = { size, outerGlow, sphereGrad, landGrad, innerRim };
   gradientCache.set(ctx, created);

@@ -1,23 +1,20 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouteMeta } from '@analogjs/router';
-import { LanguageStore } from '../i18n/language';
+import { ArchiveView } from '../features/archive/archive-view';
+import { TRANSLATIONS_ES } from '../i18n/translations.es';
 
-export const routeMeta: RouteMeta = {
-  canActivate: [
-    () => {
-      const router = inject(Router);
-      const lang = inject(LanguageStore);
-      const target = lang.detectPreferredLocale();
-      lang.setLocale(target, false);
-      return router.createUrlTree([lang.routeFor('home', undefined, target)]);
-    }
-  ]
-};
+import { buildStaticRouteMeta } from '../layout/seo-head';
+
+export const routeMeta: RouteMeta = buildStaticRouteMeta(
+  TRANSLATIONS_ES.meta.homeTitle,
+  TRANSLATIONS_ES.meta.homeDescription,
+  '/'
+);
 
 @Component({
-  selector: 'app-root-redirect-page',
+  selector: 'app-es-home-page',
+  imports: [ArchiveView],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: ''
+  template: `<app-archive-view />`
 })
-export default class RootRedirectPage {}
+export default class EsHomePage {}
