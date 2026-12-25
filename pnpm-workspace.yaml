@@ -25,6 +25,11 @@ blockExoticSubdeps: true
 # to package versions with weaker trust metadata (e.g., lack of registry signature).
 trustPolicy: no-downgrade
 
+# Pin patched transitive dependencies to resolve Dependabot advisories under nitropack.
+overrides:
+  tar: '>=8.0.2'
+  minimatch: '>=11.0.8'
+
 # Enforce a 3-day (4320 minutes) delay for installing newly published package versions.
 # This "timelock" mitigates supply-chain risks by giving the security community time
 # to identify and withdraw compromised package updates.
