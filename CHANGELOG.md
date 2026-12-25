@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.3.1...v1.4.0) (2026-12-25)
+
+
+### Features
+
+* **routing:** serve Spanish at root, fix mobile globe target-size, a… ([#22](https://github.com/alejandrocuba/angularidades-website/issues/22)) ([85d0f0e](https://github.com/alejandrocuba/angularidades-website/commit/85d0f0e5dd51bbd081810c7bcbc8cc2616e832a2))
+
 ## [1.3.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.3.0...v1.3.1) (2026-12-25)
 
 
