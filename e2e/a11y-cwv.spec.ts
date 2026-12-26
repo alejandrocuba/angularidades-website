@@ -212,4 +212,39 @@ test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
     expect(robotsText).toContain('OAI-SearchBot');
     expect(robotsText).toContain('Sitemap: https://angularidades.com/sitemap.xml');
   });
+
+  test('serves valid installable web app manifest and icons', async ({ request }) => {
+    const manifestRes = await request.get('/site.webmanifest');
+    expect(manifestRes.status()).toBe(200);
+
+    const manifest = (await manifestRes.json()) as {
+      id?: string;
+      start_url?: string;
+      scope?: string;
+      display?: string;
+      icons?: { src: string; sizes: string; type: string; purpose?: string }[];
+    };
+
+    expect(manifest.id).toBe('/');
+    expect(manifest.start_url).toBe('/');
+    expect(manifest.scope).toBe('/');
+    expect(manifest.display).toBe('standalone');
+    expect(Array.isArray(manifest.icons)).toBe(true);
+
+    const icons = manifest.icons ?? [];
+    expect(icons.some((icon) => icon.sizes === '192x192' && icon.purpose === 'any')).toBe(true);
+    expect(icons.some((icon) => icon.sizes === '512x512' && icon.purpose === 'any')).toBe(true);
+    expect(icons.some((icon) => icon.sizes === '512x512' && icon.purpose === 'maskable')).toBe(
+      true
+    );
+
+    for (const icon of icons) {
+      if (icon.purpose) {
+        expect(icon.purpose.split(/\s+/)).not.toEqual(expect.arrayContaining(['any', 'maskable']));
+      }
+      const iconRes = await request.get(icon.src);
+      expect(iconRes.status(), `Icon ${icon.src} should return 200`).toBe(200);
+      expect(iconRes.headers()['content-type']).toContain('image/png');
+    }
+  });
 });
