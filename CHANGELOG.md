@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.4.1...v1.5.0) (2026-12-26)
+
+
+### Features
+
+* **pwa:** complete web app manifest, icons, cache headers, and e2e test ([#32](https://github.com/alejandrocuba/angularidades-website/issues/32)) ([24ebbc9](https://github.com/alejandrocuba/angularidades-website/commit/24ebbc9ea9a2a112f11c1ef11bf09d7d77919fa5))
+
 ## [1.4.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.4.0...v1.4.1) (2026-12-26)
 
 
