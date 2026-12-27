@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ABOUT_CONTENT, HOME_CONTENT, parseInlineLinks, SPONSORSHIP_CONTENT } from './cms-content';
-import { TOPIC_FILTERS } from './episode-topics';
+import { matchesEpisodeTopic, TOPIC_FILTERS } from './episode-topics';
+import { Episode } from './episode.model';
+import { normalizeSearchText } from './episodes';
 
 describe('cms-content', () => {
   it('loads required home editorial copy and unique topic filters', () => {
@@ -83,5 +85,28 @@ describe('cms-content', () => {
 
     const unsafe = parseInlineLinks('No [click](javascript:alert) or [proto](//evil.test)');
     expect(unsafe.every((seg) => seg.kind === 'text')).toBe(true);
+  });
+
+  it('matches short topic terms containing regex metacharacters without throwing', () => {
+    const sampleEp: Episode = {
+      number: 1,
+      slug: '01',
+      videoId: 'dQw4w9WgXcQ',
+      title: 'Migrando a Angular',
+      publishedAt: '2025-01-01',
+      youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      spotifyUrl: '',
+      guests: [],
+      locations: [],
+      description: 'Comparativa con c++ y .js'
+    };
+
+    expect(() =>
+      matchesEpisodeTopic(
+        sampleEp,
+        { id: 'custom', label: 'Custom', terms: ['c++', '.js'] },
+        normalizeSearchText
+      )
+    ).not.toThrow();
   });
 });

@@ -16,6 +16,11 @@ function asString(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+function safeHttpsUrl(value: unknown): string {
+  const url = asString(value);
+  return url.startsWith('https://') ? url : '';
+}
+
 function asStringList(value: unknown): readonly string[] {
   if (!Array.isArray(value)) return [];
   return value.map((item) => (typeof item === 'string' ? item.trim() : '')).filter(Boolean);
@@ -81,7 +86,7 @@ function normalizeProductionItems(raw: unknown): ProductionItemContent[] {
       if (!item || typeof item !== 'object') return null;
       const rec = item as Record<string, unknown>;
       const name = asString(rec['name']);
-      const href = asString(rec['href']);
+      const href = safeHttpsUrl(rec['href']);
       if (!name || !href) return null;
       return {
         name,
@@ -167,7 +172,7 @@ function normalizeAbout(raw: unknown): AboutContent {
     host: {
       title: asString(host['title']),
       name: asString(host['name']),
-      website: asString(host['website']),
+      website: safeHttpsUrl(host['website']),
       websiteLabel: asString(host['websiteLabel']),
       bio: asString(host['bio']),
       image: asString(host['image']),

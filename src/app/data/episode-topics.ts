@@ -29,6 +29,10 @@ export function findTopicByLabel(
   return TOPIC_FILTERS.find((topic) => normalize(topic.label) === normalized) ?? null;
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 export function matchesEpisodeTopic(
   ep: Episode,
   topic: TopicFilter,
@@ -41,7 +45,7 @@ export function matchesEpisodeTopic(
   const text = normalize([ep.title, ep.titleEn ?? '', ep.description].join(' '));
   return topic.terms.some((term) => {
     if (term.length <= 3) {
-      return new RegExp(`\\b${term}\\b`, 'i').test(text);
+      return new RegExp(`\\b${escapeRegExp(term)}\\b`, 'i').test(text);
     }
     return text.includes(term);
   });

@@ -52,4 +52,4 @@ jobs:
             PR_URL="$(gh pr view "$PR_NUMBER" --json url --jq '.url')"
             echo "Updated existing PR #$PR_NUMBER: $PR_URL"
           fi
-          gh pr merge "$PR_URL" --auto --squash || echo "Auto-merge not enabled on repository; awaiting manual or CI-enabled merge."
+          gh pr merge "$PR_URL" --auto --merge || echo "Auto-merge not enabled on repository; awaiting manual or CI-enabled merge."
