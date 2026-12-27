@@ -14,8 +14,8 @@ const SITE_ORIGIN = 'https://angularidades.com';
 
 const STATIC_PAIRS = [
   { es: '/', en: '/en', priority: '1.0', changefreq: 'weekly' },
-  { es: '/patrocinio', en: '/en/sponsorship', priority: '0.8', changefreq: 'monthly' },
-  { es: '/acerca', en: '/en/about', priority: '0.8', changefreq: 'monthly' }
+  { es: '/sponsorship', en: '/en/sponsorship', priority: '0.8', changefreq: 'monthly' },
+  { es: '/about', en: '/en/about', priority: '0.8', changefreq: 'monthly' }
 ];
 
 function escapeXml(value) {
@@ -100,7 +100,7 @@ function buildSitemapXml(episodes, latestDate) {
     const slug = String(ep.slug ?? ep.number ?? '').trim();
     if (!slug) continue;
     const lastmod = formatIsoDate(ep.publishedAt || latestDate);
-    pushPair(`/episodios/${slug}`, `/en/episodes/${slug}`, lastmod, '0.7', 'monthly');
+    pushPair(`/episodes/${slug}`, `/en/episodes/${slug}`, lastmod, '0.7', 'monthly');
   }
 
   return [
@@ -115,7 +115,7 @@ function buildSitemapXml(episodes, latestDate) {
 function buildFeedXml(episodes, latestDate) {
   const items = episodes.map((ep) => {
     const slug = String(ep.slug ?? ep.number ?? '').trim();
-    const link = `${SITE_ORIGIN}/episodios/${slug}`;
+    const link = `${SITE_ORIGIN}/episodes/${slug}`;
     const title = `#${slug} · ${cleanEpisodeTitle(ep.title)}`;
     const duration = formatDuration(ep.durationSeconds);
     const description = ep.description || ep.title || '';
@@ -155,7 +155,7 @@ function buildLlmsTxt(episodes) {
   const latest = episodes.slice(0, 15).map((ep) => {
     const slug = String(ep.slug ?? ep.number ?? '').trim();
     const date = formatIsoDate(ep.publishedAt);
-    return `- [#${slug} · ${cleanEpisodeTitle(ep.title)}](${SITE_ORIGIN}/episodios/${slug}) (${date})`;
+    return `- [#${slug} · ${cleanEpisodeTitle(ep.title)}](${SITE_ORIGIN}/episodes/${slug}) (${date})`;
   });
 
   return [
@@ -168,8 +168,8 @@ function buildLlmsTxt(episodes) {
     '## Core Pages',
     `- [Episode Archive (ES)](${SITE_ORIGIN}/): Full episode archive, search, and interactive community globe.`,
     `- [Episode Archive (EN)](${SITE_ORIGIN}/en): English interface for the Angularidades episode catalog.`,
-    `- [Acerca de (ES)](${SITE_ORIGIN}/acerca): Podcast origin, production tools, angularidades-cli, and host bio.`,
-    `- [Patrocinio (ES)](${SITE_ORIGIN}/patrocinio): Sponsorship opportunities for the Angular community.`,
+    `- [Acerca de (ES)](${SITE_ORIGIN}/about): Podcast origin, production tools, angularidades-cli, and host bio.`,
+    `- [Patrocinio (ES)](${SITE_ORIGIN}/sponsorship): Sponsorship opportunities for the Angular community.`,
     `- [Sponsorship (EN)](${SITE_ORIGIN}/en/sponsorship): English sponsorship overview.`,
     `- [About (EN)](${SITE_ORIGIN}/en/about): English about page.`,
     '',
@@ -210,7 +210,7 @@ function buildLlmsFullTxt(episodes) {
       ...(duration ? [`- Duration: ${duration}`] : []),
       `- Guests: ${guests}`,
       `- Locations: ${locations}`,
-      `- ES URL: ${SITE_ORIGIN}/episodios/${slug}`,
+      `- ES URL: ${SITE_ORIGIN}/episodes/${slug}`,
       `- EN URL: ${SITE_ORIGIN}/en/episodes/${slug}`,
       `- YouTube: ${ep.youtubeUrl}`,
       '',
@@ -238,6 +238,46 @@ function buildLlmsFullTxt(episodes) {
   ].join('\n');
 }
 
+function buildRedirectHtml(targetPath) {
+  const safeTarget = escapeXml(targetPath);
+  const fullUrl = `${SITE_ORIGIN}${targetPath}`;
+  return [
+    '<!doctype html>',
+    '<html lang="es">',
+    '  <head>',
+    '    <meta charset="utf-8" />',
+    `    <meta http-equiv="refresh" content="0; url=${safeTarget}" />`,
+    `    <link rel="canonical" href="${escapeXml(fullUrl)}" />`,
+    '    <title>Redirigiendo...</title>',
+    `    <script>location.replace(${JSON.stringify(targetPath)});</script>`,
+    '  </head>',
+    '  <body>',
+    `    <p>Redirigiendo a <a href="${safeTarget}">${safeTarget}</a>.</p>`,
+    '  </body>',
+    '</html>',
+    ''
+  ].join('\n');
+}
+
+function emitLegacyRedirects(episodes) {
+  const redirects = [
+    ['acerca', '/about'],
+    ['patrocinio', '/sponsorship']
+  ];
+  for (const ep of episodes) {
+    const slug = String(ep.slug ?? ep.number ?? '').trim();
+    if (slug) {
+      redirects.push([`episodios/${slug}`, `/episodes/${slug}`]);
+    }
+  }
+  for (const [legacyDir, targetPath] of redirects) {
+    const outDir = path.join(DIST_DIR, legacyDir);
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, 'index.html'), buildRedirectHtml(targetPath), 'utf8');
+  }
+  return redirects.length;
+}
+
 function main() {
   const episodes = loadEpisodes();
   const latestDate = formatIsoDate(episodes[0]?.publishedAt);
@@ -251,9 +291,10 @@ function main() {
   fs.writeFileSync(path.join(DIST_DIR, 'feed.xml'), buildFeedXml(episodes, latestDate), 'utf8');
   fs.writeFileSync(path.join(DIST_DIR, 'llms.txt'), buildLlmsTxt(episodes), 'utf8');
   fs.writeFileSync(path.join(DIST_DIR, 'llms-full.txt'), buildLlmsFullTxt(episodes), 'utf8');
+  const redirectCount = emitLegacyRedirects(episodes);
 
   console.log(
-    `Generated syndication artifacts in dist/ (${episodes.length} episodes): sitemap.xml, feed.xml, llms.txt, llms-full.txt.`
+    `Generated syndication artifacts in dist/ (${episodes.length} episodes, ${redirectCount} legacy redirects): sitemap.xml, feed.xml, llms.txt, llms-full.txt.`
   );
 }
 

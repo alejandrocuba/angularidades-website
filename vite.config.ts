@@ -56,19 +56,19 @@ export default defineConfig(({ mode }) => ({
     episodesYamlPlugin(),
     ...(mode !== 'test' ? [nitro()] : []),
     analog({
+      i18n: {
+        defaultLocale: 'es',
+        locales: ['es', 'en'],
+        loader: './src/i18n.ts',
+        extract: {
+          format: 'json',
+          outFile: 'src/i18n/messages.es.json'
+        }
+      },
       prerender: {
         routes: async () => {
           const slugs = readEpisodeSlugs();
-          return [
-            '/',
-            '/en',
-            '/patrocinio',
-            '/en/sponsorship',
-            '/acerca',
-            '/en/about',
-            ...slugs.map((slug) => `/episodios/${slug}`),
-            ...slugs.map((slug) => `/en/episodes/${slug}`)
-          ];
+          return ['/', '/sponsorship', '/about', ...slugs.map((slug) => `/episodes/${slug}`)];
         }
       },
       static: true

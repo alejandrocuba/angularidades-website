@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
 import { GlobeLocationCluster } from '../../data/episode.model';
-import { LanguageStore } from '../../i18n/language';
+import { injectAppLocale, localePath } from '../../i18n/locale-routes';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 import { EpisodeList } from '../archive/episode-list';
 
@@ -43,7 +43,8 @@ import { EpisodeList } from '../archive/episode-list';
             type="button"
             popovertarget="location-popover"
             popovertargetaction="hide"
-            [attr.aria-label]="lang.t().globe.closeCard"
+            i18n-aria-label="@@globeCloseCard"
+            aria-label="Cerrar ficha"
             class="-me-2 -mt-1 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-pure)] cursor-pointer"
           >
             <app-icon name="close" [size]="18" />
@@ -64,7 +65,7 @@ import { EpisodeList } from '../archive/episode-list';
 })
 export class GlobeClusterCard {
   private readonly router = inject(Router);
-  protected readonly lang = inject(LanguageStore);
+  private readonly locale = injectAppLocale();
 
   readonly cluster = input<GlobeLocationCluster | null>(null);
   readonly closeCard = output<void>();
@@ -73,10 +74,11 @@ export class GlobeClusterCard {
     const active = this.cluster();
     if (!active) return '';
     const count = active.episodes.length;
-    if (this.lang.locale() === 'es') {
-      return `${count} ${count === 1 ? 'episodio' : 'episodios'}`;
-    }
-    return `${count} ${count === 1 ? 'episode' : 'episodes'}`;
+    const unit =
+      count === 1
+        ? $localize`:@@globeEpisodeSingular:episodio`
+        : $localize`:@@globeEpisodePlural:episodios`;
+    return `${count} ${unit}`;
   });
 
   protected onGuestClick(guest: string): void {
@@ -84,7 +86,7 @@ export class GlobeClusterCard {
       (HTMLElement & { hidePopover?: () => void }) | null;
     popover?.hidePopover?.();
     this.closeCard.emit();
-    void this.router.navigate([this.lang.routeFor('home')], {
+    void this.router.navigate([localePath('/', this.locale)], {
       queryParams: { q: guest },
       replaceUrl: true
     });

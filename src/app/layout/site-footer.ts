@@ -1,9 +1,17 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { LanguageStore } from '../i18n/language';
-import { Locale } from '../i18n/i18n.model';
+import { injectSwitchLocale } from '@analogjs/router/i18n';
 import { PODCAST_LINKS } from '../data/podcast-meta';
+import { alternateLocalePath, AppLocale, injectAppLocale } from '../i18n/locale-routes';
 import { BrandIcon } from '../ui/icons/brand-icons';
+
+function tryInjectSwitchLocale(): ((targetLocale: string) => void) | null {
+  try {
+    return injectSwitchLocale();
+  } catch {
+    return null;
+  }
+}
 
 @Component({
   selector: 'app-site-footer',
@@ -15,23 +23,24 @@ import { BrandIcon } from '../ui/icons/brand-icons';
         class="mx-auto flex max-w-[var(--max-w)] flex-wrap items-center justify-start gap-x-3 gap-y-2 px-4 sm:flex-nowrap sm:justify-between sm:px-8"
       >
         <p class="order-3 m-0 basis-full text-sm text-[var(--ink-muted)] sm:order-1 sm:basis-auto">
-          &copy; {{ currentYear }} {{ lang.t().footer.rights }}
+          &copy; {{ currentYear }} <ng-container i18n="@@footerRights">Angularidades</ng-container>
         </p>
 
         <div
           class="order-2 flex items-center gap-1 text-sm sm:order-2 sm:me-auto"
           role="group"
-          [attr.aria-label]="lang.locale() === 'es' ? 'Idioma' : 'Language'"
+          i18n-aria-label="@@footerLanguageGroup"
+          aria-label="Idioma"
         >
           <button
             type="button"
             (click)="selectLanguage('es')"
-            [attr.aria-pressed]="lang.locale() === 'es'"
+            [attr.aria-pressed]="locale === 'es'"
             class="inline-flex min-h-11 items-center rounded px-1.5 transition-colors cursor-pointer"
-            [class.font-semibold]="lang.locale() === 'es'"
-            [class.text-[var(--ink-secondary)]]="lang.locale() === 'es'"
-            [class.text-[var(--ink-muted)]]="lang.locale() !== 'es'"
-            [class.hover:text-[var(--ink-primary)]]="lang.locale() !== 'es'"
+            [class.font-semibold]="locale === 'es'"
+            [class.text-[var(--ink-secondary)]]="locale === 'es'"
+            [class.text-[var(--ink-muted)]]="locale !== 'es'"
+            [class.hover:text-[var(--ink-primary)]]="locale !== 'es'"
           >
             Español
           </button>
@@ -39,12 +48,12 @@ import { BrandIcon } from '../ui/icons/brand-icons';
           <button
             type="button"
             (click)="selectLanguage('en')"
-            [attr.aria-pressed]="lang.locale() === 'en'"
+            [attr.aria-pressed]="locale === 'en'"
             class="inline-flex min-h-11 items-center rounded px-1.5 transition-colors cursor-pointer"
-            [class.font-semibold]="lang.locale() === 'en'"
-            [class.text-[var(--ink-secondary)]]="lang.locale() === 'en'"
-            [class.text-[var(--ink-muted)]]="lang.locale() !== 'en'"
-            [class.hover:text-[var(--ink-primary)]]="lang.locale() !== 'en'"
+            [class.font-semibold]="locale === 'en'"
+            [class.text-[var(--ink-secondary)]]="locale === 'en'"
+            [class.text-[var(--ink-muted)]]="locale !== 'en'"
+            [class.hover:text-[var(--ink-primary)]]="locale !== 'en'"
           >
             English
           </button>
@@ -101,22 +110,18 @@ import { BrandIcon } from '../ui/icons/brand-icons';
   `
 })
 export class SiteFooter {
-  protected readonly lang = inject(LanguageStore);
+  protected readonly locale = injectAppLocale();
   private readonly router = inject(Router);
+  private readonly switchLocaleFn = tryInjectSwitchLocale();
   protected readonly links = PODCAST_LINKS;
   protected readonly currentYear = new Date().getFullYear();
 
-  protected selectLanguage(target: Locale): void {
-    if (this.lang.locale() === target) return;
-    const savedY = typeof window !== 'undefined' ? window.scrollY : 0;
-    const nextUrl = this.lang.switchLocaleUrl(this.router.url, target);
-    this.lang.setLocale(target, true);
-    void this.router.navigateByUrl(nextUrl).then(() => {
-      if (typeof window !== 'undefined') {
-        requestAnimationFrame(() => {
-          window.scrollTo({ top: savedY, behavior: 'instant' as ScrollBehavior });
-        });
-      }
-    });
+  protected selectLanguage(target: AppLocale): void {
+    if (this.locale === target || typeof window === 'undefined') return;
+    if (target === 'en' && this.switchLocaleFn) {
+      this.switchLocaleFn('en');
+      return;
+    }
+    window.location.href = alternateLocalePath(this.router.url, target);
   }
 }

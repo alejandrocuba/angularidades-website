@@ -13,7 +13,7 @@
   - `src/app/ui/`: Reusable presentation primitives.
   - `src/app/layout/`: Shell, header, and SEO helpers.
   - `src/app/data/`: Contracts (`.model.ts`), selectors, and catalog metadata.
-  - `src/app/i18n/`: Dictionaries and locale routing store.
+  - `src/app/i18n/` & `src/i18n/`: AnalogJS `$localize` loader (`src/i18n.ts`), English translation JSON (`src/i18n/en.json`), extracted Spanish catalog (`src/i18n/messages.es.json`), and locale routing helpers (`src/app/i18n/locale-routes.ts`).
   - `src/content/episodes.yaml`: Single editable episode database.
   - `src/styles/`: Single CSS source of truth (see [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md)).
 

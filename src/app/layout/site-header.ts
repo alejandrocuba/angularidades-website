@@ -10,13 +10,12 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { LanguageStore } from '../i18n/language';
-import { LocalizedSection } from '../i18n/localized-routes';
+import { injectAppLocale, localePath } from '../i18n/locale-routes';
 import { BrandIcon } from '../ui/icons/brand-icons';
 import { SlidingIndicatorController } from '../ui/sliding-indicator/sliding-indicator';
 
 interface NavItem {
-  section: Exclude<LocalizedSection, 'episode'>;
+  key: string;
   route: string;
   label: string;
   exact: boolean;
@@ -30,7 +29,7 @@ interface NavItem {
     <header class="site-header">
       <div class="header-inner">
         <a
-          [routerLink]="lang.routeFor('home')"
+          [routerLink]="homeRoute"
           class="group flex min-h-11 items-center gap-2.5 rounded-lg py-1 pe-2 text-[var(--ink-primary)] no-underline"
         >
           <svg
@@ -67,10 +66,10 @@ interface NavItem {
           />
         </a>
 
-        <nav class="site-nav" [attr.aria-label]="lang.t().nav.primaryLabel">
+        <nav class="site-nav" i18n-aria-label="@@navPrimaryLabel" aria-label="Navegación principal">
           <div class="relative hidden md:block" (mouseleave)="syncIndicatorToActive()">
             <ul #desktopList class="flex items-center gap-1" role="list">
-              @for (item of navItems(); track item.section) {
+              @for (item of navItems(); track item.key) {
                 <li>
                   <a
                     class="nav-link"
@@ -102,7 +101,8 @@ interface NavItem {
             popovertarget="mobile-site-menu"
             popovertargetaction="toggle"
             aria-controls="mobile-site-menu"
-            [attr.aria-label]="lang.t().nav.menu"
+            i18n-aria-label="@@navMenu"
+            aria-label="Menú"
             class="mobile-menu-trigger inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-transparent text-[var(--ink-pure)] transition-colors duration-150 hover:border-[var(--brand-orange-hover)] hover:bg-[var(--brand-orange-hover)] hover:text-[var(--ink-on-brand)] focus-visible:border-[var(--brand-orange-hover)] focus-visible:bg-[var(--brand-orange-hover)] focus-visible:text-[var(--ink-on-brand)] md:hidden cursor-pointer"
           >
             <app-icon name="menu" [size]="20" />
@@ -115,7 +115,7 @@ interface NavItem {
             popover="auto"
             role="list"
           >
-            @for (item of navItems(); track item.section) {
+            @for (item of navItems(); track item.key) {
               <li>
                 <a
                   class="nav-link"
@@ -137,28 +137,36 @@ interface NavItem {
   `
 })
 export class SiteHeader {
-  protected readonly lang = inject(LanguageStore);
+  private readonly locale = injectAppLocale();
   private readonly router = inject(Router);
   private readonly mobileMenu = viewChild<ElementRef<HTMLElement>>('mobileMenu');
   private readonly desktopList = viewChild<ElementRef<HTMLElement>>('desktopList');
 
   private readonly routerEvent = toSignal(this.router.events, { initialValue: null });
 
+  protected readonly homeRoute = localePath('/', this.locale);
   protected readonly indicator = new SlidingIndicatorController();
 
-  protected readonly navItems = computed<NavItem[]>(() => {
-    const nav = this.lang.t().nav;
-    return [
-      { section: 'home', route: this.lang.routeFor('home'), label: nav.episodes, exact: true },
-      {
-        section: 'sponsorship',
-        route: this.lang.routeFor('sponsorship'),
-        label: nav.sponsorship,
-        exact: false
-      },
-      { section: 'about', route: this.lang.routeFor('about'), label: nav.about, exact: false }
-    ];
-  });
+  protected readonly navItems = computed<NavItem[]>(() => [
+    {
+      key: 'home',
+      route: localePath('/', this.locale),
+      label: $localize`:@@navEpisodes:Episodios`,
+      exact: true
+    },
+    {
+      key: 'sponsorship',
+      route: localePath('/sponsorship', this.locale),
+      label: $localize`:@@navSponsorship:Patrocinio`,
+      exact: false
+    },
+    {
+      key: 'about',
+      route: localePath('/about', this.locale),
+      label: $localize`:@@navAbout:Acerca`,
+      exact: false
+    }
+  ]);
 
   constructor() {
     effect(() => {

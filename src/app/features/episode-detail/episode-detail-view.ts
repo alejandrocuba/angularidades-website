@@ -10,7 +10,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { EpisodesRepository, formatEpisodeTitle } from '../../data/episodes';
 import { PODCAST_LINKS } from '../../data/podcast-meta';
-import { LanguageStore } from '../../i18n/language';
+import { injectAppLocale, localePath } from '../../i18n/locale-routes';
 import { SeoHeadService } from '../../layout/seo-head';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
@@ -33,7 +33,7 @@ import { parseNoteBlocks } from './linkify';
             >
               @if (ep.publishedAt) {
                 <time [attr.datetime]="ep.publishedAt">
-                  {{ ep.publishedAt | episodeDate: lang.locale() }}
+                  {{ ep.publishedAt | episodeDate: locale }}
                 </time>
               }
               @if (ep.locations.length > 0) {
@@ -43,7 +43,7 @@ import { parseNoteBlocks } from './linkify';
                       <span aria-hidden="true" class="text-[var(--ink-muted)]">&middot;</span>
                     }
                     <a
-                      [routerLink]="lang.routeFor('home')"
+                      [routerLink]="homeRoute"
                       [queryParams]="{ q: loc.country }"
                       class="indicator-action inline-flex items-center px-0.5 text-base"
                     >
@@ -68,7 +68,7 @@ import { parseNoteBlocks } from './linkify';
               @for (guest of ep.guests; track guest; let isLast = $last) {
                 <span class="inline-flex items-baseline">
                   <a
-                    [routerLink]="lang.routeFor('home')"
+                    [routerLink]="homeRoute"
                     [queryParams]="{ q: guest }"
                     class="indicator-action indicator-action--inline"
                     >{{ guest }}</a
@@ -89,7 +89,7 @@ import { parseNoteBlocks } from './linkify';
               class="btn-primary whitespace-nowrap"
             >
               <app-icon name="youtube" [size]="16" />
-              <span>{{ lang.t().detail.watchOnYoutube }}</span>
+              <span i18n="@@detailWatchOnYoutube">Ver en YouTube</span>
               <app-icon name="arrow-up-right" [size]="16" />
             </a>
 
@@ -123,7 +123,7 @@ import { parseNoteBlocks } from './linkify';
         <app-youtube-facade
           [videoId]="ep.videoId"
           [title]="displayTitle()"
-          [playLabel]="lang.t().detail.playVideoLabel"
+          [playLabel]="playVideoLabel()"
           [style.view-transition-name]="
             episodeTransition.activeSlug() === ep.slug ? 'episode-thumb' : null
           "
@@ -132,21 +132,22 @@ import { parseNoteBlocks } from './linkify';
         <!-- Prev/Next Navigation Directly Below the Player -->
         <nav
           class="-mt-3 flex flex-wrap items-center justify-between gap-3"
-          [attr.aria-label]="lang.t().detail.episodePrefix"
+          i18n-aria-label="@@detailEpisodePrefix"
+          aria-label="Episodio"
         >
           <div>
             @if (adjacent().previous; as prev) {
-              <a [routerLink]="lang.routeFor('episode', prev.slug)" class="btn-secondary">
+              <a [routerLink]="episodeRoute(prev.slug)" class="btn-secondary">
                 <app-icon name="arrow-left" [size]="16" />
-                <span>{{ lang.t().detail.previousEpisode }}</span>
+                <span i18n="@@detailPreviousEpisode">Episodio anterior</span>
               </a>
             }
           </div>
 
           <div>
             @if (adjacent().next; as nextEp) {
-              <a [routerLink]="lang.routeFor('episode', nextEp.slug)" class="btn-secondary">
-                <span>{{ lang.t().detail.nextEpisode }}</span>
+              <a [routerLink]="episodeRoute(nextEp.slug)" class="btn-secondary">
+                <span i18n="@@detailNextEpisode">Episodio siguiente</span>
                 <app-icon name="arrow-right" [size]="16" />
               </a>
             }
@@ -158,8 +159,9 @@ import { parseNoteBlocks } from './linkify';
           <section class="reveal-on-scroll pb-4">
             <h2
               class="mt-0 mb-4 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
+              i18n="@@detailDescriptionTitle"
             >
-              {{ lang.t().detail.descriptionTitle }}
+              Notas del episodio
             </h2>
             @if (noteBlocks().length > 0) {
               <div class="flex max-w-3xl flex-col gap-4">
@@ -206,9 +208,9 @@ import { parseNoteBlocks } from './linkify';
             }
             @if (ep.recordedAt) {
               <p class="mt-6 mb-0 text-sm text-[var(--ink-muted)] tabular-meta">
-                {{ lang.t().detail.recordedOn }}
+                <ng-container i18n="@@detailRecordedOn">Grabado:</ng-container>
                 <time [attr.datetime]="ep.recordedAt">
-                  {{ ep.recordedAt | episodeDate: lang.locale() }}
+                  {{ ep.recordedAt | episodeDate: locale }}
                 </time>
               </p>
             }
@@ -217,17 +219,21 @@ import { parseNoteBlocks } from './linkify';
       </article>
     } @else {
       <section class="mx-auto max-w-2xl py-16 text-center">
-        <h1 class="mt-0 text-3xl font-extrabold text-[var(--ink-primary)]">
-          {{ lang.t().detail.notFoundTitle }}
+        <h1
+          class="mt-0 text-3xl font-extrabold text-[var(--ink-primary)]"
+          i18n="@@detailNotFoundTitle"
+        >
+          Episodio no encontrado
         </h1>
-        <p class="mt-3 text-base text-[var(--ink-secondary)]">
-          {{ lang.t().detail.notFoundBody }}
+        <p class="mt-3 text-base text-[var(--ink-secondary)]" i18n="@@detailNotFoundBody">
+          El número de episodio solicitado no existe en el archivo actual.
         </p>
         <a
-          [routerLink]="lang.routeFor('home')"
+          [routerLink]="homeRoute"
           class="mt-6 inline-flex min-h-11 items-center rounded-lg bg-[var(--brand-orange)] px-5 py-2 text-sm font-bold text-[var(--ink-on-brand)] no-underline hover:bg-[var(--brand-orange-hover)]"
+          i18n="@@detailBackToArchive"
         >
-          {{ lang.t().detail.backToArchive }}
+          Volver al archivo
         </a>
       </section>
     }
@@ -236,12 +242,17 @@ import { parseNoteBlocks } from './linkify';
 export class EpisodeDetailView {
   private readonly episodesRepo = inject(EpisodesRepository);
   private readonly seoHead = inject(SeoHeadService);
-  protected readonly lang = inject(LanguageStore);
+  protected readonly locale = injectAppLocale();
   protected readonly episodeTransition = inject(EpisodeTransitionState);
   protected readonly links = PODCAST_LINKS;
+  protected readonly homeRoute = localePath('/', this.locale);
 
   readonly slug = input.required<string>();
   private readonly youtubeFacade = viewChild(YoutubeFacade);
+
+  protected readonly playVideoLabel = computed(
+    () => $localize`:@@detailPlayVideoLabel:Reproducir video del episodio en YouTube`
+  );
 
   constructor() {
     effect(() => {
@@ -250,7 +261,6 @@ export class EpisodeDetailView {
         this.seoHead.setJsonLd(null);
         return;
       }
-      const locale = this.lang.locale();
       this.seoHead.setJsonLd({
         '@context': 'https://schema.org',
         '@type': 'PodcastEpisode',
@@ -258,12 +268,12 @@ export class EpisodeDetailView {
         name: this.displayTitle(),
         description: ep.description,
         datePublished: ep.publishedAt,
-        inLanguage: locale,
-        url: `https://angularidades.com${this.lang.routeFor('episode', ep.slug)}`,
+        inLanguage: this.locale,
+        url: `https://angularidades.com${localePath(`/episodes/${ep.slug}`, this.locale)}`,
         partOfSeries: {
           '@type': 'PodcastSeries',
           name: 'Angularidades',
-          url: `https://angularidades.com${this.lang.routeFor('home')}`
+          url: `https://angularidades.com${this.homeRoute}`
         },
         associatedMedia: {
           '@type': 'VideoObject',
@@ -283,15 +293,18 @@ export class EpisodeDetailView {
 
   protected readonly guestsHeading = computed(() => {
     const count = this.episode()?.guests.length ?? 0;
-    if (this.lang.locale() === 'es') {
-      return count === 1 ? 'Invitado:' : 'Invitados:';
-    }
-    return count === 1 ? 'Guest:' : 'Guests:';
+    return count === 1
+      ? $localize`:@@archiveGuestSingular:Invitado:`
+      : $localize`:@@archiveGuestPlural:Invitados:`;
   });
 
   protected readonly noteBlocks = computed(() =>
     parseNoteBlocks(this.episode()?.description ?? '')
   );
+
+  protected episodeRoute(slug: string): string {
+    return localePath(`/episodes/${slug}`, this.locale);
+  }
 
   protected seekTo(seconds: number): void {
     this.youtubeFacade()?.seekTo(seconds);
@@ -300,7 +313,7 @@ export class EpisodeDetailView {
   protected readonly displayTitle = computed(() => {
     const ep = this.episode();
     if (!ep) return '';
-    const raw = this.lang.locale() === 'en' && ep.titleEn ? ep.titleEn : ep.title;
+    const raw = this.locale === 'en' && ep.titleEn ? ep.titleEn : ep.title;
     return formatEpisodeTitle(raw);
   });
 }

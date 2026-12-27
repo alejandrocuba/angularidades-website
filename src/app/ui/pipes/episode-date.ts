@@ -1,12 +1,14 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { formatEpisodeDate } from '../../data/episodes';
-import { Locale } from '../../i18n/i18n.model';
+import { AppLocale, injectAppLocale } from '../../i18n/locale-routes';
 
 @Pipe({
   name: 'episodeDate'
 })
 export class EpisodeDatePipe implements PipeTransform {
-  transform(isoDate: string | null | undefined, locale: Locale): string {
+  private readonly defaultLocale = injectAppLocale();
+
+  transform(isoDate: string | null | undefined, locale: AppLocale = this.defaultLocale): string {
     if (!isoDate) return '';
     return formatEpisodeDate(isoDate, locale);
   }

@@ -52,7 +52,7 @@ test.describe('Critical user journeys', () => {
   }) => {
     await page.route('**/youtube-nocookie.com/**', (route) => route.abort());
 
-    await page.goto('/episodios/74', { waitUntil: 'networkidle' });
+    await page.goto('/episodes/74', { waitUntil: 'networkidle' });
 
     const facadeBtn = page.locator('app-youtube-facade button.youtube-facade-btn');
     const playerIframe = page.locator('app-youtube-facade iframe');
@@ -79,7 +79,7 @@ test.describe('Critical user journeys', () => {
       expect(href).toMatch(/^https:\/\//);
     }
 
-    await page.goto('/episodios/87', { waitUntil: 'networkidle' });
+    await page.goto('/episodes/87', { waitUntil: 'networkidle' });
     await expect(facadeBtn).toBeVisible();
     await expect(playerIframe).toHaveCount(0);
     await facadeBtn.click();
@@ -116,7 +116,7 @@ test.describe('Critical user journeys', () => {
     browser,
     page
   }) => {
-    await page.goto('/patrocinio', { waitUntil: 'networkidle' });
+    await page.goto('/sponsorship', { waitUntil: 'networkidle' });
     await page.locator('footer').getByRole('button', { name: 'English', exact: true }).click();
     await expect(page).toHaveURL(/\/en\/sponsorship$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -169,7 +169,7 @@ test.describe('Critical user journeys', () => {
       });
     });
 
-    await page.goto('/patrocinio', { waitUntil: 'networkidle' });
+    await page.goto('/sponsorship', { waitUntil: 'networkidle' });
     await page.locator('label').first().click();
     await expect(page.locator('#sponsor-inquiry-form')).toBeVisible();
 
@@ -181,7 +181,7 @@ test.describe('Critical user journeys', () => {
     await expect(page.locator('#sponsor-inquiry-form [role="status"]')).toBeVisible();
 
     shouldFail = true;
-    await page.goto('/patrocinio', { waitUntil: 'networkidle' });
+    await page.goto('/sponsorship', { waitUntil: 'networkidle' });
     await page.locator('label').first().click();
     await page.locator('#sponsor-inquiry-form-name').fill('Ada Lovelace');
     await page.locator('#sponsor-inquiry-form-email').fill('ada@example.com');
@@ -211,10 +211,10 @@ test.describe('Critical user journeys', () => {
     await expect(mobileMenu).toBeVisible();
 
     await mobileMenu.getByRole('link', { name: 'Acerca', exact: true }).click();
-    await expect(page).toHaveURL(/\/acerca$/);
+    await expect(page).toHaveURL(/\/about$/);
     await expect(mobileMenu).not.toBeVisible();
 
-    await page.goto('/episodios/74', { waitUntil: 'networkidle' });
+    await page.goto('/episodes/74', { waitUntil: 'networkidle' });
     const detailOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
     );
@@ -222,7 +222,7 @@ test.describe('Critical user journeys', () => {
   });
 
   test('renders not-found episode fallback and links back to archive', async ({ page }) => {
-    await page.goto('/episodios/99999', { waitUntil: 'networkidle' });
+    await page.goto('/episodes/99999', { waitUntil: 'networkidle' });
 
     const heading = page.locator('main h1');
     await expect(heading).toBeVisible();

@@ -11,7 +11,6 @@ import {
   viewChild
 } from '@angular/core';
 import { GlobeLocationCluster } from '../../data/episode.model';
-import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 import { GlobeClusterCard } from './globe-cluster-card';
 import {
@@ -32,7 +31,8 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
   template: `
     <section
       class="relative flex items-center justify-center"
-      [attr.aria-label]="lang.t().globe.title"
+      i18n-aria-label="@@globeTitle"
+      aria-label="Comunidad en el mundo"
     >
       <div
         #stage
@@ -196,14 +196,15 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
       <app-globe-cluster-card [cluster]="selectedCluster()" (closeCard)="onCardClosed()" />
 
       @if (clusters().length === 0) {
-        <p class="sr-only">{{ lang.t().globe.emptyLocations }}</p>
+        <p class="sr-only" i18n="@@globeEmptyLocations">
+          Aún no hay ubicaciones asignadas en episodes.yaml.
+        </p>
       }
     </section>
   `
 })
 export class WorldGlobe {
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly lang = inject(LanguageStore);
 
   readonly clusters = input.required<GlobeLocationCluster[]>();
 
@@ -267,7 +268,8 @@ export class WorldGlobe {
   }
 
   protected clusterAriaLabel(group: GlobeGroup): string {
-    return `${group.members.length} ${this.lang.t().globe.clusterLocationsLabel} ${group.label}`;
+    const locationsLabel = $localize`:@@globeClusterLocationsLabel:ubicaciones:`;
+    return `${group.members.length} ${locationsLabel} ${group.label}`;
   }
 
   protected toggleGroup(group: GlobeGroup): void {
