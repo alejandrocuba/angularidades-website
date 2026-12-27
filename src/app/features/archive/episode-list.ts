@@ -16,7 +16,6 @@ import {
 import { RouterLink } from '@angular/router';
 import { Episode } from '../../data/episode.model';
 import { buildYoutubeThumbnailUrl, formatEpisodeTitle } from '../../data/episodes';
-import { injectAppLocale, localePath } from '../../i18n/locale-routes';
 import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
 import {
   EpisodeTransitionSource,
@@ -39,15 +38,10 @@ const LOAD_MORE_STEP = 8;
     >
       @if (episodes().length === 0) {
         <div class="flex flex-col items-center justify-center gap-3 px-4 py-12 text-center">
-          <p class="m-0 text-sm text-[var(--ink-secondary)]" i18n="@@archiveNoResults">
+          <p class="m-0 text-sm text-[var(--ink-secondary)]">
             No se encontraron episodios con ese criterio.
           </p>
-          <button
-            type="button"
-            (click)="resetFilters.emit()"
-            class="btn-primary"
-            i18n="@@archiveResetFilters"
-          >
+          <button type="button" (click)="resetFilters.emit()" class="btn-primary">
             Restablecer filtros
           </button>
         </div>
@@ -171,7 +165,6 @@ const LOAD_MORE_STEP = 8;
               type="button"
               (click)="loadMore()"
               class="inline-flex min-h-11 items-center rounded-xl border border-[var(--border-subtle)] bg-black/30 px-5 py-2 text-sm font-semibold text-[var(--accent-gold)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer"
-              i18n="@@archiveLoadMore"
             >
               Ver más
             </button>
@@ -183,7 +176,6 @@ const LOAD_MORE_STEP = 8;
 })
 export class EpisodeList {
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly locale = injectAppLocale();
   protected readonly episodeTransition = inject(EpisodeTransitionState);
 
   readonly episodes = input.required<Episode[]>();
@@ -266,18 +258,15 @@ export class EpisodeList {
   }
 
   protected episodeRoute(slug: string): string {
-    return localePath(`/episodes/${slug}`, this.locale);
+    return `/episodes/${slug}`;
   }
 
   protected guestsLabel(count: number): string {
-    return count === 1
-      ? $localize`:@@archiveGuestSingular:Invitado:`
-      : $localize`:@@archiveGuestPlural:Invitados:`;
+    return count === 1 ? 'Invitado:' : 'Invitados:';
   }
 
   protected displayTitle(ep: Episode): string {
-    const raw = this.locale === 'en' && ep.titleEn ? ep.titleEn : ep.title;
-    return formatEpisodeTitle(raw);
+    return formatEpisodeTitle(ep.title);
   }
 
   protected thumbnailUrl(ep: Episode): string | null {

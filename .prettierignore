@@ -21,6 +21,7 @@ tmp-*/
 .history/
 .agents/
 episodes/
+src/content/pages/
 
 # Binary / License / Generated Files
 LICENSE

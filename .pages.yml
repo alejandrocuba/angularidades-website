@@ -1,0 +1,292 @@
+media:
+  - name: about-images
+    label: Imágenes de Acerca de
+    input: public/assets/about
+    output: /assets/about
+    categories:
+      - image
+
+content:
+  - name: home
+    label: Inicio (Hero y Filtros)
+    description: Titular principal, subtítulo y chips de filtro de temas en la página de inicio.
+    type: file
+    path: src/content/pages/home.yaml
+    fields:
+      - name: heroTitle
+        label: Titular principal (Hero)
+        type: string
+        required: true
+      - name: heroSubtitle
+        label: Subtítulo (Hero)
+        type: text
+        required: true
+      - name: topicFilters
+        label: Filtros de temas
+        description: >-
+          Chips de filtro mostrados sobre la tabla de episodios. El filtro con ID "upgrades" usa el
+          detector automático de versiones de Angular; los demás usan palabras clave en "terms".
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{label} ({id})'
+        fields:
+          - name: id
+            label: Identificador único
+            type: string
+            required: true
+          - name: label
+            label: Etiqueta del chip
+            type: string
+            required: true
+          - name: terms
+            label: Palabras clave de búsqueda
+            type: string
+            list: true
+
+  - name: sponsorship
+    label: Patrocinio
+    description: Textos principales y formatos disponibles en la página de patrocinio.
+    type: file
+    path: src/content/pages/sponsorship.yaml
+    fields:
+      - name: title
+        label: Título de la página
+        type: string
+        required: true
+      - name: subtitle
+        label: Subtítulo
+        type: text
+        required: true
+      - name: formatsTitle
+        label: Título de sección de formatos
+        type: string
+        required: true
+      - name: formatsHint
+        label: Texto de ayuda sobre formatos
+        type: string
+        required: true
+      - name: formTitlePrefix
+        label: Prefijo del título del formulario
+        description: Se combina automáticamente con el nombre del formato seleccionado.
+        type: string
+        required: true
+      - name: formats
+        label: Formatos de patrocinio
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{name}'
+        fields:
+          - name: id
+            label: Identificador único
+            type: string
+            required: true
+          - name: name
+            label: Nombre del formato
+            type: string
+            required: true
+          - name: description
+            label: Descripción
+            type: text
+            required: true
+          - name: points
+            label: Puntos destacados
+            type: string
+            list: true
+
+  - name: about
+    label: Acerca de
+    description: Historia del podcast, herramientas detrás de escena, CLI y perfil del host.
+    type: file
+    path: src/content/pages/about.yaml
+    fields:
+      - name: title
+        label: Título de la página
+        type: string
+        required: true
+      - name: subtitle
+        label: Subtítulo
+        type: text
+        required: true
+      - name: origin
+        label: Cómo empezó todo
+        type: object
+        fields:
+          - name: title
+            label: Título de sección
+            type: string
+            required: true
+          - name: p1
+            label: Párrafo 1
+            description: Admite enlaces en formato Markdown [texto](https://...).
+            type: text
+            required: true
+          - name: p2
+            label: Párrafo 2
+            type: text
+            required: true
+          - name: storyImage
+            label: Imagen de historia (opcional)
+            description: >-
+              Déjalo vacío para mantener la imagen optimizada por defecto (Arturia KeyLab).
+            type: image
+            options:
+              media: about-images
+          - name: storyImageAlt
+            label: Texto alternativo de la imagen
+            type: string
+            required: true
+          - name: storyImageCaption
+            label: Pie de foto
+            type: text
+            required: true
+      - name: today
+        label: El proyecto hoy en día
+        type: object
+        fields:
+          - name: title
+            label: Título de sección
+            type: string
+            required: true
+          - name: p3
+            label: Párrafo principal
+            type: text
+            required: true
+          - name: followUpdates
+            label: Párrafo de seguimiento en redes
+            description: Admite enlaces en formato Markdown [texto](https://...).
+            type: text
+            required: true
+          - name: collaborateIntro
+            label: Párrafo de colaboración
+            description: Admite enlaces internos o externos como [texto](/sponsorship).
+            type: text
+            required: true
+          - name: collaborateButton
+            label: Texto del botón de contacto
+            type: string
+            required: true
+          - name: collaborateFormTitle
+            label: Título del formulario de colaboración
+            type: string
+            required: true
+          - name: collaborateFormPlaceholder
+            label: Placeholder del mensaje
+            type: string
+            required: true
+      - name: production
+        label: Detrás de la escena
+        type: object
+        fields:
+          - name: title
+            label: Título de sección
+            type: string
+            required: true
+          - name: description
+            label: Descripción de sección
+            type: text
+            required: true
+          - name: affiliateNote
+            label: Nota sobre enlaces de afiliado
+            type: text
+            required: true
+          - name: items
+            label: Herramientas y equipo
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{name}'
+            fields:
+              - name: name
+                label: Nombre
+                type: string
+                required: true
+              - name: role
+                label: Rol o descripción
+                type: text
+                required: true
+              - name: href
+                label: Enlace (URL)
+                type: string
+                required: true
+              - name: affiliate
+                label: Es enlace de afiliado
+                type: boolean
+      - name: cli
+        label: Angularidades CLI
+        type: object
+        fields:
+          - name: title
+            label: Título de sección
+            type: string
+            required: true
+          - name: subtitle
+            label: Subtítulo
+            type: text
+            required: true
+          - name: workflowBody
+            label: Descripción del flujo
+            type: text
+            required: true
+          - name: githubButtonLabel
+            label: Texto del botón de GitHub
+            type: string
+            required: true
+          - name: commandsTitle
+            label: Subtítulo de comandos
+            type: string
+            required: true
+          - name: commands
+            label: Comandos principales
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{cmd}'
+            fields:
+              - name: cmd
+                label: Comando
+                type: string
+                required: true
+              - name: description
+                label: Descripción
+                type: text
+                required: true
+      - name: host
+        label: Detrás del micrófono (Host)
+        type: object
+        fields:
+          - name: title
+            label: Título de sección
+            type: string
+            required: true
+          - name: name
+            label: Nombre del host
+            type: string
+            required: true
+          - name: website
+            label: URL del sitio web
+            type: string
+            required: true
+          - name: websiteLabel
+            label: Texto del enlace web
+            type: string
+            required: true
+          - name: bio
+            label: Biografía
+            type: text
+            required: true
+          - name: image
+            label: Retrato personalizado (opcional)
+            description: Déjalo vacío para mantener el retrato optimizado por defecto.
+            type: image
+            options:
+              media: about-images
+          - name: imageAlt
+            label: Texto alternativo del retrato
+            type: string
+            required: true

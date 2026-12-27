@@ -12,10 +12,10 @@ const EPISODES_PATH = path.join(ROOT_DIR, 'src/content/episodes.yaml');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const SITE_ORIGIN = 'https://angularidades.com';
 
-const STATIC_PAIRS = [
-  { es: '/', en: '/en', priority: '1.0', changefreq: 'weekly' },
-  { es: '/sponsorship', en: '/en/sponsorship', priority: '0.8', changefreq: 'monthly' },
-  { es: '/about', en: '/en/about', priority: '0.8', changefreq: 'monthly' }
+const STATIC_ROUTES = [
+  { path: '/', priority: '1.0', changefreq: 'weekly' },
+  { path: '/sponsorship', priority: '0.8', changefreq: 'monthly' },
+  { path: '/about', priority: '0.8', changefreq: 'monthly' }
 ];
 
 function escapeXml(value) {
@@ -68,44 +68,34 @@ function loadEpisodes() {
 function buildSitemapXml(episodes, latestDate) {
   const entries = [];
 
-  const pushPair = (esPath, enPath, lastmod, priority, changefreq) => {
-    const esUrl = `${SITE_ORIGIN}${esPath}`;
-    const enUrl = `${SITE_ORIGIN}${enPath}`;
-    const alternates = [
-      `    <xhtml:link rel="alternate" hreflang="es" href="${escapeXml(esUrl)}" />`,
-      `    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(enUrl)}" />`,
-      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(esUrl)}" />`
-    ].join('\n');
-
-    for (const loc of [esUrl, enUrl]) {
-      entries.push(
-        [
-          '  <url>',
-          `    <loc>${escapeXml(loc)}</loc>`,
-          `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
-          `    <changefreq>${changefreq}</changefreq>`,
-          `    <priority>${priority}</priority>`,
-          alternates,
-          '  </url>'
-        ].join('\n')
-      );
-    }
+  const pushRoute = (routePath, lastmod, priority, changefreq) => {
+    const loc = `${SITE_ORIGIN}${routePath}`;
+    entries.push(
+      [
+        '  <url>',
+        `    <loc>${escapeXml(loc)}</loc>`,
+        `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
+        `    <changefreq>${changefreq}</changefreq>`,
+        `    <priority>${priority}</priority>`,
+        '  </url>'
+      ].join('\n')
+    );
   };
 
-  for (const pair of STATIC_PAIRS) {
-    pushPair(pair.es, pair.en, latestDate, pair.priority, pair.changefreq);
+  for (const route of STATIC_ROUTES) {
+    pushRoute(route.path, latestDate, route.priority, route.changefreq);
   }
 
   for (const ep of episodes) {
     const slug = String(ep.slug ?? ep.number ?? '').trim();
     if (!slug) continue;
     const lastmod = formatIsoDate(ep.publishedAt || latestDate);
-    pushPair(`/episodes/${slug}`, `/en/episodes/${slug}`, lastmod, '0.7', 'monthly');
+    pushRoute(`/episodes/${slug}`, lastmod, '0.7', 'monthly');
   }
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...entries,
     '</urlset>',
     ''
@@ -166,12 +156,9 @@ function buildLlmsTxt(episodes) {
     `Catalog: ${episodes.length} episodes. Full machine-readable catalog: ${SITE_ORIGIN}/llms-full.txt`,
     '',
     '## Core Pages',
-    `- [Episode Archive (ES)](${SITE_ORIGIN}/): Full episode archive, search, and interactive community globe.`,
-    `- [Episode Archive (EN)](${SITE_ORIGIN}/en): English interface for the Angularidades episode catalog.`,
-    `- [Acerca de (ES)](${SITE_ORIGIN}/about): Podcast origin, production tools, angularidades-cli, and host bio.`,
-    `- [Patrocinio (ES)](${SITE_ORIGIN}/sponsorship): Sponsorship opportunities for the Angular community.`,
-    `- [Sponsorship (EN)](${SITE_ORIGIN}/en/sponsorship): English sponsorship overview.`,
-    `- [About (EN)](${SITE_ORIGIN}/en/about): English about page.`,
+    `- [Episode Archive](${SITE_ORIGIN}/): Full episode archive, search, and interactive community globe.`,
+    `- [Acerca de](${SITE_ORIGIN}/about): Podcast origin, production tools, angularidades-cli, and host bio.`,
+    `- [Patrocinio](${SITE_ORIGIN}/sponsorship): Sponsorship opportunities for the Angular community.`,
     '',
     '## Feeds & Syndication',
     `- [RSS 2.0 Feed](${SITE_ORIGIN}/feed.xml)`,
@@ -210,8 +197,7 @@ function buildLlmsFullTxt(episodes) {
       ...(duration ? [`- Duration: ${duration}`] : []),
       `- Guests: ${guests}`,
       `- Locations: ${locations}`,
-      `- ES URL: ${SITE_ORIGIN}/episodes/${slug}`,
-      `- EN URL: ${SITE_ORIGIN}/en/episodes/${slug}`,
+      `- URL: ${SITE_ORIGIN}/episodes/${slug}`,
       `- YouTube: ${ep.youtubeUrl}`,
       '',
       String(ep.description ?? '').trim(),
@@ -222,7 +208,7 @@ function buildLlmsFullTxt(episodes) {
   return [
     '# Angularidades Podcast: Full Catalog',
     '',
-    '> Bilingual (ES/EN) catalog of every Angularidades episode, host metadata, CLI tooling, and sponsorship overview.',
+    '> Spanish-language catalog of every Angularidades episode, host metadata, CLI tooling, and sponsorship overview.',
     '',
     '## Show & Host',
     '- Host: Alejandro Cuba Ruiz (https://github.com/alejandrocuba, https://linkedin.com/in/alejandrocuba)',
@@ -230,7 +216,7 @@ function buildLlmsFullTxt(episodes) {
     '- Spotify: https://open.spotify.com/show/7FwUhfnOuntP3sbOvabYDi',
     '- Apple Podcasts: https://podcasts.apple.com/us/podcast/angularidades/id1702444448',
     '- CLI Repository: https://github.com/alejandrocuba/angularidades-cli',
-    `- Sponsorship: ${SITE_ORIGIN}/en/sponsorship`,
+    `- Sponsorship: ${SITE_ORIGIN}/sponsorship`,
     '',
     `## All Episodes (${episodes.length})`,
     '',

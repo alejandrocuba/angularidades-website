@@ -1,0 +1,55 @@
+name: Pages CMS Content PR
+
+on:
+  push:
+    branches: ['content']
+    paths:
+      - 'src/content/pages/**'
+      - 'public/assets/about/**'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: 'cms-content-pr'
+  cancel-in-progress: true
+
+jobs:
+  open-or-update-pr:
+    name: Open or update content PR to main
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout content branch
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check for diff against main
+        id: diff
+        run: |
+          git fetch origin main
+          if git diff --quiet origin/main..HEAD; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create or update Pull Request
+        if: steps.diff.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          PR_NUMBER="$(gh pr list --base main --head content --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$PR_NUMBER" ]; then
+            PR_URL="$(gh pr create \
+              --base main \
+              --head content \
+              --title 'chore(content): update site content via Pages CMS' \
+              --body 'Automated Pull Request created from Pages CMS edits on `content`. Auto-merges once CI and Lighthouse checks pass.')"
+            echo "Created PR: $PR_URL"
+          else
+            PR_URL="$(gh pr view "$PR_NUMBER" --json url --jq '.url')"
+            echo "Updated existing PR #$PR_NUMBER: $PR_URL"
+          fi
+          gh pr merge "$PR_URL" --auto --squash || echo "Auto-merge not enabled on repository; awaiting manual or CI-enabled merge."

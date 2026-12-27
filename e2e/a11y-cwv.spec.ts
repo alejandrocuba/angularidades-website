@@ -74,15 +74,6 @@ async function assertRouteHealth(
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
   expect(canonical).toBe(`https://angularidades.com${path}`);
 
-  const hreflangEs = await page
-    .locator('link[rel="alternate"][hreflang="es"]')
-    .getAttribute('href');
-  const hreflangEn = await page
-    .locator('link[rel="alternate"][hreflang="en"]')
-    .getAttribute('href');
-  expect(hreflangEs).toBeTruthy();
-  expect(hreflangEn).toBeTruthy();
-
   const jsonLdText = await page.locator('script#angularidades-jsonld').textContent();
   if (jsonLdText) {
     const jsonLd = JSON.parse(jsonLdText) as {
@@ -116,29 +107,17 @@ async function assertRouteHealth(
 }
 
 test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
-  test('serves Spanish directly at / and switches to English from footer without toast prompt', async ({
-    page
-  }) => {
+  test('serves Spanish directly at / with lang="es"', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page.getByRole('status')).toHaveCount(0);
-
-    await page.locator('footer').getByRole('button', { name: 'English', exact: true }).click();
-    await expect(page).toHaveURL(/\/en$/);
   });
 
-  test('passes a11y, CWV, and SEO checks on all static bilingual routes', async ({ page }) => {
-    const routes: [string, 'es' | 'en'][] = [
-      ['/', 'es'],
-      ['/en', 'en'],
-      ['/sponsorship', 'es'],
-      ['/en/sponsorship', 'en'],
-      ['/about', 'es'],
-      ['/en/about', 'en']
-    ];
-    for (const [route, lang] of routes) {
-      await assertRouteHealth(page, route, lang);
+  test('passes a11y, CWV, and SEO checks on all static routes', async ({ page }) => {
+    const routes = ['/', '/sponsorship', '/about'];
+    for (const route of routes) {
+      await assertRouteHealth(page, route, 'es');
     }
   });
 
@@ -172,14 +151,13 @@ test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
     }
   });
 
-  test('passes a11y, CWV, and SEO checks on bilingual episode detail routes', async ({ page }) => {
+  test('passes a11y, CWV, and SEO checks on episode detail routes', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     const firstHref = await page.locator('a[href^="/episodes/"]').first().getAttribute('href');
     expect(firstHref).toBeTruthy();
     const slug = firstHref!.replace('/episodes/', '').split(/[?#]/)[0];
 
     await assertRouteHealth(page, `/episodes/${slug}`, 'es');
-    await assertRouteHealth(page, `/en/episodes/${slug}`, 'en');
   });
 
   test('serves valid syndication and LLM discovery files', async ({ request }) => {
@@ -187,8 +165,7 @@ test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
     expect(sitemap.status()).toBe(200);
     const sitemapText = await sitemap.text();
     expect(sitemapText).toContain('<urlset');
-    expect(sitemapText).toContain('xhtml:link');
-    expect(sitemapText).toContain('hreflang="en"');
+    expect(sitemapText).toContain('<loc>https://angularidades.com/</loc>');
 
     const feed = await request.get('/feed.xml');
     expect(feed.status()).toBe(200);

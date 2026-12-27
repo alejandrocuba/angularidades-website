@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
 import { GlobeLocationCluster } from '../../data/episode.model';
-import { injectAppLocale, localePath } from '../../i18n/locale-routes';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 import { EpisodeList } from '../archive/episode-list';
 
@@ -43,7 +42,6 @@ import { EpisodeList } from '../archive/episode-list';
             type="button"
             popovertarget="location-popover"
             popovertargetaction="hide"
-            i18n-aria-label="@@globeCloseCard"
             aria-label="Cerrar ficha"
             class="-me-2 -mt-1 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-pure)] cursor-pointer"
           >
@@ -65,7 +63,6 @@ import { EpisodeList } from '../archive/episode-list';
 })
 export class GlobeClusterCard {
   private readonly router = inject(Router);
-  private readonly locale = injectAppLocale();
 
   readonly cluster = input<GlobeLocationCluster | null>(null);
   readonly closeCard = output<void>();
@@ -74,10 +71,7 @@ export class GlobeClusterCard {
     const active = this.cluster();
     if (!active) return '';
     const count = active.episodes.length;
-    const unit =
-      count === 1
-        ? $localize`:@@globeEpisodeSingular:episodio`
-        : $localize`:@@globeEpisodePlural:episodios`;
+    const unit = count === 1 ? 'episodio' : 'episodios';
     return `${count} ${unit}`;
   });
 
@@ -86,7 +80,7 @@ export class GlobeClusterCard {
       (HTMLElement & { hidePopover?: () => void }) | null;
     popover?.hidePopover?.();
     this.closeCard.emit();
-    void this.router.navigate([localePath('/', this.locale)], {
+    void this.router.navigate(['/'], {
       queryParams: { q: guest },
       replaceUrl: true
     });

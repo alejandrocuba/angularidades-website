@@ -1,0 +1,56 @@
+heroTitle: Un podcast sobre Angular en español.
+heroSubtitle: >-
+  Conversaciones con Google Developer Experts, ingenieros frontend, arquitectos de software y otras
+  voces de la comunidad en torno al framework.
+topicFilters:
+  - id: upgrades
+    label: Actualizaciones
+    terms: []
+  - id: ai
+    label: AI
+    terms:
+      - ia
+      - ai
+      - llm
+      - agente
+      - agent
+      - gemini
+      - gpt
+      - copilot
+      - inteligencia artificial
+  - id: signals
+    label: Signals
+    terms:
+      - signal
+  - id: interviews
+    label: Entrevistas
+    terms:
+      - entrevista
+      - interview
+      - carrera
+      - career
+      - historia
+      - experiencia
+      - migracion
+      - mentor
+      - libro
+      - charla
+      - panel
+  - id: performance
+    label: Rendimiento
+    terms:
+      - performance
+      - rendimiento
+      - optimiz
+  - id: microfrontends
+    label: Microfrontends
+    terms:
+      - microfrontend
+  - id: ssr
+    label: SSR
+    terms:
+      - ssr
+      - prerender
+      - hidrata
+      - hydrat
+      - analog
