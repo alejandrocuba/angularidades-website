@@ -162,7 +162,7 @@ content:
             required: true
           - name: collaborateIntro
             label: Párrafo de colaboración
-            description: Admite enlaces internos o externos como [texto](/sponsorship).
+            description: Admite enlaces internos o externos como [texto](/patrocinio).
             type: text
             required: true
           - name: collaborateButton

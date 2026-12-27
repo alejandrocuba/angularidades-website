@@ -256,7 +256,7 @@ export class EpisodeDetailView {
         description: ep.description,
         datePublished: ep.publishedAt,
         inLanguage: 'es',
-        url: `https://angularidades.com/episodes/${ep.slug}`,
+        url: `https://angularidades.com/episodios/${ep.slug}`,
         partOfSeries: {
           '@type': 'PodcastSeries',
           name: 'Angularidades',
@@ -288,7 +288,7 @@ export class EpisodeDetailView {
   );
 
   protected episodeRoute(slug: string): string {
-    return `/episodes/${slug}`;
+    return `/episodios/${slug}`;
   }
 
   protected seekTo(seconds: number): void {

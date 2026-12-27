@@ -5,7 +5,7 @@ import { buildStaticRouteMeta } from '../layout/seo-head';
 export const routeMeta = buildStaticRouteMeta(
   'Acerca de | Angularidades Podcast',
   'Historia de Angularidades, su creador Alejandro Cuba Ruiz y el stack técnico detrás del podcast.',
-  '/about'
+  '/acerca'
 );
 
 @Component({

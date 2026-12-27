@@ -14,8 +14,8 @@ const SITE_ORIGIN = 'https://angularidades.com';
 
 const STATIC_ROUTES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
-  { path: '/sponsorship', priority: '0.8', changefreq: 'monthly' },
-  { path: '/about', priority: '0.8', changefreq: 'monthly' }
+  { path: '/patrocinio', priority: '0.8', changefreq: 'monthly' },
+  { path: '/acerca', priority: '0.8', changefreq: 'monthly' }
 ];
 
 function escapeXml(value) {
@@ -90,7 +90,7 @@ function buildSitemapXml(episodes, latestDate) {
     const slug = String(ep.slug ?? ep.number ?? '').trim();
     if (!slug) continue;
     const lastmod = formatIsoDate(ep.publishedAt || latestDate);
-    pushRoute(`/episodes/${slug}`, lastmod, '0.7', 'monthly');
+    pushRoute(`/episodios/${slug}`, lastmod, '0.7', 'monthly');
   }
 
   return [
@@ -105,7 +105,7 @@ function buildSitemapXml(episodes, latestDate) {
 function buildFeedXml(episodes, latestDate) {
   const items = episodes.map((ep) => {
     const slug = String(ep.slug ?? ep.number ?? '').trim();
-    const link = `${SITE_ORIGIN}/episodes/${slug}`;
+    const link = `${SITE_ORIGIN}/episodios/${slug}`;
     const title = `#${slug} · ${cleanEpisodeTitle(ep.title)}`;
     const duration = formatDuration(ep.durationSeconds);
     const description = ep.description || ep.title || '';
@@ -145,7 +145,7 @@ function buildLlmsTxt(episodes) {
   const latest = episodes.slice(0, 15).map((ep) => {
     const slug = String(ep.slug ?? ep.number ?? '').trim();
     const date = formatIsoDate(ep.publishedAt);
-    return `- [#${slug} · ${cleanEpisodeTitle(ep.title)}](${SITE_ORIGIN}/episodes/${slug}) (${date})`;
+    return `- [#${slug} · ${cleanEpisodeTitle(ep.title)}](${SITE_ORIGIN}/episodios/${slug}) (${date})`;
   });
 
   return [
@@ -157,8 +157,8 @@ function buildLlmsTxt(episodes) {
     '',
     '## Core Pages',
     `- [Episode Archive](${SITE_ORIGIN}/): Full episode archive, search, and interactive community globe.`,
-    `- [Acerca de](${SITE_ORIGIN}/about): Podcast origin, production tools, angularidades-cli, and host bio.`,
-    `- [Patrocinio](${SITE_ORIGIN}/sponsorship): Sponsorship opportunities for the Angular community.`,
+    `- [Acerca de](${SITE_ORIGIN}/acerca): Podcast origin, production tools, angularidades-cli, and host bio.`,
+    `- [Patrocinio](${SITE_ORIGIN}/patrocinio): Sponsorship opportunities for the Angular community.`,
     '',
     '## Feeds & Syndication',
     `- [RSS 2.0 Feed](${SITE_ORIGIN}/feed.xml)`,
@@ -197,7 +197,7 @@ function buildLlmsFullTxt(episodes) {
       ...(duration ? [`- Duration: ${duration}`] : []),
       `- Guests: ${guests}`,
       `- Locations: ${locations}`,
-      `- URL: ${SITE_ORIGIN}/episodes/${slug}`,
+      `- URL: ${SITE_ORIGIN}/episodios/${slug}`,
       `- YouTube: ${ep.youtubeUrl}`,
       '',
       String(ep.description ?? '').trim(),
@@ -216,7 +216,7 @@ function buildLlmsFullTxt(episodes) {
     '- Spotify: https://open.spotify.com/show/7FwUhfnOuntP3sbOvabYDi',
     '- Apple Podcasts: https://podcasts.apple.com/us/podcast/angularidades/id1702444448',
     '- CLI Repository: https://github.com/alejandrocuba/angularidades-cli',
-    `- Sponsorship: ${SITE_ORIGIN}/sponsorship`,
+    `- Sponsorship: ${SITE_ORIGIN}/patrocinio`,
     '',
     `## All Episodes (${episodes.length})`,
     '',

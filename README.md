@@ -16,7 +16,7 @@ Official web application for the **Angularidades** podcast, hosted by [Alejandro
 
 ## Features
 
-- **Static Spanish SSG & Pages CMS:** Prerendered static routes (`/`, `/sponsorship`, `/about`, `/episodes/:slug`) with editorial copy managed in `src/content/pages/*.yaml` via [Pages CMS](https://pagescms.org) (`.pages.yml`) and PR-gated auto-publishing.
+- **Static Spanish SSG & Pages CMS:** Prerendered static routes (`/`, `/patrocinio`, `/acerca`, `/episodios/:slug`) with editorial copy managed in `src/content/pages/*.yaml` via [Pages CMS](https://pagescms.org) (`.pages.yml`) and PR-gated auto-publishing.
 - **Interactive Solar Starfield:** Three.js WebGL starfield with pointer wake, gravity well, meteors, adaptive DPR/FPS, and battery/reduced-motion governor.
 - **Searchable Episode Archive:** Accent-insensitive search across episode numbers, titles, descriptions, guests, and locations with horizontal topic chip filters and progressive batch loading.
 - **3D Community World Globe:** Lightweight Canvas 2D orthographic dot-matrix globe with touch/pointer rotation, responsive clustering, and native popover location details.

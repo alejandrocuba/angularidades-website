@@ -63,7 +63,7 @@ describe('cms-content', () => {
 
     expect(
       parseInlineLinks(
-        'Visita [YouTube](https://www.youtube.com/@angularidades) o [Patrocinio](/sponsorship).'
+        'Visita [YouTube](https://www.youtube.com/@angularidades) o [Patrocinio](/patrocinio).'
       )
     ).toEqual([
       { kind: 'text', text: 'Visita ' },
@@ -77,7 +77,7 @@ describe('cms-content', () => {
       {
         kind: 'link',
         label: 'Patrocinio',
-        href: '/sponsorship',
+        href: '/patrocinio',
         external: false
       },
       { kind: 'text', text: '.' }
