@@ -12,7 +12,7 @@ function resolveEpisodeMeta(route: ActivatedRouteSnapshot) {
     return {
       title: 'Episodio no encontrado | Angularidades',
       description: 'El número de episodio solicitado no existe en el archivo actual.',
-      url: `https://angularidades.com/episodes/${slug}`,
+      url: `https://angularidades.com/episodios/${slug}`,
       image: 'https://angularidades.com/assets/brand/og-cover.jpg'
     };
   }
@@ -21,7 +21,7 @@ function resolveEpisodeMeta(route: ActivatedRouteSnapshot) {
   return {
     title: `#${ep.slug} · ${ep.title} | Angularidades`,
     description,
-    url: `https://angularidades.com/episodes/${ep.slug}`,
+    url: `https://angularidades.com/episodios/${ep.slug}`,
     image:
       buildYoutubeThumbnailUrl(ep.videoId, 'hqdefault') ??
       'https://angularidades.com/assets/brand/og-cover.jpg'

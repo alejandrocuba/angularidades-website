@@ -258,7 +258,7 @@ export class EpisodeList {
   }
 
   protected episodeRoute(slug: string): string {
-    return `/episodes/${slug}`;
+    return `/episodios/${slug}`;
   }
 
   protected guestsLabel(count: number): string {

@@ -5,7 +5,7 @@ import { buildStaticRouteMeta } from '../layout/seo-head';
 export const routeMeta = buildStaticRouteMeta(
   'Patrocinio | Angularidades Podcast',
   'Conecta tu marca con ingenieros, arquitectos y líderes técnicos de Angular en español.',
-  '/sponsorship'
+  '/patrocinio'
 );
 
 @Component({

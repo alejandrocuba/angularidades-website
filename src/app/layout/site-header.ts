@@ -144,8 +144,8 @@ export class SiteHeader {
 
   protected readonly navItems: readonly NavItem[] = [
     { key: 'home', route: '/', label: 'Episodios', exact: true },
-    { key: 'sponsorship', route: '/sponsorship', label: 'Patrocinio', exact: false },
-    { key: 'about', route: '/about', label: 'Acerca', exact: false }
+    { key: 'sponsorship', route: '/patrocinio', label: 'Patrocinio', exact: false },
+    { key: 'about', route: '/acerca', label: 'Acerca', exact: false }
   ];
 
   constructor() {

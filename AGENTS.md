@@ -8,7 +8,7 @@
 - **Stack**: AnalogJS + Angular + Tailwind CSS + Three.js static SSG (see `package.json`).
 - **Language**: Code, filenames, symbols, types, and comments in **English**. UI copy and routes are Spanish (`es`, `<html lang="es">`).
 - **Structure (Intent over Role)**:
-  - `src/app/pages/`: File-based routes (`/`, `/sponsorship`, `/about`, `/episodes/:slug`).
+  - `src/app/pages/`: File-based routes (`/`, `/patrocinio`, `/acerca`, `/episodios/:slug`).
   - `src/app/features/`: Domain views and interactive modules.
   - `src/app/ui/`: Reusable presentation primitives.
   - `src/app/layout/`: Shell, header, and SEO helpers.

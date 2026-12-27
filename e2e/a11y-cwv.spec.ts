@@ -115,7 +115,7 @@ test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
   });
 
   test('passes a11y, CWV, and SEO checks on all static routes', async ({ page }) => {
-    const routes = ['/', '/sponsorship', '/about'];
+    const routes = ['/', '/patrocinio', '/acerca'];
     for (const route of routes) {
       await assertRouteHealth(page, route, 'es');
     }
@@ -130,7 +130,7 @@ test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
     await ssrBtn.click();
     await expect(searchInput).toHaveValue('SSR');
 
-    await page.goto('/sponsorship', { waitUntil: 'networkidle' });
+    await page.goto('/patrocinio', { waitUntil: 'networkidle' });
     await page.locator('label').first().click();
     await expect(page.locator('#sponsor-inquiry-form')).toBeVisible();
     await page.getByRole('button', { name: 'Enviar' }).click();
@@ -153,11 +153,11 @@ test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
 
   test('passes a11y, CWV, and SEO checks on episode detail routes', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
-    const firstHref = await page.locator('a[href^="/episodes/"]').first().getAttribute('href');
+    const firstHref = await page.locator('a[href^="/episodios/"]').first().getAttribute('href');
     expect(firstHref).toBeTruthy();
-    const slug = firstHref!.replace('/episodes/', '').split(/[?#]/)[0];
+    const slug = firstHref!.replace('/episodios/', '').split(/[?#]/)[0];
 
-    await assertRouteHealth(page, `/episodes/${slug}`, 'es');
+    await assertRouteHealth(page, `/episodios/${slug}`, 'es');
   });
 
   test('serves valid syndication and LLM discovery files', async ({ request }) => {

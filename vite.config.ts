@@ -59,7 +59,7 @@ export default defineConfig(({ mode }) => ({
       prerender: {
         routes: async () => {
           const slugs = readEpisodeSlugs();
-          return ['/', '/sponsorship', '/about', ...slugs.map((slug) => `/episodes/${slug}`)];
+          return ['/', '/patrocinio', '/acerca', ...slugs.map((slug) => `/episodios/${slug}`)];
         }
       },
       static: true
