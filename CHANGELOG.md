@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.2](https://github.com/alejandrocuba/angularidades-website/compare/v1.5.1...v1.5.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **hydration:** enable i18n hydration and fix e2e checks ([#39](https://github.com/alejandrocuba/angularidades-website/issues/39)) ([beb3913](https://github.com/alejandrocuba/angularidades-website/commit/beb3913c28a3ab577a5025637f2a7f8a156e2f87))
+
 ## [1.5.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.5.0...v1.5.1) (2026-12-26)
 
 
