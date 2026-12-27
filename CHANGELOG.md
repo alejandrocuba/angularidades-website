@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.5.0...v1.5.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **ci:** format episodes.yaml and upgrade workflows to Node 24 actions ([#34](https://github.com/alejandrocuba/angularidades-website/issues/34)) ([7f7be5f](https://github.com/alejandrocuba/angularidades-website/commit/7f7be5f5157e476182ffd796d43fc6274871fb18))
+
 ## [1.5.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.4.1...v1.5.0) (2026-12-26)
 
 
