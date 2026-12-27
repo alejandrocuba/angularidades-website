@@ -1,7 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AboutView } from '../features/about/about-view';
+import { buildStaticRouteMeta } from '../layout/seo-head';
 
-export { routeMeta } from './[locale]/about.page';
+export const routeMeta = buildStaticRouteMeta(
+  'Acerca de | Angularidades Podcast',
+  'Historia de Angularidades, su creador Alejandro Cuba Ruiz y el stack técnico detrás del podcast.',
+  '/about'
+);
 
 @Component({
   selector: 'app-root-about-page',

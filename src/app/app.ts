@@ -6,7 +6,6 @@ import { StarfieldHost } from './ui/starfield/starfield-host';
 import { SiteHeader } from './layout/site-header';
 import { SiteFooter } from './layout/site-footer';
 import { SeoHeadService } from './layout/seo-head';
-import { injectAppLocale } from './i18n/locale-routes';
 
 @Component({
   selector: 'app-root',
@@ -15,9 +14,7 @@ import { injectAppLocale } from './i18n/locale-routes';
   template: `
     <app-starfield />
     <div class="app-shell-layer">
-      <a class="skip-link" href="#main-content" i18n="@@navSkipToContent"
-        >Saltar al contenido principal</a
-      >
+      <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
       <app-site-header />
       <main id="main-content" class="app-main" tabindex="-1">
         <router-outlet />
@@ -30,12 +27,11 @@ export class App {
   private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly seoHead = inject(SeoHeadService);
-  private readonly locale = injectAppLocale();
   private readonly routerEvent = toSignal(this.router.events, { initialValue: null });
   private lastPath = '';
 
   constructor() {
-    this.document.documentElement.lang = this.locale;
+    this.document.documentElement.lang = 'es';
     this.lastPath = this.router.url.split('?')[0].split('#')[0];
     this.seoHead.syncLinkTags(this.router.url);
 

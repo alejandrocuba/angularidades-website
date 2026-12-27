@@ -1,0 +1,49 @@
+name: Sync CMS Content Branch
+
+on:
+  push:
+    branches: ['main']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: 'sync-content-branch'
+  cancel-in-progress: true
+
+jobs:
+  sync-content:
+    name: Sync main into content branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check if content branch exists
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}.git" content >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout content branch
+        if: steps.check.outputs.exists == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: content
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Merge main into content
+        if: steps.check.outputs.exists == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          if git merge --no-edit origin/main; then
+            git push origin content
+          else
+            git merge --abort || true
+            echo "::warning::Merge conflict while syncing main into content; resolve manually before next CMS edit."
+          fi

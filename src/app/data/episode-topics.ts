@@ -1,75 +1,24 @@
+import { HOME_CONTENT } from './cms-content';
 import { Episode } from './episode.model';
 
 export interface TopicFilter {
   id: string;
-  labelEs: string;
-  labelEn: string;
+  label: string;
   terms: readonly string[];
   pattern?: RegExp;
 }
 
-export const TOPIC_FILTERS: readonly TopicFilter[] = [
-  {
-    id: 'upgrades',
-    labelEs: 'Actualizaciones',
-    labelEn: 'Upgrades',
-    terms: [],
-    pattern: /\bangular\s+v?(?:1[6-9]|2\d)(?:\.\d+)?\b|lo nuevo de angular|what'?s new in angular/i
-  },
-  {
-    id: 'ai',
-    labelEs: 'AI',
-    labelEn: 'AI',
-    terms: [
-      'ia',
-      'ai',
-      'llm',
-      'agente',
-      'agent',
-      'gemini',
-      'gpt',
-      'copilot',
-      'inteligencia artificial'
-    ]
-  },
-  { id: 'signals', labelEs: 'Signals', labelEn: 'Signals', terms: ['signal'] },
-  {
-    id: 'interviews',
-    labelEs: 'Entrevistas',
-    labelEn: 'Interviews',
-    terms: [
-      'entrevista',
-      'interview',
-      'carrera',
-      'career',
-      'historia',
-      'experiencia',
-      'migracion',
-      'mentor',
-      'libro',
-      'charla',
-      'panel'
-    ]
-  },
-  {
-    id: 'performance',
-    labelEs: 'Rendimiento',
-    labelEn: 'Performance',
-    terms: ['performance', 'rendimiento', 'optimiz']
-  },
-  {
-    id: 'microfrontends',
-    labelEs: 'Microfrontends',
-    labelEn: 'Microfrontends',
-    terms: ['microfrontend']
-  },
-  {
-    id: 'ssr',
-    labelEs: 'SSR',
-    labelEn: 'SSR',
-    terms: ['ssr', 'prerender', 'hidrata', 'hydrat', 'analog']
-  }
-];
+const UPGRADES_RELEASE_PATTERN =
+  /\bangular\s+v?(?:1[6-9]|2\d)(?:\.\d+)?\b|lo nuevo de angular|what'?s new in angular/i;
+
+export const TOPIC_FILTERS: readonly TopicFilter[] = HOME_CONTENT.topicFilters.map((topic) => ({
+  id: topic.id,
+  label: topic.label,
+  terms: topic.terms,
+  ...(topic.id === 'upgrades' && topic.terms.length === 0
+    ? { pattern: UPGRADES_RELEASE_PATTERN }
+    : {})
+}));
 
 export function findTopicByLabel(
   value: string,
@@ -77,11 +26,11 @@ export function findTopicByLabel(
 ): TopicFilter | null {
   const normalized = normalize(value);
   if (!normalized) return null;
-  return (
-    TOPIC_FILTERS.find(
-      (topic) => normalize(topic.labelEs) === normalized || normalize(topic.labelEn) === normalized
-    ) ?? null
-  );
+  return TOPIC_FILTERS.find((topic) => normalize(topic.label) === normalized) ?? null;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 export function matchesEpisodeTopic(
@@ -96,7 +45,7 @@ export function matchesEpisodeTopic(
   const text = normalize([ep.title, ep.titleEn ?? '', ep.description].join(' '));
   return topic.terms.some((term) => {
     if (term.length <= 3) {
-      return new RegExp(`\\b${term}\\b`, 'i').test(text);
+      return new RegExp(`\\b${escapeRegExp(term)}\\b`, 'i').test(text);
     }
     return text.includes(term);
   });

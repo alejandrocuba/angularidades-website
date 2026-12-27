@@ -7,20 +7,12 @@ export { findTopicByLabel, TOPIC_FILTERS, type TopicFilter } from './episode-top
 
 const VIDEO_ID_PATTERN = /^[a-zA-Z0-9_-]{11}$/;
 
-const DATE_FORMATTERS: Record<'es' | 'en', Intl.DateTimeFormat> = {
-  es: new Intl.DateTimeFormat('es-ES', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC'
-  }),
-  en: new Intl.DateTimeFormat('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC'
-  })
-};
+const DATE_FORMATTER = new Intl.DateTimeFormat('es-ES', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC'
+});
 
 function loadCatalog(): Episode[] {
   const catalog = episodesData as EpisodesCatalog | null;
@@ -231,9 +223,9 @@ export function formatEpisodeTitle(title: string): string {
   return guestMatch ? guestMatch[1].trim() : withoutSuffix;
 }
 
-export function formatEpisodeDate(isoDate: string, locale: 'es' | 'en'): string {
+export function formatEpisodeDate(isoDate: string): string {
   if (!isoDate) return '';
   const date = new Date(`${isoDate}T12:00:00Z`);
   if (Number.isNaN(date.getTime())) return isoDate;
-  return DATE_FORMATTERS[locale].format(date);
+  return DATE_FORMATTER.format(date);
 }

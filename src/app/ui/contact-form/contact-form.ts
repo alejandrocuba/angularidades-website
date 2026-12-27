@@ -98,19 +98,12 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
           aria-live="polite"
           class="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5"
         >
-          <p class="m-0 text-base font-bold text-[var(--ink-pure)]" i18n="@@formSuccessTitle">
-            Mensaje enviado
-          </p>
-          <p
-            class="mt-1.5 mb-0 text-base leading-[1.6] text-[var(--ink-secondary)]"
-            i18n="@@formSuccessBody"
-          >
+          <p class="m-0 text-base font-bold text-[var(--ink-pure)]">Mensaje enviado</p>
+          <p class="mt-1.5 mb-0 text-base leading-[1.6] text-[var(--ink-secondary)]">
             Gracias por escribirnos. Recibimos tu mensaje y te responderemos lo antes posible.
           </p>
           @if (!hasEndpoint) {
-            <a [href]="mailtoHref()" class="btn-secondary mt-4" i18n="@@formMailtoAction">
-              Abrir correo con mi solicitud
-            </a>
+            <a [href]="mailtoHref()" class="btn-secondary mt-4"> Abrir correo con mi solicitud </a>
           }
         </div>
       } @else {
@@ -133,7 +126,6 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
             <label
               [for]="fieldsetId() + '-name'"
               class="text-sm font-medium text-[var(--ink-primary)]"
-              i18n="@@formNameLabel"
             >
               Nombre
             </label>
@@ -141,7 +133,6 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
               [id]="fieldsetId() + '-name'"
               type="text"
               [formField]="contactForm.name"
-              i18n-placeholder="@@formNamePlaceholder"
               placeholder="Nombre o empresa"
               class="min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-code)] px-3.5 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-150 focus:border-[var(--brand-orange)] focus:outline-none"
             />
@@ -156,7 +147,6 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
             <label
               [for]="fieldsetId() + '-email'"
               class="text-sm font-medium text-[var(--ink-primary)]"
-              i18n="@@formEmailLabel"
             >
               Correo electrónico
             </label>
@@ -164,7 +154,6 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
               [id]="fieldsetId() + '-email'"
               type="email"
               [formField]="contactForm.email"
-              i18n-placeholder="@@formEmailPlaceholder"
               placeholder="nombre@dominio.com"
               class="min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-code)] px-3.5 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-150 focus:border-[var(--brand-orange)] focus:outline-none"
             />
@@ -179,7 +168,6 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
             <label
               [for]="fieldsetId() + '-message'"
               class="text-sm font-medium text-[var(--ink-primary)]"
-              i18n="@@formMessageLabel"
             >
               Mensaje
             </label>
@@ -204,23 +192,20 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
           @if (submitError(); as errorKind) {
             <p role="alert" class="m-0 text-sm text-[var(--brand-orange)] sm:col-span-2">
               @if (errorKind === 'turnstile') {
-                <ng-container i18n="@@formTurnstileError"
-                  >Por favor, completa la verificación antes de enviar.</ng-container
-                >
+                Por favor, completa la verificación antes de enviar.
               } @else {
-                <ng-container i18n="@@formErrorBodyStart"
-                  >No se pudo enviar la solicitud. Intenta de nuevo o </ng-container
-                ><a
+                No se pudo enviar la solicitud. Intenta de nuevo o
+                <a
                   [href]="linkedinUrl"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="indicator-action inline-flex items-center gap-0.5 whitespace-nowrap align-baseline"
-                  ><span i18n="@@formErrorBodyLinkLabel">escríbenos por LinkedIn</span
+                  ><span>escríbenos por LinkedIn</span
                   ><app-icon
                     name="arrow-up-right"
                     [size]="13"
                     class="shrink-0 text-[var(--ink-muted)]" /></a
-                ><ng-container i18n="@@formErrorBodyEnd">.</ng-container>
+                >.
               }
             </p>
           }
@@ -269,14 +254,11 @@ export class ContactForm {
   protected readonly submitError = signal<'turnstile' | 'network' | null>(null);
 
   protected readonly defaultMessagePlaceholder = computed(
-    () =>
-      $localize`:@@formMessagePlaceholder:Cuéntame sobre tu producto, fechas estimadas y objetivos.`
+    () => 'Cuéntame sobre tu producto, fechas estimadas y objetivos.'
   );
 
   protected get submitButtonLabel(): string {
-    return this.isSubmitting()
-      ? $localize`:@@formSendingLabel:Enviando...`
-      : $localize`:@@formSubmitLabel:Enviar`;
+    return this.isSubmitting() ? 'Enviando...' : 'Enviar';
   }
 
   protected readonly contactModel = signal({
@@ -348,8 +330,8 @@ export class ContactForm {
 
   protected errorMessage(kind: string): string {
     return kind === 'email'
-      ? $localize`:@@formEmailError:Introduce un correo electrónico válido.`
-      : $localize`:@@formRequiredError:Este campo es obligatorio.`;
+      ? 'Introduce un correo electrónico válido.'
+      : 'Este campo es obligatorio.';
   }
 
   protected onSubmit(): void {

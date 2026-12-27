@@ -29,11 +29,7 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
   imports: [GlobeClusterCard, BrandIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section
-      class="relative flex items-center justify-center"
-      i18n-aria-label="@@globeTitle"
-      aria-label="Comunidad en el mundo"
-    >
+    <section class="relative flex items-center justify-center" aria-label="Comunidad en el mundo">
       <div
         #stage
         class="relative mx-auto aspect-square w-full max-w-[30rem] cursor-grab select-none touch-pan-y transition-opacity duration-200 active:cursor-grabbing sm:max-w-[34rem] lg:max-w-[44rem]"
@@ -196,9 +192,7 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
       <app-globe-cluster-card [cluster]="selectedCluster()" (closeCard)="onCardClosed()" />
 
       @if (clusters().length === 0) {
-        <p class="sr-only" i18n="@@globeEmptyLocations">
-          Aún no hay ubicaciones asignadas en episodes.yaml.
-        </p>
+        <p class="sr-only">Aún no hay ubicaciones asignadas en episodes.yaml.</p>
       }
     </section>
   `
@@ -268,8 +262,7 @@ export class WorldGlobe {
   }
 
   protected clusterAriaLabel(group: GlobeGroup): string {
-    const locationsLabel = $localize`:@@globeClusterLocationsLabel:ubicaciones:`;
-    return `${group.members.length} ${locationsLabel} ${group.label}`;
+    return `${group.members.length} ubicaciones: ${group.label}`;
   }
 
   protected toggleGroup(group: GlobeGroup): void {

@@ -1,0 +1,35 @@
+title: Patrocina Angularidades
+subtitle: >-
+  Conecta con desarrolladores web, arquitectos frontend y líderes técnicos hispanohablantes en
+  América, Europa y Asia que construyen productos y deciden sobre stack y tooling con IA y el
+  framework de Angular.
+formatsTitle: Formatos de sponsorship
+formatsHint: Selecciona una opción para abrir el formulario de contacto correspondiente.
+formTitlePrefix: Solicitud de patrocinio para
+formats:
+  - id: in-episode-banner
+    name: Banner en episodio
+    description: >-
+      Tu marca visible en momentos clave del episodio mediante un banner integrado en pantalla.
+    points:
+      - Banner en puntos relevantes del episodio en YouTube
+      - Enlace destacado en la descripción y en la ficha del episodio
+      - Ideal para productos dev, eventos y lanzamientos
+  - id: mid-roll-feature
+    name: Bloque mid-roll
+    description: >-
+      Espacio editorial de 60 a 90 segundos en el punto de mayor retención para explicar el caso de
+      uso real de tu producto.
+    points:
+      - Integración contextual con la temática técnica
+      - Mención en ficha web, YouTube, Spotify y Apple Podcasts
+      - Código de seguimiento / UTM dedicado
+  - id: dedicated-episode
+    name: Episodio dedicado
+    description: >-
+      Un episodio técnico profundo junto a tu equipo de ingeniería explorando arquitectura, tooling o
+      casos reales.
+    points:
+      - Entrevista técnica sin tono publicitario artificial
+      - Clips y difusión orgánica en comunidad Angular
+      - Presencia permanente en el archivo de angularidades.com

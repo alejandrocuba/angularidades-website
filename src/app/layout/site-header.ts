@@ -2,7 +2,6 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  computed,
   effect,
   ElementRef,
   inject,
@@ -10,7 +9,6 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { injectAppLocale, localePath } from '../i18n/locale-routes';
 import { BrandIcon } from '../ui/icons/brand-icons';
 import { SlidingIndicatorController } from '../ui/sliding-indicator/sliding-indicator';
 
@@ -29,7 +27,7 @@ interface NavItem {
     <header class="site-header">
       <div class="header-inner">
         <a
-          [routerLink]="homeRoute"
+          routerLink="/"
           class="group flex min-h-11 items-center gap-2.5 rounded-lg py-1 pe-2 text-[var(--ink-primary)] no-underline"
         >
           <svg
@@ -66,10 +64,10 @@ interface NavItem {
           />
         </a>
 
-        <nav class="site-nav" i18n-aria-label="@@navPrimaryLabel" aria-label="Navegación principal">
+        <nav class="site-nav" aria-label="Navegación principal">
           <div class="relative hidden md:block" (mouseleave)="syncIndicatorToActive()">
             <ul #desktopList class="flex items-center gap-1" role="list">
-              @for (item of navItems(); track item.key) {
+              @for (item of navItems; track item.key) {
                 <li>
                   <a
                     class="nav-link"
@@ -101,7 +99,6 @@ interface NavItem {
             popovertarget="mobile-site-menu"
             popovertargetaction="toggle"
             aria-controls="mobile-site-menu"
-            i18n-aria-label="@@navMenu"
             aria-label="Menú"
             class="mobile-menu-trigger inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-transparent text-[var(--ink-pure)] transition-colors duration-150 hover:border-[var(--brand-orange-hover)] hover:bg-[var(--brand-orange-hover)] hover:text-[var(--ink-on-brand)] focus-visible:border-[var(--brand-orange-hover)] focus-visible:bg-[var(--brand-orange-hover)] focus-visible:text-[var(--ink-on-brand)] md:hidden cursor-pointer"
           >
@@ -115,7 +112,7 @@ interface NavItem {
             popover="auto"
             role="list"
           >
-            @for (item of navItems(); track item.key) {
+            @for (item of navItems; track item.key) {
               <li>
                 <a
                   class="nav-link"
@@ -137,36 +134,19 @@ interface NavItem {
   `
 })
 export class SiteHeader {
-  private readonly locale = injectAppLocale();
   private readonly router = inject(Router);
   private readonly mobileMenu = viewChild<ElementRef<HTMLElement>>('mobileMenu');
   private readonly desktopList = viewChild<ElementRef<HTMLElement>>('desktopList');
 
   private readonly routerEvent = toSignal(this.router.events, { initialValue: null });
 
-  protected readonly homeRoute = localePath('/', this.locale);
   protected readonly indicator = new SlidingIndicatorController();
 
-  protected readonly navItems = computed<NavItem[]>(() => [
-    {
-      key: 'home',
-      route: localePath('/', this.locale),
-      label: $localize`:@@navEpisodes:Episodios`,
-      exact: true
-    },
-    {
-      key: 'sponsorship',
-      route: localePath('/sponsorship', this.locale),
-      label: $localize`:@@navSponsorship:Patrocinio`,
-      exact: false
-    },
-    {
-      key: 'about',
-      route: localePath('/about', this.locale),
-      label: $localize`:@@navAbout:Acerca`,
-      exact: false
-    }
-  ]);
+  protected readonly navItems: readonly NavItem[] = [
+    { key: 'home', route: '/', label: 'Episodios', exact: true },
+    { key: 'sponsorship', route: '/sponsorship', label: 'Patrocinio', exact: false },
+    { key: 'about', route: '/about', label: 'Acerca', exact: false }
+  ];
 
   constructor() {
     effect(() => {

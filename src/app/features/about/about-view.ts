@@ -8,22 +8,10 @@ import {
   signal
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { HOST_PROFILE, PODCAST_LINKS } from '../../data/podcast-meta';
-import { injectAppLocale, localePath } from '../../i18n/locale-routes';
+import { ABOUT_CONTENT, parseInlineLinks } from '../../data/cms-content';
+import { PODCAST_LINKS } from '../../data/podcast-meta';
 import { ContactForm } from '../../ui/contact-form/contact-form';
 import { BrandIcon } from '../../ui/icons/brand-icons';
-
-interface ProductionItem {
-  name: string;
-  role: string;
-  href: string;
-  affiliate?: boolean;
-}
-
-interface CliCommand {
-  cmd: string;
-  desc: string;
-}
 
 @Component({
   selector: 'app-about-view',
@@ -44,129 +32,130 @@ interface CliCommand {
       <header>
         <h1
           class="m-0 text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-[var(--ink-pure)] sm:text-5xl"
-          i18n="@@aboutTitle"
         >
-          Acerca de Angularidades
+          {{ content.title }}
         </h1>
 
-        <p
-          class="mt-3 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg"
-          i18n="@@aboutSubtitle"
-        >
-          Un podcast que conecta las voces alrededor del framework de Angular en la comunidad
-          hispanohablante.
+        <p class="mt-3 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+          {{ content.subtitle }}
         </p>
 
         <h2
           class="mt-10 mb-4 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
-          i18n="@@aboutOriginTitle"
         >
-          Cómo empezó todo
+          {{ content.origin.title }}
         </h2>
 
         <p class="m-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
-          <ng-container i18n="@@aboutOriginP1Start"
-            >A principios de 2023, mientras ejercía como coorganizador del </ng-container
-          ><a
-            href="https://www.meetup.com/angularcommunity/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="indicator-action inline-flex items-center gap-1 whitespace-nowrap align-baseline"
-            ><span i18n="@@aboutOriginMeetupLabel">Angular Community Meetup</span
-            ><app-icon
-              name="arrow-up-right"
-              [size]="14"
-              class="shrink-0 text-[var(--ink-muted)]" /></a
-          ><ng-container i18n="@@aboutOriginP1End"
-            >, Alejandro Cuba Ruiz preparó un crucigrama titulado "Angularidades" como actividad de
-            respaldo para sus eventos.</ng-container
-          >
+          @for (seg of originP1Segments(); track $index) {
+            @if (seg.kind === 'text') {
+              {{ seg.text }}
+            } @else if (seg.external) {
+              <a
+                [href]="seg.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="indicator-action inline-flex items-center gap-1 whitespace-nowrap align-baseline"
+                ><span>{{ seg.label }}</span
+                ><app-icon
+                  name="arrow-up-right"
+                  [size]="14"
+                  class="shrink-0 text-[var(--ink-muted)]"
+              /></a>
+            } @else {
+              <a [routerLink]="seg.href" class="indicator-action indicator-action--inline">{{
+                seg.label
+              }}</a>
+            }
+          }
         </p>
 
-        <p
-          class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg"
-          i18n="@@aboutOriginP2"
-        >
-          A finales de julio de ese año se decidió dar vida a ese nombre como podcast para abrir un
-          espacio que faltaba en la comunidad hispanohablante de Angular. En agosto comenzaron a
-          salir al aire los cinco primeros episodios, con el apoyo de los demás organizadores del
-          Angular Community Meetup que aceptaron sumarse como primeros invitados.
+        <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+          {{ content.origin.p2 }}
         </p>
 
         <figure class="mx-0 mt-10 mb-0">
-          <img
-            ngSrc="garageband-keyboard"
-            ngSrcset="480w, 768w, 1024w"
-            sizes="(min-width: 768px) 768px, 100vw"
-            i18n-alt="@@aboutStoryImageAlt"
-            alt="Teclado MIDI blanco usado para componer la música de intro y outro de Angularidades en GarageBand"
-            width="768"
-            height="576"
-            class="aspect-[16/9] w-full rounded-2xl border border-[var(--border-subtle)] object-cover"
-          />
-          <figcaption class="mt-3 text-sm text-[var(--ink-muted)]" i18n="@@aboutStoryImageCaption">
-            Arturia KeyLab Essential 88 con el que Alejandro compuso la música original del intro y
-            outro del podcast en GarageBand.
+          @if (content.origin.storyImage) {
+            <img
+              [src]="content.origin.storyImage"
+              [alt]="content.origin.storyImageAlt"
+              loading="lazy"
+              width="768"
+              height="576"
+              class="aspect-[16/9] w-full rounded-2xl border border-[var(--border-subtle)] object-cover"
+            />
+          } @else {
+            <img
+              ngSrc="garageband-keyboard"
+              ngSrcset="480w, 768w, 1024w"
+              sizes="(min-width: 768px) 768px, 100vw"
+              [alt]="content.origin.storyImageAlt"
+              width="768"
+              height="576"
+              class="aspect-[16/9] w-full rounded-2xl border border-[var(--border-subtle)] object-cover"
+            />
+          }
+          <figcaption class="mt-3 text-sm text-[var(--ink-muted)]">
+            {{ content.origin.storyImageCaption }}
           </figcaption>
         </figure>
 
         <h2
           class="mt-12 mb-4 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
-          i18n="@@aboutOriginTodayTitle"
         >
-          El proyecto hoy en día
+          {{ content.today.title }}
         </h2>
 
-        <p
-          class="m-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg"
-          i18n="@@aboutOriginP3"
-        >
-          Desde entonces, el proyecto ha reunido a decenas de referentes del ecosistema Angular
-          desde múltiples lugares del mundo. Algunos episodios incluso se han grabado
-          presencialmente en estudio gracias al apoyo de Google y de ng-conf, consolidando al
-          podcast como uno de los espacios donde convergen las voces en torno al framework de
-          Angular.
+        <p class="m-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+          {{ content.today.p3 }}
         </p>
 
         <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
-          <ng-container i18n="@@aboutFollowUpdatesStart"
-            >Para enterarte de los nuevos episodios y novedades, puedes seguirnos en </ng-container
-          ><a
-            [href]="links.youtube"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="indicator-action inline-flex items-center gap-1 whitespace-nowrap align-baseline"
-            ><span i18n="@@aboutFollowYoutubeLabel">YouTube</span
-            ><app-icon
-              name="arrow-up-right"
-              [size]="14"
-              class="shrink-0 text-[var(--ink-muted)]" /></a
-          ><ng-container i18n="@@aboutFollowUpdatesMiddle"
-            >, en tu plataforma de podcast favorita y a través de nuestra página de </ng-container
-          ><a
-            [href]="links.linkedin"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="indicator-action inline-flex items-center gap-1 whitespace-nowrap align-baseline"
-            ><span i18n="@@aboutFollowLinkedinLabel">LinkedIn</span
-            ><app-icon
-              name="arrow-up-right"
-              [size]="14"
-              class="shrink-0 text-[var(--ink-muted)]" /></a
-          ><ng-container i18n="@@aboutFollowUpdatesEnd">.</ng-container>
+          @for (seg of followUpdatesSegments(); track $index) {
+            @if (seg.kind === 'text') {
+              {{ seg.text }}
+            } @else if (seg.external) {
+              <a
+                [href]="seg.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="indicator-action inline-flex items-center gap-1 whitespace-nowrap align-baseline"
+                ><span>{{ seg.label }}</span
+                ><app-icon
+                  name="arrow-up-right"
+                  [size]="14"
+                  class="shrink-0 text-[var(--ink-muted)]"
+              /></a>
+            } @else {
+              <a [routerLink]="seg.href" class="indicator-action indicator-action--inline">{{
+                seg.label
+              }}</a>
+            }
+          }
         </p>
 
         <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
-          <ng-container i18n="@@aboutCollaborateIntroStart">Si quieres</ng-container>
-          <a
-            [routerLink]="sponsorshipRoute"
-            class="indicator-action indicator-action--inline"
-            i18n="@@aboutCollaborateSponsorLink"
-            >apoyar el podcast como patrocinador</a
-          ><ng-container i18n="@@aboutCollaborateIntroEnd"
-            >, participar como invitado en un episodio o colaborar con el proyecto,
-            contáctanos:</ng-container
-          >
+          @for (seg of collaborateIntroSegments(); track $index) {
+            @if (seg.kind === 'text') {
+              {{ seg.text }}
+            } @else if (seg.external) {
+              <a
+                [href]="seg.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="indicator-action inline-flex items-center gap-1 whitespace-nowrap align-baseline"
+                ><span>{{ seg.label }}</span
+                ><app-icon
+                  name="arrow-up-right"
+                  [size]="14"
+                  class="shrink-0 text-[var(--ink-muted)]"
+              /></a>
+            } @else {
+              <a [routerLink]="seg.href" class="indicator-action indicator-action--inline">{{
+                seg.label
+              }}</a>
+            }
+          }
         </p>
 
         <div class="mt-6 flex flex-wrap items-center gap-4">
@@ -178,7 +167,7 @@ interface CliCommand {
             class="btn-primary"
           >
             <app-icon name="mail" [size]="16" />
-            <span i18n="@@aboutCollaborateButton">Enviar mensaje</span>
+            <span>{{ content.today.collaborateButton }}</span>
           </button>
         </div>
 
@@ -188,9 +177,9 @@ interface CliCommand {
               fieldsetId="about-contact-form"
               topic="general"
               [recipientEmail]="links.contactEmail"
-              [subjectLabel]="collaborateFormTitle()"
-              [heading]="collaborateFormTitle()"
-              [messagePlaceholder]="collaborateFormPlaceholder()"
+              [subjectLabel]="content.today.collaborateFormTitle"
+              [heading]="content.today.collaborateFormTitle"
+              [messagePlaceholder]="content.today.collaborateFormPlaceholder"
             />
           </div>
         }
@@ -198,23 +187,17 @@ interface CliCommand {
 
       <!-- Behind the Scenes (Obsidian Spec List) -->
       <section class="reveal-on-scroll">
-        <h2
-          class="m-0 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
-          i18n="@@aboutProductionTitle"
-        >
-          Detrás de la escena
+        <h2 class="m-0 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl">
+          {{ content.production.title }}
         </h2>
-        <p
-          class="mt-2.5 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg"
-          i18n="@@aboutProductionDesc"
-        >
-          Herramientas de grabación y flujo editorial utilizados en cada episodio de Angularidades.
+        <p class="mt-2.5 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+          {{ content.production.description }}
         </p>
 
         <dl
           class="obsidian-panel mt-6 mb-0 divide-y divide-[var(--border-hairline)] overflow-hidden"
         >
-          @for (item of productionItems; track item.name) {
+          @for (item of content.production.items; track item.name) {
             <div
               class="grid grid-cols-1 gap-1.5 px-6 py-5 transition-colors duration-150 hover:bg-[var(--surface-hover)] sm:grid-cols-[18rem_minmax(0,1fr)] sm:items-baseline sm:gap-6"
             >
@@ -237,57 +220,39 @@ interface CliCommand {
             </div>
           }
         </dl>
-        <p class="mt-3 mb-0 text-sm text-[var(--ink-muted)]" i18n="@@aboutProductionAffiliateNote">
-          * Enlace de afiliado. Si te registras a través de él, apoyas la producción del podcast sin
-          costo adicional para ti.
+        <p class="mt-3 mb-0 text-sm text-[var(--ink-muted)]">
+          {{ content.production.affiliateNote }}
         </p>
       </section>
 
       <!-- Angularidades CLI Section -->
       <section id="angularidades-cli" class="reveal-on-scroll">
-        <h2
-          class="m-0 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
-          i18n="@@cliTitle"
-        >
-          Angularidades CLI
+        <h2 class="m-0 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl">
+          {{ content.cli.title }}
         </h2>
-        <p
-          class="mt-3 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg"
-          i18n="@@cliSubtitle"
-        >
-          La herramienta de línea de comandos que impulsa la planificación, postproducción y
-          publicación de cada episodio de Angularidades.
+        <p class="mt-3 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+          {{ content.cli.subtitle }}
         </p>
-        <p
-          class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg"
-          i18n="@@cliWorkflowBody"
-        >
-          Todo comienza antes de grabar, generando el guion técnico en 0_planner/script.md a partir
-          del perfil del invitado. Una vez terminada la entrevista, los subtítulos se dividen, se
-          ajustan con vocabulario específico de Angular y se validan al 100%. Finalmente, un solo
-          comando sincroniza los metadatos y la transcripción definitiva en español directamente con
-          YouTube Data API v3.
+        <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+          {{ content.cli.workflowBody }}
         </p>
 
         <div class="mt-6">
           <a [href]="links.cliRepo" target="_blank" rel="noopener noreferrer" class="btn-primary">
             <app-icon name="github" [size]="17" />
-            <span i18n="@@cliViewOnGithub">Ver en GitHub</span>
+            <span>{{ content.cli.githubButtonLabel }}</span>
             <app-icon name="arrow-up-right" [size]="16" />
           </a>
         </div>
 
-        <h3
-          class="mt-10 mb-4 text-xl font-bold tracking-[-0.015em] text-[var(--ink-pure)]"
-          i18n="@@cliCommandsTitle"
-        >
-          Comandos principales
+        <h3 class="mt-10 mb-4 text-xl font-bold tracking-[-0.015em] text-[var(--ink-pure)]">
+          {{ content.cli.commandsTitle }}
         </h3>
         <ul
           class="obsidian-panel m-0 list-none divide-y divide-[var(--border-hairline)] overflow-hidden p-0"
           role="list"
         >
-          @for (item of cliCommands; track item.cmd) {
+          @for (item of content.cli.commands; track item.cmd) {
             <li
               class="grid grid-cols-1 gap-2 px-6 py-5 transition-colors duration-150 hover:bg-[var(--surface-hover)] md:grid-cols-[minmax(0,0.48fr)_minmax(0,0.52fr)] md:items-baseline md:gap-8"
             >
@@ -309,7 +274,7 @@ interface CliCommand {
                 </button>
               </div>
               <p class="m-0 text-base leading-[1.6] text-[var(--ink-secondary)]">
-                {{ item.desc }}
+                {{ item.description }}
               </p>
             </li>
           }
@@ -318,49 +283,51 @@ interface CliCommand {
 
       <!-- Behind the Mic (Host Portrait & Narrative Bio) -->
       <section class="reveal-on-scroll pb-4">
-        <h2
-          class="m-0 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
-          i18n="@@aboutHostTitle"
-        >
-          Detrás del micrófono
+        <h2 class="m-0 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl">
+          {{ content.host.title }}
         </h2>
 
         <div
           class="mt-8 grid grid-cols-1 items-start gap-8 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-10"
         >
           <figure class="m-0">
-            <img
-              ngSrc="alejandro-cuba"
-              ngSrcset="240w, 480w"
-              sizes="(min-width: 640px) 192px, 176px"
-              i18n-alt="@@aboutHostImageAlt"
-              alt="Retrato de Alejandro Cuba Ruiz al aire libre"
-              width="480"
-              height="360"
-              class="aspect-square w-44 rounded-2xl border border-[var(--border-subtle)] object-cover object-top sm:w-full"
-            />
+            @if (content.host.image) {
+              <img
+                [src]="content.host.image"
+                [alt]="content.host.imageAlt"
+                loading="lazy"
+                width="480"
+                height="360"
+                class="aspect-square w-44 rounded-2xl border border-[var(--border-subtle)] object-cover object-top sm:w-full"
+              />
+            } @else {
+              <img
+                ngSrc="alejandro-cuba"
+                ngSrcset="240w, 480w"
+                sizes="(min-width: 640px) 192px, 176px"
+                [alt]="content.host.imageAlt"
+                width="480"
+                height="360"
+                class="aspect-square w-44 rounded-2xl border border-[var(--border-subtle)] object-cover object-top sm:w-full"
+              />
+            }
           </figure>
 
           <div>
             <h3 class="m-0 text-xl font-bold tracking-tight text-[var(--ink-pure)] sm:text-2xl">
-              {{ host.name }}
+              {{ content.host.name }}
             </h3>
-            <p
-              class="mt-3 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg"
-              i18n="@@aboutHostBio"
-            >
-              Host de Angularidades, ingeniero principal frontend y Google Developer Expert. Vive en
-              Miami Beach y está especializado en arquitectura web moderna y optimización de
-              rendimiento web.
+            <p class="mt-3 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+              {{ content.host.bio }}
             </p>
             <div class="mt-4">
               <a
-                [href]="host.website"
+                [href]="content.host.website"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="indicator-action inline-flex min-h-11 items-center gap-1.5 text-base sm:text-lg"
               >
-                <span i18n="@@aboutHostWebsiteLabel">alejandrocuba.com</span>
+                <span>{{ content.host.websiteLabel }}</span>
                 <app-icon name="arrow-up-right" [size]="16" class="text-[var(--ink-muted)]" />
               </a>
             </div>
@@ -372,90 +339,26 @@ interface CliCommand {
 })
 export class AboutView {
   private readonly destroyRef = inject(DestroyRef);
-  private readonly locale = injectAppLocale();
-  protected readonly host = HOST_PROFILE;
   protected readonly links = PODCAST_LINKS;
-  protected readonly sponsorshipRoute = localePath('/sponsorship', this.locale);
+  protected readonly content = ABOUT_CONTENT;
+  protected readonly originP1Segments = computed(() => parseInlineLinks(this.content.origin.p1));
+  protected readonly followUpdatesSegments = computed(() =>
+    parseInlineLinks(this.content.today.followUpdates)
+  );
+  protected readonly collaborateIntroSegments = computed(() =>
+    parseInlineLinks(this.content.today.collaborateIntro)
+  );
   protected readonly showContactForm = signal(false);
   protected readonly copiedKey = signal<string | null>(null);
 
   private copyTimer?: ReturnType<typeof setTimeout>;
-
-  protected readonly collaborateFormTitle = computed(
-    () => $localize`:@@aboutCollaborateFormTitle:Colaborar o participar como invitado`
-  );
-
-  protected readonly collaborateFormPlaceholder = computed(
-    () =>
-      $localize`:@@aboutCollaborateFormPlaceholder:Cuéntanos tu idea, tema propuesto o cómo te gustaría colaborar con el podcast.`
-  );
-
-  protected get productionItems(): ProductionItem[] {
-    return [
-      {
-        name: 'Riverside',
-        role: $localize`:@@aboutProdRiversideRole:Grabación remota en alta calidad y producción en línea.`,
-        href: 'https://affiliate.riverside.com/7o7a3rl49o2z',
-        affiliate: true
-      },
-      {
-        name: 'Insta360 Link 2C',
-        role: $localize`:@@aboutProdInsta360Role:Cámara para captura de video en episodios online y presenciales.`,
-        href: 'https://www.insta360.com/product/insta360-link2'
-      },
-      {
-        name: 'Audio-Technica ATR2500x',
-        role: $localize`:@@aboutProdAtr2500xRole:Micrófono con compresor para una voz limpia.`,
-        href: 'https://www.audio-technica.com/en-us/atr2500x-usb'
-      },
-      {
-        name: 'Arturia KeyLab Essential 88',
-        role: $localize`:@@aboutProdArturiaRole:Teclado MIDI con el que se compuso la música original del intro y outro en GarageBand.`,
-        href: 'https://www.amazon.com/dp/B09495STB8'
-      },
-      {
-        name: 'Notion',
-        role: $localize`:@@aboutProdNotionRole:Planificación, historial de invitados y páginas compartidas con la estructura del episodio para recibir feedback antes de grabar.`,
-        href: 'https://www.notion.so/'
-      },
-      {
-        name: 'Angularidades CLI',
-        role: $localize`:@@aboutProdCliRole:Gestión de contenido, estructuración en YouTube y publicación automatizada.`,
-        href: 'https://github.com/alejandrocuba/angularidades-cli'
-      }
-    ];
-  }
-
-  protected get cliCommands(): CliCommand[] {
-    return [
-      {
-        cmd: 'angularidades scaffold <episode>',
-        desc: $localize`:@@cliCmdScaffoldDesc:Crea la estructura de carpetas del episodio y descarga subtítulos iniciales desde YouTube.`
-      },
-      {
-        cmd: 'angularidades doctor <episode>',
-        desc: $localize`:@@cliCmdDoctorDesc:Ejecuta diagnósticos de conectividad, credenciales OAuth2 y alineación de metadatos.`
-      },
-      {
-        cmd: 'angularidades publish <episode> --dry-run',
-        desc: $localize`:@@cliCmdPublishDesc:Previsualiza el payload exacto antes de sincronizar títulos, notas y transcripciones.`
-      },
-      {
-        cmd: 'angularidades completion',
-        desc: $localize`:@@cliCmdCompletionDesc:Genera autocompletado dinámico en Zsh para comandos, alias y números de episodio.`
-      }
-    ];
-  }
 
   constructor() {
     this.destroyRef.onDestroy(() => clearTimeout(this.copyTimer));
   }
 
   protected copyAriaLabel(cmd: string): string {
-    if (this.copiedKey() === cmd) {
-      return $localize`:@@cliCommandCopied:Comando copiado`;
-    }
-    return `${$localize`:@@cliCopyCommandPrefix:Copiar `}${cmd}`;
+    return this.copiedKey() === cmd ? 'Comando copiado' : `Copiar ${cmd}`;
   }
 
   protected copyText(key: string, text: string): void {

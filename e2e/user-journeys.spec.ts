@@ -112,33 +112,6 @@ test.describe('Critical user journeys', () => {
     await expect(page.locator('#episode-search-input')).toHaveValue(guestLabel);
   });
 
-  test('switches bilingual routes from footer without floating language toast', async ({
-    browser,
-    page
-  }) => {
-    await page.goto('/sponsorship', { waitUntil: 'networkidle' });
-    await page.locator('footer').getByRole('button', { name: 'English', exact: true }).click();
-    await expect(page).toHaveURL(/\/en\/sponsorship$/);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-
-    await page.goto('/en/episodes/74', { waitUntil: 'networkidle' });
-    await page.locator('footer').getByRole('button', { name: 'Español', exact: true }).click();
-    await expect(page).toHaveURL(/\/episodes\/74$/);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-
-    const enContext = await browser.newContext({ locale: 'en-US' });
-    const enPage = await enContext.newPage();
-    await enPage.goto('/', { waitUntil: 'networkidle' });
-    await expect(enPage.getByRole('status')).toHaveCount(0);
-    await enContext.close();
-
-    const esContext = await browser.newContext({ locale: 'es-ES' });
-    const esPage = await esContext.newPage();
-    await esPage.goto('/', { waitUntil: 'networkidle' });
-    await expect(esPage.getByRole('status')).toHaveCount(0);
-    await esContext.close();
-  });
-
   test('submits sponsorship form and handles success and server error states', async ({ page }) => {
     await page.route('**/challenges.cloudflare.com/**', (route) => route.abort());
     await page.addInitScript(() => {
