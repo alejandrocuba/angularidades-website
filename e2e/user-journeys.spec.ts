@@ -93,14 +93,14 @@ test.describe('Critical user journeys', () => {
     });
     await expect(prevLink).toBeVisible();
     await prevLink.click();
-    await expect(page).toHaveURL(/\/episodios\/86$/);
+    await expect(page).toHaveURL(/\/episodes\/86$/);
 
     const nextLink = page.locator('article nav a.btn-secondary', {
       hasText: 'Episodio siguiente'
     });
     await expect(nextLink).toBeVisible();
     await nextLink.click();
-    await expect(page).toHaveURL(/\/episodios\/87$/);
+    await expect(page).toHaveURL(/\/episodes\/87$/);
 
     const guestLink = page.locator('article header a[href*="q="]').nth(2);
     const guestHref = await guestLink.getAttribute('href');
@@ -123,7 +123,7 @@ test.describe('Critical user journeys', () => {
 
     await page.goto('/en/episodes/74', { waitUntil: 'networkidle' });
     await page.locator('footer').getByRole('button', { name: 'Español', exact: true }).click();
-    await expect(page).toHaveURL(/\/episodios\/74$/);
+    await expect(page).toHaveURL(/\/episodes\/74$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
 
     const enContext = await browser.newContext({ locale: 'en-US' });

@@ -238,46 +238,6 @@ function buildLlmsFullTxt(episodes) {
   ].join('\n');
 }
 
-function buildRedirectHtml(targetPath) {
-  const safeTarget = escapeXml(targetPath);
-  const fullUrl = `${SITE_ORIGIN}${targetPath}`;
-  return [
-    '<!doctype html>',
-    '<html lang="es">',
-    '  <head>',
-    '    <meta charset="utf-8" />',
-    `    <meta http-equiv="refresh" content="0; url=${safeTarget}" />`,
-    `    <link rel="canonical" href="${escapeXml(fullUrl)}" />`,
-    '    <title>Redirigiendo...</title>',
-    `    <script>location.replace(${JSON.stringify(targetPath)});</script>`,
-    '  </head>',
-    '  <body>',
-    `    <p>Redirigiendo a <a href="${safeTarget}">${safeTarget}</a>.</p>`,
-    '  </body>',
-    '</html>',
-    ''
-  ].join('\n');
-}
-
-function emitLegacyRedirects(episodes) {
-  const redirects = [
-    ['acerca', '/about'],
-    ['patrocinio', '/sponsorship']
-  ];
-  for (const ep of episodes) {
-    const slug = String(ep.slug ?? ep.number ?? '').trim();
-    if (slug) {
-      redirects.push([`episodios/${slug}`, `/episodes/${slug}`]);
-    }
-  }
-  for (const [legacyDir, targetPath] of redirects) {
-    const outDir = path.join(DIST_DIR, legacyDir);
-    fs.mkdirSync(outDir, { recursive: true });
-    fs.writeFileSync(path.join(outDir, 'index.html'), buildRedirectHtml(targetPath), 'utf8');
-  }
-  return redirects.length;
-}
-
 function main() {
   const episodes = loadEpisodes();
   const latestDate = formatIsoDate(episodes[0]?.publishedAt);
@@ -291,10 +251,9 @@ function main() {
   fs.writeFileSync(path.join(DIST_DIR, 'feed.xml'), buildFeedXml(episodes, latestDate), 'utf8');
   fs.writeFileSync(path.join(DIST_DIR, 'llms.txt'), buildLlmsTxt(episodes), 'utf8');
   fs.writeFileSync(path.join(DIST_DIR, 'llms-full.txt'), buildLlmsFullTxt(episodes), 'utf8');
-  const redirectCount = emitLegacyRedirects(episodes);
 
   console.log(
-    `Generated syndication artifacts in dist/ (${episodes.length} episodes, ${redirectCount} legacy redirects): sitemap.xml, feed.xml, llms.txt, llms-full.txt.`
+    `Generated syndication artifacts in dist/ (${episodes.length} episodes): sitemap.xml, feed.xml, llms.txt, llms-full.txt.`
   );
 }
 

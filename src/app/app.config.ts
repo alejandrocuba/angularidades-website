@@ -4,7 +4,11 @@ import {
   LOCALE_ID,
   provideBrowserGlobalErrorListeners
 } from '@angular/core';
-import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+import {
+  provideClientHydration,
+  withEventReplay,
+  withI18nSupport
+} from '@angular/platform-browser';
 import { provideFileRouter } from '@analogjs/router';
 import { provideI18n } from '@analogjs/router/i18n';
 import { injectLocale } from '@analogjs/router/tokens';
@@ -41,6 +45,6 @@ export const appConfig: ApplicationConfig = {
       provide: LOCALE_ID,
       useFactory: () => injectLocale() ?? 'es'
     },
-    provideClientHydration(withEventReplay())
+    provideClientHydration(withEventReplay(), withI18nSupport())
   ]
 };
