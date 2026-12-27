@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.5.2...v1.6.0) (2026-12-27)
+
+
+### Features
+
+* **cms:** add Spanish-only Pages CMS integration and remove i18n ([#41](https://github.com/alejandrocuba/angularidades-website/issues/41)) ([97cd37e](https://github.com/alejandrocuba/angularidades-website/commit/97cd37efe378028ac3600d514335b225473267f0))
+
 ## [1.5.2](https://github.com/alejandrocuba/angularidades-website/compare/v1.5.1...v1.5.2) (2026-12-27)
 
 
