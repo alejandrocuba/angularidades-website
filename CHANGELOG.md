@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.6.0...v1.7.0) (2026-12-27)
+
+
+### Features
+
+* **routes:** localize route URLs to /patrocinio, /acerca, and /episodios/:slug ([#43](https://github.com/alejandrocuba/angularidades-website/issues/43)) ([f10fa97](https://github.com/alejandrocuba/angularidades-website/commit/f10fa97362c44722fba48a064185406cae728e1f))
+
 ## [1.6.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.5.2...v1.6.0) (2026-12-27)
 
 
