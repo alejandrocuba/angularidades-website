@@ -22,7 +22,7 @@ import {
   TOPIC_FILTERS
 } from '../../data/episodes';
 import { PODCAST_LINKS } from '../../data/podcast-meta';
-import { LanguageStore } from '../../i18n/language';
+import { injectAppLocale, localePath } from '../../i18n/locale-routes';
 import { SeoHeadService } from '../../layout/seo-head';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 import { WorldGlobe } from '../globe/world-globe';
@@ -42,13 +42,16 @@ import { EpisodeList } from './episode-list';
           <div class="platform-actions-container relative z-10 text-center lg:text-start">
             <h1
               class="mx-auto my-0 max-w-[16ch] text-4xl font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl lg:mx-0 lg:text-[3.25rem]"
+              i18n="@@archiveHeroTitle"
             >
-              {{ lang.t().archive.heroTitle }}
+              Un podcast sobre Angular en español.
             </h1>
             <p
               class="mx-auto mt-5 mb-0 max-w-[46ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-[1.125rem] lg:mx-0"
+              i18n="@@archiveHeroSubtitle"
             >
-              {{ lang.t().archive.heroSubtitle }}
+              Conversaciones con Google Developer Experts, ingenieros frontend, arquitectos de
+              software y otras voces de la comunidad en torno al framework.
             </p>
             <ul
               class="platform-actions mt-5 mb-0 list-none justify-center p-0 lg:justify-start"
@@ -62,7 +65,7 @@ import { EpisodeList } from './episode-list';
                   class="btn-primary whitespace-nowrap"
                 >
                   <app-icon name="youtube" [size]="16" />
-                  <span>{{ lang.t().detail.watchOnYoutube }}</span>
+                  <span i18n="@@detailWatchOnYoutube">Ver en YouTube</span>
                   <app-icon name="arrow-up-right" [size]="16" />
                 </a>
               </li>
@@ -109,8 +112,8 @@ import { EpisodeList } from './episode-list';
         <div class="obsidian-panel flex max-h-[90dvh] flex-col overflow-hidden">
           <div class="shrink-0 border-b border-[var(--border-hairline)] p-4 sm:p-6">
             <search class="block">
-              <label for="episode-search-input" class="sr-only">
-                {{ lang.t().archive.searchLabel }}
+              <label for="episode-search-input" class="sr-only" i18n="@@archiveSearchLabel">
+                Buscar episodios, invitados o países
               </label>
               <div class="relative flex items-center">
                 <span
@@ -123,7 +126,8 @@ import { EpisodeList } from './episode-list';
                   type="search"
                   [value]="query()"
                   (input)="onSearchInput($event)"
-                  [placeholder]="lang.t().archive.searchPlaceholder"
+                  i18n-placeholder="@@archiveSearchPlaceholder"
+                  placeholder="Buscar por tema, invitado o país..."
                   autocomplete="off"
                   class="min-h-12 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-code)] py-2.5 ps-11 pe-11 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-150 focus:border-[var(--brand-orange)] focus:outline-none"
                 />
@@ -131,7 +135,8 @@ import { EpisodeList } from './episode-list';
                   <button
                     type="button"
                     (click)="clearSearch()"
-                    [attr.aria-label]="lang.t().archive.clearSearch"
+                    i18n-aria-label="@@archiveClearSearch"
+                    aria-label="Limpiar búsqueda"
                     class="absolute inset-y-0 end-0 my-auto me-0.5 inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-pure)] cursor-pointer"
                   >
                     <app-icon name="close" [size]="16" />
@@ -148,9 +153,8 @@ import { EpisodeList } from './episode-list';
                   <button
                     type="button"
                     (click)="scrollChips('left')"
-                    [attr.aria-label]="
-                      lang.locale() === 'es' ? 'Ver filtros anteriores' : 'Scroll filters left'
-                    "
+                    i18n-aria-label="@@archiveScrollFiltersLeft"
+                    aria-label="Ver filtros anteriores"
                     class="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--ink-pure)] transition-colors duration-150 hover:border-[var(--brand-orange-hover)] hover:bg-[var(--brand-orange-hover)] hover:text-[var(--ink-on-brand)] focus-visible:border-[var(--brand-orange-hover)] focus-visible:bg-[var(--brand-orange-hover)] focus-visible:text-[var(--ink-on-brand)] sm:h-9 sm:w-9 cursor-pointer"
                   >
                     <app-icon name="arrow-left" [size]="16" />
@@ -162,13 +166,15 @@ import { EpisodeList } from './episode-list';
                 #chipRail
                 class="chip-rail flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto scroll-smooth"
                 role="group"
-                [attr.aria-label]="lang.t().archive.topicsLabel"
+                i18n-aria-label="@@archiveTopicsLabel"
+                aria-label="Filtrar por tema"
               >
                 <span
                   class="me-1 shrink-0 text-sm font-medium text-[var(--ink-muted)]"
                   aria-hidden="true"
+                  i18n="@@archiveFilterLabel"
                 >
-                  {{ lang.locale() === 'es' ? 'Filtrar:' : 'Filter:' }}
+                  Filtrar:
                 </span>
 
                 @for (topic of topics; track topic.id) {
@@ -189,7 +195,7 @@ import { EpisodeList } from './episode-list';
                     [class.hover:bg-[var(--surface-hover)]]="selectedTopic() !== topic.id"
                     [class.hover:text-[var(--ink-pure)]]="selectedTopic() !== topic.id"
                   >
-                    {{ lang.locale() === 'en' ? topic.labelEn : topic.labelEs }}
+                    {{ locale === 'en' ? topic.labelEn : topic.labelEs }}
                   </button>
                 }
               </div>
@@ -201,9 +207,8 @@ import { EpisodeList } from './episode-list';
                   <button
                     type="button"
                     (click)="scrollChips('right')"
-                    [attr.aria-label]="
-                      lang.locale() === 'es' ? 'Ver más filtros' : 'Scroll filters right'
-                    "
+                    i18n-aria-label="@@archiveScrollFiltersRight"
+                    aria-label="Ver más filtros"
                     class="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--ink-pure)] transition-colors duration-150 hover:border-[var(--brand-orange-hover)] hover:bg-[var(--brand-orange-hover)] hover:text-[var(--ink-on-brand)] focus-visible:border-[var(--brand-orange-hover)] focus-visible:bg-[var(--brand-orange-hover)] focus-visible:text-[var(--ink-on-brand)] sm:h-9 sm:w-9 cursor-pointer"
                   >
                     <app-icon name="arrow-right" [size]="16" />
@@ -214,13 +219,14 @@ import { EpisodeList } from './episode-list';
 
             @if (locationFilter(); as loc) {
               <div class="mt-3 flex items-center gap-2">
-                <span class="text-sm text-[var(--ink-muted)]">
-                  {{ lang.t().archive.locationFilterPrefix }}
+                <span class="text-sm text-[var(--ink-muted)]" i18n="@@archiveLocationFilterPrefix">
+                  Ubicación:
                 </span>
                 <button
                   type="button"
                   (click)="clearLocationFilter()"
-                  [attr.aria-label]="lang.t().archive.clearLocationFilter"
+                  i18n-aria-label="@@archiveClearLocationFilter"
+                  aria-label="Quitar filtro de ubicación"
                   class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--brand-orange)] px-3.5 py-1 text-sm font-semibold text-[var(--ink-on-brand)] sm:min-h-9 cursor-pointer"
                 >
                   <span>{{ loc }}</span>
@@ -250,7 +256,7 @@ export class ArchiveView {
   private readonly router = inject(Router);
   private readonly episodesRepo = inject(EpisodesRepository);
   private readonly seoHead = inject(SeoHeadService);
-  protected readonly lang = inject(LanguageStore);
+  protected readonly locale = injectAppLocale();
   protected readonly links = PODCAST_LINKS;
 
   protected readonly topics = TOPIC_FILTERS;
@@ -268,15 +274,13 @@ export class ArchiveView {
 
   constructor() {
     effect(() => {
-      const locale = this.lang.locale();
-      const meta = this.lang.t().meta;
       this.seoHead.setJsonLd({
         '@context': 'https://schema.org',
         '@type': 'PodcastSeries',
-        name: meta.siteName,
-        description: meta.homeDescription,
-        inLanguage: locale,
-        url: `https://angularidades.com${this.lang.routeFor('home')}`,
+        name: 'Angularidades',
+        description: $localize`:@@metaHomeDescription:Podcast con invitados hispanohablantes compartiendo aprendizajes para desarrolladores Angular. Busca episodios por tema, invitado o país.`,
+        inLanguage: this.locale,
+        url: `https://angularidades.com${localePath('/', this.locale)}`,
         webFeed: 'https://angularidades.com/feed.xml',
         sameAs: [
           PODCAST_LINKS.youtube,
@@ -366,7 +370,7 @@ export class ArchiveView {
     if (this.selectedTopic() === topicId) {
       this.setQuery('');
     } else {
-      const label = this.lang.locale() === 'en' ? topic.labelEn : topic.labelEs;
+      const label = this.locale === 'en' ? topic.labelEn : topic.labelEs;
       this.setQuery(label);
     }
     this.focusSearch();

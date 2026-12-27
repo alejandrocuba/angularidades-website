@@ -13,7 +13,6 @@ import {
 } from '@angular/core';
 import { email, form, FormField, required, submit } from '@angular/forms/signals';
 import { PODCAST_LINKS } from '../../data/podcast-meta';
-import { LanguageStore } from '../../i18n/language';
 import { BrandIcon } from '../icons/brand-icons';
 
 const CONTACT_ENDPOINT = '/api/contact';
@@ -99,15 +98,18 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
           aria-live="polite"
           class="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5"
         >
-          <p class="m-0 text-base font-bold text-[var(--ink-pure)]">
-            {{ lang.t().sponsorship.form.successTitle }}
+          <p class="m-0 text-base font-bold text-[var(--ink-pure)]" i18n="@@formSuccessTitle">
+            Mensaje enviado
           </p>
-          <p class="mt-1.5 mb-0 text-base leading-[1.6] text-[var(--ink-secondary)]">
-            {{ lang.t().sponsorship.form.successBody }}
+          <p
+            class="mt-1.5 mb-0 text-base leading-[1.6] text-[var(--ink-secondary)]"
+            i18n="@@formSuccessBody"
+          >
+            Gracias por escribirnos. Recibimos tu mensaje y te responderemos lo antes posible.
           </p>
           @if (!hasEndpoint) {
-            <a [href]="mailtoHref()" class="btn-secondary mt-4">
-              {{ lang.t().sponsorship.form.mailtoAction }}
+            <a [href]="mailtoHref()" class="btn-secondary mt-4" i18n="@@formMailtoAction">
+              Abrir correo con mi solicitud
             </a>
           }
         </div>
@@ -131,14 +133,16 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
             <label
               [for]="fieldsetId() + '-name'"
               class="text-sm font-medium text-[var(--ink-primary)]"
+              i18n="@@formNameLabel"
             >
-              {{ lang.t().sponsorship.form.nameLabel }}
+              Nombre
             </label>
             <input
               [id]="fieldsetId() + '-name'"
               type="text"
               [formField]="contactForm.name"
-              [placeholder]="lang.t().sponsorship.form.namePlaceholder"
+              i18n-placeholder="@@formNamePlaceholder"
+              placeholder="Nombre o empresa"
               class="min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-code)] px-3.5 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-150 focus:border-[var(--brand-orange)] focus:outline-none"
             />
             @if (contactForm.name().touched() && contactForm.name().errors().length) {
@@ -152,14 +156,16 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
             <label
               [for]="fieldsetId() + '-email'"
               class="text-sm font-medium text-[var(--ink-primary)]"
+              i18n="@@formEmailLabel"
             >
-              {{ lang.t().sponsorship.form.emailLabel }}
+              Correo electrónico
             </label>
             <input
               [id]="fieldsetId() + '-email'"
               type="email"
               [formField]="contactForm.email"
-              [placeholder]="lang.t().sponsorship.form.emailPlaceholder"
+              i18n-placeholder="@@formEmailPlaceholder"
+              placeholder="nombre@dominio.com"
               class="min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-code)] px-3.5 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-150 focus:border-[var(--brand-orange)] focus:outline-none"
             />
             @if (contactForm.email().touched() && contactForm.email().errors().length) {
@@ -173,14 +179,15 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
             <label
               [for]="fieldsetId() + '-message'"
               class="text-sm font-medium text-[var(--ink-primary)]"
+              i18n="@@formMessageLabel"
             >
-              {{ lang.t().sponsorship.form.messageLabel }}
+              Mensaje
             </label>
             <textarea
               [id]="fieldsetId() + '-message'"
               rows="4"
               [formField]="contactForm.message"
-              [placeholder]="messagePlaceholder() || lang.t().sponsorship.form.messagePlaceholder"
+              [placeholder]="messagePlaceholder() || defaultMessagePlaceholder()"
               class="min-h-32 resize-y rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-code)] p-3.5 text-base leading-relaxed text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-150 focus:border-[var(--brand-orange)] focus:outline-none"
             ></textarea>
             @if (contactForm.message().touched() && contactForm.message().errors().length) {
@@ -197,20 +204,23 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
           @if (submitError(); as errorKind) {
             <p role="alert" class="m-0 text-sm text-[var(--brand-orange)] sm:col-span-2">
               @if (errorKind === 'turnstile') {
-                {{ lang.t().sponsorship.form.turnstileError }}
+                <ng-container i18n="@@formTurnstileError"
+                  >Por favor, completa la verificación antes de enviar.</ng-container
+                >
               } @else {
-                {{ lang.t().sponsorship.form.errorBodyStart
-                }}<a
+                <ng-container i18n="@@formErrorBodyStart"
+                  >No se pudo enviar la solicitud. Intenta de nuevo o </ng-container
+                ><a
                   [href]="linkedinUrl"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="indicator-action inline-flex items-center gap-0.5 whitespace-nowrap align-baseline"
-                  ><span>{{ lang.t().sponsorship.form.errorBodyLinkLabel }}</span
+                  ><span i18n="@@formErrorBodyLinkLabel">escríbenos por LinkedIn</span
                   ><app-icon
                     name="arrow-up-right"
                     [size]="13"
                     class="shrink-0 text-[var(--ink-muted)]" /></a
-                >{{ lang.t().sponsorship.form.errorBodyEnd }}
+                ><ng-container i18n="@@formErrorBodyEnd">.</ng-container>
               }
             </p>
           }
@@ -227,11 +237,7 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
                 [size]="16"
                 [class.motion-safe:animate-spin]="isSubmitting()"
               />
-              <span>{{
-                isSubmitting()
-                  ? lang.t().sponsorship.form.sendingLabel
-                  : lang.t().sponsorship.form.submitLabel
-              }}</span>
+              <span>{{ submitButtonLabel }}</span>
             </button>
           </div>
         </form>
@@ -241,7 +247,6 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
 })
 export class ContactForm {
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly lang = inject(LanguageStore);
 
   readonly fieldsetId = input<string>('contact-form');
   readonly topic = input<'sponsorship' | 'general'>('general');
@@ -262,6 +267,17 @@ export class ContactForm {
   protected readonly submitted = signal(false);
   protected readonly isSubmitting = signal(false);
   protected readonly submitError = signal<'turnstile' | 'network' | null>(null);
+
+  protected readonly defaultMessagePlaceholder = computed(
+    () =>
+      $localize`:@@formMessagePlaceholder:Cuéntame sobre tu producto, fechas estimadas y objetivos.`
+  );
+
+  protected get submitButtonLabel(): string {
+    return this.isSubmitting()
+      ? $localize`:@@formSendingLabel:Enviando...`
+      : $localize`:@@formSubmitLabel:Enviar`;
+  }
 
   protected readonly contactModel = signal({
     name: '',
@@ -332,8 +348,8 @@ export class ContactForm {
 
   protected errorMessage(kind: string): string {
     return kind === 'email'
-      ? this.lang.t().sponsorship.form.emailError
-      : this.lang.t().sponsorship.form.requiredError;
+      ? $localize`:@@formEmailError:Introduce un correo electrónico válido.`
+      : $localize`:@@formRequiredError:Este campo es obligatorio.`;
   }
 
   protected onSubmit(): void {

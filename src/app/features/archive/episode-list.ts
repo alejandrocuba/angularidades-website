@@ -16,7 +16,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { Episode } from '../../data/episode.model';
 import { buildYoutubeThumbnailUrl, formatEpisodeTitle } from '../../data/episodes';
-import { LanguageStore } from '../../i18n/language';
+import { injectAppLocale, localePath } from '../../i18n/locale-routes';
 import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
 import {
   EpisodeTransitionSource,
@@ -39,9 +39,16 @@ const LOAD_MORE_STEP = 8;
     >
       @if (episodes().length === 0) {
         <div class="flex flex-col items-center justify-center gap-3 px-4 py-12 text-center">
-          <p class="m-0 text-sm text-[var(--ink-secondary)]">{{ lang.t().archive.noResults }}</p>
-          <button type="button" (click)="resetFilters.emit()" class="btn-primary">
-            {{ lang.t().archive.resetFilters }}
+          <p class="m-0 text-sm text-[var(--ink-secondary)]" i18n="@@archiveNoResults">
+            No se encontraron episodios con ese criterio.
+          </p>
+          <button
+            type="button"
+            (click)="resetFilters.emit()"
+            class="btn-primary"
+            i18n="@@archiveResetFilters"
+          >
+            Restablecer filtros
           </button>
         </div>
       } @else {
@@ -57,7 +64,7 @@ const LOAD_MORE_STEP = 8;
                   >
                     @if (ep.publishedAt) {
                       <time [attr.datetime]="ep.publishedAt">
-                        {{ ep.publishedAt | episodeDate: lang.locale() }}
+                        {{ ep.publishedAt | episodeDate: locale }}
                       </time>
                     }
                     @if (showLocations() && ep.locations.length > 0) {
@@ -92,7 +99,7 @@ const LOAD_MORE_STEP = 8;
                     class="m-0 text-xl font-extrabold leading-snug tracking-[-0.02em] sm:text-2xl"
                   >
                     <a
-                      [routerLink]="lang.routeFor('episode', ep.slug)"
+                      [routerLink]="episodeRoute(ep.slug)"
                       (click)="onEpisodeClick(ep.slug)"
                       class="text-[var(--ink-pure)] no-underline transition-colors duration-150 after:absolute after:inset-0 after:content-[''] hover:text-[var(--brand-orange-hover)]"
                     >
@@ -164,8 +171,9 @@ const LOAD_MORE_STEP = 8;
               type="button"
               (click)="loadMore()"
               class="inline-flex min-h-11 items-center rounded-xl border border-[var(--border-subtle)] bg-black/30 px-5 py-2 text-sm font-semibold text-[var(--accent-gold)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer"
+              i18n="@@archiveLoadMore"
             >
-              {{ lang.t().archive.loadMore }}
+              Ver más
             </button>
           </div>
         }
@@ -175,7 +183,7 @@ const LOAD_MORE_STEP = 8;
 })
 export class EpisodeList {
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly lang = inject(LanguageStore);
+  protected readonly locale = injectAppLocale();
   protected readonly episodeTransition = inject(EpisodeTransitionState);
 
   readonly episodes = input.required<Episode[]>();
@@ -257,15 +265,18 @@ export class EpisodeList {
     this.canScrollDown.set(this.hasMore() || maxScroll - el.scrollTop > 12);
   }
 
+  protected episodeRoute(slug: string): string {
+    return localePath(`/episodes/${slug}`, this.locale);
+  }
+
   protected guestsLabel(count: number): string {
-    if (this.lang.locale() === 'es') {
-      return count === 1 ? 'Invitado:' : 'Invitados:';
-    }
-    return count === 1 ? 'Guest:' : 'Guests:';
+    return count === 1
+      ? $localize`:@@archiveGuestSingular:Invitado:`
+      : $localize`:@@archiveGuestPlural:Invitados:`;
   }
 
   protected displayTitle(ep: Episode): string {
-    const raw = this.lang.locale() === 'en' && ep.titleEn ? ep.titleEn : ep.title;
+    const raw = this.locale === 'en' && ep.titleEn ? ep.titleEn : ep.title;
     return formatEpisodeTitle(raw);
   }
 

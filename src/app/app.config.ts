@@ -1,11 +1,19 @@
-import { ApplicationConfig, inject, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  ApplicationConfig,
+  inject,
+  LOCALE_ID,
+  provideBrowserGlobalErrorListeners
+} from '@angular/core';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideFileRouter } from '@analogjs/router';
+import { provideI18n } from '@analogjs/router/i18n';
+import { injectLocale } from '@analogjs/router/tokens';
 import {
   withComponentInputBinding,
   withInMemoryScrolling,
   withViewTransitions
 } from '@angular/router';
+import loadTranslations from '../i18n';
 import { EpisodeTransitionState } from './ui/view-transition/episode-transition';
 
 export const appConfig: ApplicationConfig = {
@@ -28,6 +36,11 @@ export const appConfig: ApplicationConfig = {
         }
       })
     ),
+    provideI18n({ loader: loadTranslations }),
+    {
+      provide: LOCALE_ID,
+      useFactory: () => injectLocale() ?? 'es'
+    },
     provideClientHydration(withEventReplay())
   ]
 };

@@ -1,20 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouteMeta } from '@analogjs/router';
 import { ArchiveView } from '../features/archive/archive-view';
-import { TRANSLATIONS_ES } from '../i18n/translations.es';
 
-import { buildStaticRouteMeta } from '../layout/seo-head';
-
-export const routeMeta: RouteMeta = buildStaticRouteMeta(
-  TRANSLATIONS_ES.meta.homeTitle,
-  TRANSLATIONS_ES.meta.homeDescription,
-  '/'
-);
+export { routeMeta } from './[locale]/index.page';
 
 @Component({
-  selector: 'app-es-home-page',
+  selector: 'app-root-home-page',
   imports: [ArchiveView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<app-archive-view />`
 })
-export default class EsHomePage {}
+export default class RootHomePage {}
