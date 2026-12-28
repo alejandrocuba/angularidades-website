@@ -1,7 +1,7 @@
 heroTitle: Un podcast sobre Angular en español.
 heroSubtitle: >-
   Conversaciones con Google Developer Experts, ingenieros frontend, arquitectos de software y otras
-  voces de la comunidad en torno al framework.
+  voces de la comunidad.
 topicFilters:
   - id: upgrades
     label: Actualizaciones
