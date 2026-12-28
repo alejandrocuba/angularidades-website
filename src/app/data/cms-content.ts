@@ -144,10 +144,7 @@ function normalizeAbout(raw: unknown): AboutContent {
     origin: {
       title: asString(origin['title']),
       p1: asString(origin['p1']),
-      p2: asString(origin['p2']),
-      storyImage: asString(origin['storyImage']),
-      storyImageAlt: asString(origin['storyImageAlt']),
-      storyImageCaption: asString(origin['storyImageCaption'])
+      p2: asString(origin['p2'])
     },
     today: {
       title: asString(today['title']),
