@@ -13,7 +13,7 @@
   - `src/app/ui/`: Reusable presentation primitives.
   - `src/app/layout/`: Shell, header, and SEO helpers.
   - `src/app/data/`: Contracts (`.model.ts`), selectors, and catalog metadata.
-  - `src/content/episodes.yaml`: YouTube-synced episode database (`sync-episodes.yml`) — non-editable in CMS.
+  - `src/content/episodes.yaml`: YouTube-synced episode database (`sync-episodes.yml`) with manual metadata preserved and editable via Pages CMS (`.pages.yml`).
   - `src/content/pages/`: Spanish editorial copy (`home.yaml`, `sponsorship.yaml`, `about.yaml`) managed via Pages CMS (`.pages.yml`).
   - `src/styles/`: Single CSS source of truth (see [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md)).
 

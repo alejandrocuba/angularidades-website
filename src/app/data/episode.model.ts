@@ -21,8 +21,6 @@ export interface Episode {
   guests: string[];
   locations: EpisodeLocation[];
   description: string;
-  titleEn?: string;
-  summaryEn?: string;
 }
 
 export interface EpisodesCatalog {

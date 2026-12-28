@@ -59,7 +59,7 @@ jobs:
 
             - Synced latest numbered episodes into `src/content/episodes.yaml`.
             - Validated static prerender and syndication generation (`feed.xml`, `sitemap.xml`, `llms.txt`, `llms-full.txt`).
-            - Preserved manual edits to `recordedAt`, `guests`, `locations`, `spotifyUrl`, `titleEn`, and `summaryEn`.
+            - Preserved manual edits to `recordedAt`, `guests`, `locations`, and `spotifyUrl`.
           labels: |
             content
             automated pr

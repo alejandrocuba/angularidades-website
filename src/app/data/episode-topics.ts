@@ -39,10 +39,10 @@ export function matchesEpisodeTopic(
   normalize: (value: string) => string
 ): boolean {
   if (topic.pattern) {
-    const titleText = normalize([ep.title, ep.titleEn ?? ''].join(' '));
+    const titleText = normalize(ep.title);
     return topic.pattern.test(titleText);
   }
-  const text = normalize([ep.title, ep.titleEn ?? '', ep.description].join(' '));
+  const text = normalize([ep.title, ep.description].join(' '));
   return topic.terms.some((term) => {
     if (term.length <= 3) {
       return new RegExp(`\\b${escapeRegExp(term)}\\b`, 'i').test(text);

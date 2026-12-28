@@ -225,12 +225,21 @@ async function main() {
         spotifyUrl: existing.spotifyUrl ?? '',
         guests,
         locations,
-        description,
-        ...(existing.titleEn ? { titleEn: existing.titleEn } : {}),
-        ...(existing.summaryEn ? { summaryEn: existing.summaryEn } : {})
+        description
       };
     }
   );
+
+  const syncedVideoIds = new Set(episodes.map((ep) => ep.videoId));
+  const syncedNumbers = new Set(episodes.map((ep) => ep.number));
+  let retainedCount = 0;
+
+  for (const [videoId, existing] of existingByVideoId) {
+    if (syncedVideoIds.has(videoId)) continue;
+    if (typeof existing.number === 'number' && syncedNumbers.has(existing.number)) continue;
+    episodes.push(existing);
+    retainedCount++;
+  }
 
   episodes.sort((a, b) => b.number - a.number);
 
@@ -238,13 +247,16 @@ async function main() {
   const header = [
     '# Angularidades Podcast Episode Catalog',
     '# Auto-synced from YouTube via `pnpm run sync:episodes`.',
-    '# Manual edits to `recordedAt`, `guests`, `locations`, `spotifyUrl`, `titleEn`, and `summaryEn` are preserved.',
+    '# Manual edits to `recordedAt`, `guests`, `locations`, and `spotifyUrl` are preserved.',
+    '# Existing episodes missing from the YouTube playlist are retained instead of dropped.',
     ''
   ].join('\n');
 
   const yamlBody = stringifyYaml({ episodes }, { lineWidth: 100 });
   fs.writeFileSync(OUTPUT_PATH, `${header}${yamlBody}`, 'utf8');
-  console.log(`Synced ${episodes.length} episodes to src/content/episodes.yaml.`);
+  console.log(
+    `Synced ${episodes.length} episodes (${retainedCount} retained from existing catalog) to src/content/episodes.yaml.`
+  );
 }
 
 main();
