@@ -29,6 +29,9 @@ jobs:
       - name: Lint
         run: pnpm run lint
 
+      - name: Typecheck Angular templates
+        run: pnpm run typecheck
+
       - name: Format check
         run: pnpm run format:check
 
@@ -37,6 +40,9 @@ jobs:
 
       - name: Build static site and syndication
         run: pnpm run build
+
+      - name: Verify prerendered routes and 404.html
+        run: pnpm run verify:routes
 
       - name: Check bundle budgets
         run: pnpm run budget
