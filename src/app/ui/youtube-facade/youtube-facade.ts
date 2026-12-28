@@ -47,7 +47,9 @@ const THUMBNAIL_CASCADE: readonly ThumbnailVariant[] = ['maxresdefault', 'sddefa
               width="1280"
               height="720"
               fetchpriority="high"
-              class="h-full w-full object-cover"
+              class="h-full w-full object-cover transition-opacity duration-200"
+              [class.opacity-0]="!isThumbReady()"
+              [class.opacity-100]="isThumbReady()"
             />
           }
           <span class="youtube-facade-play" aria-hidden="true">
@@ -76,6 +78,10 @@ export class YoutubeFacade {
     source: this.videoId,
     computation: () => 0
   });
+  protected readonly isThumbReady = linkedSignal({
+    source: this.videoId,
+    computation: () => false
+  });
   private readonly startSeconds = linkedSignal<string, number | null>({
     source: this.videoId,
     computation: () => null
@@ -102,7 +108,10 @@ export class YoutubeFacade {
   constructor() {
     afterNextRender(() => {
       const img = this.thumbImg()?.nativeElement;
-      if (img?.complete && img.naturalWidth <= 120) {
+      if (!img?.complete) return;
+      if (img.naturalWidth > 120) {
+        this.isThumbReady.set(true);
+      } else {
         this.advanceThumbnail();
       }
     });
@@ -134,12 +143,21 @@ export class YoutubeFacade {
 
   protected onThumbnailLoad(event: Event): void {
     const img = event.target as HTMLImageElement | null;
-    if (img && img.naturalWidth <= 120) {
+    if (!img) return;
+    if (img.naturalWidth <= 120 && this.variantIndex() < THUMBNAIL_CASCADE.length - 1) {
+      this.isThumbReady.set(false);
       this.advanceThumbnail();
+      return;
     }
+    this.isThumbReady.set(true);
   }
 
   protected advanceThumbnail(): void {
+    if (this.variantIndex() >= THUMBNAIL_CASCADE.length - 1) {
+      this.isThumbReady.set(true);
+      return;
+    }
+    this.isThumbReady.set(false);
     this.variantIndex.update((i) => Math.min(i + 1, THUMBNAIL_CASCADE.length - 1));
   }
 }
