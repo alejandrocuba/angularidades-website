@@ -15,8 +15,7 @@ import { GlobeClusterCard } from './globe-cluster-card';
 import {
   buildExpandedGeometry,
   buildStaticGlobeGroups,
-  COMPACT_GROUP_ANGLE_DEG,
-  DEFAULT_GROUP_ANGLE_DEG,
+  computeGroupAngleDeg,
   formatClusterLabel,
   GlobeGroup,
   projectGlobeGroups
@@ -97,6 +96,7 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
                   1
                 </span>
                 <span
+                  aria-hidden="true"
                   class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2 py-1 text-xs font-medium leading-none text-[var(--ink-pure)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
                 >
                   {{ group.label }}
@@ -130,6 +130,7 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
                 </span>
                 @if (expandedGroupKey() !== group.key) {
                   <span
+                    aria-hidden="true"
                     class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2 py-1 text-xs font-medium leading-none text-[var(--ink-pure)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
                   >
                     {{ group.label }}
@@ -157,6 +158,7 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
                 class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] bg-[var(--brand-orange)] shadow-lg"
               ></span>
               <span
+                aria-hidden="true"
                 class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2 py-1 text-xs font-medium leading-none text-[var(--ink-pure)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
               >
                 {{ clusterLabel(v.cluster) }}
@@ -185,7 +187,7 @@ export class WorldGlobe {
   protected readonly selectedCluster = signal<GlobeLocationCluster | null>(null);
   protected readonly expandedGroupKey = signal<string | null>(null);
   protected readonly isReady = signal(false);
-  private readonly isCompactStage = signal(false);
+  private readonly stageWidth = signal(320);
 
   private stageSize = 320;
   private palette?: GlobePalette;
@@ -198,10 +200,7 @@ export class WorldGlobe {
   });
 
   private readonly staticGroups = computed(() =>
-    buildStaticGlobeGroups(
-      this.clusters(),
-      this.isCompactStage() ? COMPACT_GROUP_ANGLE_DEG : DEFAULT_GROUP_ANGLE_DEG
-    )
+    buildStaticGlobeGroups(this.clusters(), computeGroupAngleDeg(this.stageWidth()))
   );
 
   protected readonly globeGroups = computed<GlobeGroup[]>(() =>
@@ -296,7 +295,7 @@ export class WorldGlobe {
   private setupCanvas(): void {
     const rect = this.stageRef().nativeElement.getBoundingClientRect();
     this.stageSize = Math.max(220, Math.round(rect.width || 320));
-    this.isCompactStage.set(this.stageSize < 520);
+    this.stageWidth.set(this.stageSize);
     const canvas = this.canvasRef().nativeElement;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = this.stageSize * dpr;

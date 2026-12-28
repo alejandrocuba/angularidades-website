@@ -30,10 +30,23 @@ export interface ExpandedGeometry {
 }
 
 const DEG_TO_RAD = Math.PI / 180;
+const GLOBE_RADIUS_PCT = 40.5;
+const MIN_TOUCH_TARGET_PX = 44;
 export const DEFAULT_GROUP_ANGLE_DEG = 8.5;
 export const COMPACT_GROUP_ANGLE_DEG = 18;
 const FADE_START_Z = 0.04;
 const FADE_END_Z = 0.28;
+
+/**
+ * Computes the minimum spherical angle (in degrees) needed to keep adjacent pin
+ * touch targets separated by at least 44px on the rendered globe diameter.
+ */
+export function computeGroupAngleDeg(stageSize: number): number {
+  const safeSize = Math.max(220, stageSize);
+  const radiusPx = safeSize * (GLOBE_RADIUS_PCT / 100);
+  const rawDeg = Math.asin(Math.min(1, MIN_TOUCH_TARGET_PX / radiusPx)) / DEG_TO_RAD;
+  return Math.max(DEFAULT_GROUP_ANGLE_DEG, Math.min(COMPACT_GROUP_ANGLE_DEG, rawDeg));
+}
 
 function angularDistanceDeg(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const phi1 = lat1 * DEG_TO_RAD;
@@ -83,8 +96,14 @@ export function buildStaticGlobeGroups(
   groupAngleDeg = DEFAULT_GROUP_ANGLE_DEG
 ): StaticGlobeGroup[] {
   const sorted = [...clusters].sort((a, b) => a.key.localeCompare(b.key));
-  const groups: { sumX: number; sumY: number; sumZ: number; members: GlobeLocationCluster[] }[] =
-    [];
+  const groups: {
+    anchorLat: number;
+    anchorLng: number;
+    sumX: number;
+    sumY: number;
+    sumZ: number;
+    members: GlobeLocationCluster[];
+  }[] = [];
 
   for (const cluster of sorted) {
     const [vx, vy, vz] = toUnitVector(cluster.lat, cluster.lng);
@@ -92,6 +111,7 @@ export function buildStaticGlobeGroups(
     for (const g of groups) {
       const centroid = vectorToLatLng(g.sumX, g.sumY, g.sumZ);
       if (
+        angularDistanceDeg(cluster.lat, cluster.lng, g.anchorLat, g.anchorLng) < groupAngleDeg &&
         angularDistanceDeg(cluster.lat, cluster.lng, centroid.lat, centroid.lng) < groupAngleDeg
       ) {
         target = g;
@@ -106,11 +126,34 @@ export function buildStaticGlobeGroups(
       target.members.push(cluster);
     } else {
       groups.push({
+        anchorLat: cluster.lat,
+        anchorLng: cluster.lng,
         sumX: vx,
         sumY: vy,
         sumZ: vz,
         members: [cluster]
       });
+    }
+  }
+
+  // Merge any pair of final group centroids that ended up closer than groupAngleDeg
+  // so touch targets never overlap near the globe horizon (WCAG 2.5.8 target-size).
+  let merged = true;
+  while (merged) {
+    merged = false;
+    for (let i = 0; i < groups.length && !merged; i++) {
+      for (let j = i + 1; j < groups.length && !merged; j++) {
+        const ci = vectorToLatLng(groups[i].sumX, groups[i].sumY, groups[i].sumZ);
+        const cj = vectorToLatLng(groups[j].sumX, groups[j].sumY, groups[j].sumZ);
+        if (angularDistanceDeg(ci.lat, ci.lng, cj.lat, cj.lng) < groupAngleDeg) {
+          groups[i].sumX += groups[j].sumX;
+          groups[i].sumY += groups[j].sumY;
+          groups[i].sumZ += groups[j].sumZ;
+          groups[i].members.push(...groups[j].members);
+          groups.splice(j, 1);
+          merged = true;
+        }
+      }
     }
   }
 
@@ -134,7 +177,7 @@ export function projectGlobeGroups(
 ): GlobeGroup[] {
   const visible: GlobeGroup[] = [];
   for (const group of staticGroups) {
-    const p = projectSphericalPoint(group.lat, group.lng, rotLat, rotLng, 40.5, 50, 50);
+    const p = projectSphericalPoint(group.lat, group.lng, rotLat, rotLng, GLOBE_RADIUS_PCT, 50, 50);
     if (p.z <= FADE_START_Z) continue;
     const t = Math.min(1, Math.max(0, (p.z - FADE_START_Z) / (FADE_END_Z - FADE_START_Z)));
     const smooth = t * t * (3 - 2 * t);

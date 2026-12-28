@@ -321,4 +321,70 @@ test.describe('Critical user journeys', () => {
       expect(popoverNav).toEqual({ inList: 0, inPopover: 1, inDetail: 0 });
     }
   });
+
+  test('keeps globe clusters distributed with 44px touch targets and supports expansion', async ({
+    page
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+
+    for (const viewport of [
+      { width: 1280, height: 800, minPins: 4, maxSingleCount: 12 },
+      { width: 390, height: 844, minPins: 2, maxSingleCount: 22 }
+    ]) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.goto('/', { waitUntil: 'networkidle' });
+
+      const pinButtons = page.locator('app-world-globe button');
+      await expect(pinButtons.first()).toBeVisible();
+
+      const count = await pinButtons.count();
+      expect(count, `Expected distributed pins at ${viewport.width}px`).toBeGreaterThanOrEqual(
+        viewport.minPins
+      );
+
+      for (let i = 0; i < count; i++) {
+        const btn = pinButtons.nth(i);
+        const box = await btn.boundingBox();
+        expect(box, `Pin ${i} bounding box at ${viewport.width}px`).not.toBeNull();
+        expect(box!.width).toBeGreaterThanOrEqual(44);
+        expect(box!.height).toBeGreaterThanOrEqual(44);
+
+        const text = (await btn.innerText()).trim();
+        if (/^\d+$/.test(text)) {
+          expect(Number(text)).toBeLessThanOrEqual(viewport.maxSingleCount);
+        }
+      }
+    }
+
+    const expandable = page.locator('app-world-globe button[aria-expanded]').first();
+    await expandable.click();
+    await expect(expandable).toHaveAttribute('aria-expanded', 'true');
+    const vertex = page.locator('app-world-globe button.globe-vertex').first();
+    await expect(vertex).toBeVisible();
+    await vertex.click();
+    await expect(page.locator('#location-popover')).toBeVisible();
+  });
+
+  test('renders in-person venue details and footer GitHub repository link', async ({ page }) => {
+    await page.goto('/episodios/71', { waitUntil: 'networkidle' });
+    await expect(page.locator('article header')).toContainText(
+      'Cambridge, Maryland, Estados Unidos'
+    );
+    await expect(page.locator('article header')).toContainText('en ng-conf 2025');
+    await expect(page.locator('article')).toContainText('durante ng-conf 2025');
+
+    await page.goto('/episodios/79', { waitUntil: 'networkidle' });
+    await expect(page.locator('article header')).toContainText('Las Vegas, Nevada, Estados Unidos');
+    await expect(page.locator('article header')).toContainText('en Google Cloud Next 2026');
+    await expect(page.locator('article')).toContainText('durante Google Cloud Next 2026');
+
+    const repoLink = page.locator('footer a[aria-label="Repositorio en GitHub"]');
+    await expect(repoLink).toBeVisible();
+    await expect(repoLink).toHaveAttribute(
+      'href',
+      'https://github.com/alejandrocuba/angularidades-website'
+    );
+    await expect(repoLink).toHaveAttribute('target', '_blank');
+    await expect(repoLink).toHaveAttribute('rel', 'noopener noreferrer');
+  });
 });

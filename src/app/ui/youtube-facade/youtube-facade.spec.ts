@@ -52,4 +52,23 @@ describe('YoutubeFacade', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('iframe')).toBeNull();
   });
+
+  it('keeps thumbnail hidden until a valid image (>120px wide) loads', () => {
+    const fixture = TestBed.createComponent(TestHostComponent);
+    fixture.detectChanges();
+
+    const img = fixture.nativeElement.querySelector('img') as HTMLImageElement;
+    expect(img.classList.contains('opacity-0')).toBe(true);
+
+    Object.defineProperty(img, 'naturalWidth', { configurable: true, value: 120 });
+    img.dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+    expect(img.src).toContain('sddefault.jpg');
+    expect(img.classList.contains('opacity-0')).toBe(true);
+
+    Object.defineProperty(img, 'naturalWidth', { configurable: true, value: 640 });
+    img.dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+    expect(img.classList.contains('opacity-100')).toBe(true);
+  });
 });
