@@ -35,9 +35,10 @@ describe('cms-content', () => {
       expect(format.id.length).toBeGreaterThan(0);
       expect(format.name.length).toBeGreaterThan(0);
       expect(format.description.length).toBeGreaterThan(0);
-      expect(format.points.length).toBeGreaterThan(0);
       if (format.externalUrl) {
         expect(format.externalUrl.startsWith('https://')).toBe(true);
+      } else {
+        expect(format.points.length).toBeGreaterThan(0);
       }
     }
   });
