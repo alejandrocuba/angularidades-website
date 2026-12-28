@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.10.0...v1.11.0) (2026-12-28)
+
+
+### Features
+
+* **cms:** expose episodes catalog in Pages CMS and retain unlisted episodes ([#59](https://github.com/alejandrocuba/angularidades-website/issues/59)) ([d4870b3](https://github.com/alejandrocuba/angularidades-website/commit/d4870b31a6145cf2e9ee5708b207cc1720963565))
+
 ## [1.10.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.9.0...v1.10.0) (2026-12-28)
 
 
