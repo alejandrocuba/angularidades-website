@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.11.0...v1.11.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **globe,youtube:** distribute globe clusters and prevent thumbnail flicker ([#58](https://github.com/alejandrocuba/angularidades-website/issues/58)) ([c4bed9e](https://github.com/alejandrocuba/angularidades-website/commit/c4bed9e9a1a6c8e8cd4dcbee35bca113e0ccdcd7))
+
 ## [1.11.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.10.0...v1.11.0) (2026-12-28)
 
 
