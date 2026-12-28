@@ -202,7 +202,7 @@ export class ContactForm {
   protected readonly submitError = signal<'turnstile' | 'network' | null>(null);
 
   protected readonly defaultMessagePlaceholder = computed(
-    () => 'Cuéntame sobre tu producto, fechas estimadas y objetivos.'
+    () => 'Cuéntanos sobre tu producto, fecha estimada y objetivos.'
   );
 
   protected get submitButtonLabel(): string {

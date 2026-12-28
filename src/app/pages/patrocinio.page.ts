@@ -41,20 +41,22 @@ export const routeMeta = buildStaticRouteMeta(
           <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
             {{ format.description }}
           </p>
-          <ul
-            class="mt-4 mb-0 list-none space-y-2 p-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg"
-            role="list"
-          >
-            @for (point of format.points; track point) {
-              <li class="flex items-start gap-2.5">
-                <span
-                  class="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-orange)]"
-                  aria-hidden="true"
-                ></span>
-                <span>{{ point }}</span>
-              </li>
-            }
-          </ul>
+          @if (format.points.length > 0) {
+            <ul
+              class="mt-4 mb-0 list-none space-y-2 p-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg"
+              role="list"
+            >
+              @for (point of format.points; track point) {
+                <li class="flex items-start gap-2.5">
+                  <span
+                    class="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-orange)]"
+                    aria-hidden="true"
+                  ></span>
+                  <span>{{ point }}</span>
+                </li>
+              }
+            </ul>
+          }
           <div class="mt-6">
             <a
               [href]="format.externalUrl"

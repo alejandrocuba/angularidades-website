@@ -8,13 +8,11 @@ formats:
   - id: community-support
     name: Apoya al podcast
     description: >-
-      Para quienes disfrutan este programa y este espacio y quieren contribuir
-      al proyecto con el aporte que prefieran.
+      Si deseas contribuir al proyecto, puedes dar un apoyo directo para la
+      producción y edición de cada episodio.
     externalUrl: https://buymeacoffee.com/20CedGT
     ctaLabel: Buy Me a Coffee
-    points:
-      - Aporte único o recurrente, sin trámites ni presupuestos
-      - Ayuda directa a la producción y edición de cada episodio
+    points: []
   - id: banner-mid-roll
     name: Banner y mid-roll
     description: >-
