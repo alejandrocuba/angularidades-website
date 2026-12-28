@@ -15,13 +15,14 @@ export interface SponsorshipFormatContent {
   name: string;
   description: string;
   points: readonly string[];
+  externalUrl?: string;
+  ctaLabel?: string;
 }
 
 export interface SponsorshipContent {
   title: string;
   subtitle: string;
   formatsTitle: string;
-  formatsHint: string;
   formTitlePrefix: string;
   formats: readonly SponsorshipFormatContent[];
 }
