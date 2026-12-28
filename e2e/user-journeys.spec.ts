@@ -194,15 +194,60 @@ test.describe('Critical user journeys', () => {
     expect(detailOverflow).toBe(false);
   });
 
-  test('renders not-found episode fallback and links back to archive', async ({ page }) => {
+  test('renders not-found episode fallback with noindex and links back to archive', async ({
+    page
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.text().includes('NG04002')) errors.push(msg.text());
+    });
+
     await page.goto('/episodios/99999', { waitUntil: 'networkidle' });
 
     const heading = page.locator('main h1');
     await expect(heading).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
 
     const backLink = page.locator('main a[href="/"]');
     await expect(backLink).toBeVisible();
     await backLink.click();
     await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://angularidades.com/'
+    );
+    expect(errors).toEqual([]);
+  });
+
+  test('renders Spanish 404 page on legacy /en and unknown paths without NG04002', async ({
+    page
+  }) => {
+    for (const path of ['/en', '/en/episodes/1', '/no-such-route']) {
+      const errors: string[] = [];
+      const onPageError = (err: Error) => errors.push(err.message);
+      const onConsole = (msg: { text: () => string }) => {
+        if (msg.text().includes('NG04002')) errors.push(msg.text());
+      };
+      page.on('pageerror', onPageError);
+      page.on('console', onConsole);
+
+      await page.goto(path, { waitUntil: 'networkidle' });
+
+      await expect(page.locator('main h1')).toHaveText('Página no encontrada');
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+      await expect(
+        page.locator('main a[href="https://www.youtube.com/@angularidades"]')
+      ).toBeVisible();
+      await expect(page.locator('main a[href*="open.spotify.com"]')).toBeVisible();
+      await expect(page.locator('main a[href*="podcasts.apple.com"]')).toBeVisible();
+      await expect(page.locator('main a[href="/"]')).toBeVisible();
+      expect(errors, `Unexpected runtime errors on ${path}`).toEqual([]);
+
+      page.off('pageerror', onPageError);
+      page.off('console', onConsole);
+    }
   });
 });

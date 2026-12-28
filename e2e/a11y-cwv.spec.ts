@@ -54,13 +54,18 @@ async function assertRouteHealth(
   path: string,
   expectedLang: 'es' | 'en'
 ): Promise<void> {
-  const hydrationErrors: string[] = [];
+  const runtimeErrors: string[] = [];
   const onConsole = (msg: { type: () => string; text: () => string }) => {
-    if (msg.text().includes('NG0500')) {
-      hydrationErrors.push(msg.text());
+    const text = msg.text();
+    if (text.includes('NG0500') || text.includes('NG04002')) {
+      runtimeErrors.push(text);
     }
   };
+  const onPageError = (error: Error) => {
+    runtimeErrors.push(error.message);
+  };
   page.on('console', onConsole);
+  page.on('pageerror', onPageError);
 
   await attachCwvObserver(page);
   await page.goto(path, { waitUntil: 'networkidle' });
@@ -102,8 +107,9 @@ async function assertRouteHealth(
     expect(metrics.lcp).toBeLessThan(2500);
   }
 
-  expect(hydrationErrors).toEqual([]);
+  expect(runtimeErrors).toEqual([]);
   page.off('console', onConsole);
+  page.off('pageerror', onPageError);
 }
 
 test.describe('Accessibility, Core Web Vitals & SEO/LLMO smoke', () => {
