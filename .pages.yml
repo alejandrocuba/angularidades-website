@@ -285,8 +285,7 @@ content:
     label: Episodios
     description: >-
       Catálogo de episodios sincronizado desde YouTube (`sync-episodes.yml`). Los cambios manuales
-      en `recordedAt`, `guests`, `locations`, `spotifyUrl`, `titleEn` y `summaryEn` se preservan en
-      cada sincronización.
+      en `recordedAt`, `guests`, `locations` y `spotifyUrl` se preservan en cada sincronización.
     type: file
     path: src/content/episodes.yaml
     fields:
@@ -375,10 +374,4 @@ content:
                 list: true
           - name: description
             label: Descripción / Notas del episodio
-            type: text
-          - name: titleEn
-            label: Título en inglés (opcional)
-            type: string
-          - name: summaryEn
-            label: Resumen en inglés (opcional)
             type: text

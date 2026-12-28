@@ -18,7 +18,6 @@ const FIXTURE_EPISODES: Episode[] = [
     slug: '03',
     videoId: 'dQw4w9WgXcQ',
     title: 'Señales en Angular',
-    titleEn: 'Signals in Angular',
     publishedAt: '2025-02-01',
     youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     spotifyUrl: '',

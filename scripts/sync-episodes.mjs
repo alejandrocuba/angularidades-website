@@ -225,9 +225,7 @@ async function main() {
         spotifyUrl: existing.spotifyUrl ?? '',
         guests,
         locations,
-        description,
-        ...(existing.titleEn ? { titleEn: existing.titleEn } : {}),
-        ...(existing.summaryEn ? { summaryEn: existing.summaryEn } : {})
+        description
       };
     }
   );
@@ -249,7 +247,7 @@ async function main() {
   const header = [
     '# Angularidades Podcast Episode Catalog',
     '# Auto-synced from YouTube via `pnpm run sync:episodes`.',
-    '# Manual edits to `recordedAt`, `guests`, `locations`, `spotifyUrl`, `titleEn`, and `summaryEn` are preserved.',
+    '# Manual edits to `recordedAt`, `guests`, `locations`, and `spotifyUrl` are preserved.',
     '# Existing episodes missing from the YouTube playlist are retained instead of dropped.',
     ''
   ].join('\n');

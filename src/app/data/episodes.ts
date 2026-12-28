@@ -134,7 +134,6 @@ export function filterEpisodes(
         `#${ep.number}`,
         ep.slug,
         ep.title,
-        ep.titleEn ?? '',
         ep.description,
         ...ep.guests,
         ...ep.locations.flatMap((l) => [l.country, l.city ?? ''])
