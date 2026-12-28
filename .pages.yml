@@ -133,21 +133,6 @@ content:
             label: Párrafo 2
             type: text
             required: true
-          - name: storyImage
-            label: Imagen de historia (opcional)
-            description: >-
-              Déjalo vacío para mantener la imagen optimizada por defecto (Arturia KeyLab).
-            type: image
-            options:
-              media: about-images
-          - name: storyImageAlt
-            label: Texto alternativo de la imagen
-            type: string
-            required: true
-          - name: storyImageCaption
-            label: Pie de foto
-            type: text
-            required: true
       - name: today
         label: El proyecto hoy en día
         type: object

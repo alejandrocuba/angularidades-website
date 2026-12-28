@@ -1,28 +1,22 @@
 title: Acerca de Angularidades
 subtitle: >-
-  Un podcast que conecta las voces alrededor del framework de Angular en la
+  Un proyecto que conecta voces alrededor del framework de Angular en la
   comunidad hispanohablante.
 origin:
-  title: Cómo empezó todo
+  title: Cómo empezó el podcast
   p1: >-
     A inicios de 2023, mientras ejercía como coorganizador del [Angular
-    Community Meetup](https://www.meetup.com/angularcommunity/), Alejandro Cuba
-    Ruiz preparó un crucigrama titulado "Angularidades" como actividad de
-    respaldo para sus eventos.
+    Community Meetup](https://www.meetup.com/angularcommunity/), Alejandro
+    preparó un crucigrama titulado "Angularidades" como actividad de respaldo
+    para sus eventos.
   p2: >-
     A finales de julio de ese mismo año se decidió dar vida a ese nombre como
     podcast para abrir un espacio que faltaba en la comunidad hispanohablante de
     Angular. En agosto comenzaron a salir al aire los cinco primeros episodios,
     con el apoyo de los demás organizadores del Angular Community Meetup que
     aceptaron sumarse como primeros invitados.
-  storyImageAlt: >-
-    Teclado MIDI blanco usado para componer la música de intro y outro de
-    Angularidades en GarageBand
-  storyImageCaption: >-
-    Arturia KeyLab Essential 88 con el que Alejandro compuso la música original
-    del intro y outro del podcast en GarageBand.
 today:
-  title: El proyecto hoy en día
+  title: Angularidades hoy en día
   p3: >-
     Desde entonces, el proyecto ha reunido a decenas de referentes del
     ecosistema Angular desde múltiples lugares del mundo. Algunos episodios
@@ -87,13 +81,12 @@ cli:
     La herramienta de línea de comandos que impulsa la planificación,
     postproducción y publicación de cada episodio de Angularidades.
   workflowBody: >-
-    Todo comienza antes de grabar, generando el guion técnico en
-    0_planner/script.md a partir del perfil del invitado. Una vez terminada la
-    entrevista, los subtítulos se dividen, se ajustan con vocabulario específico
-    de Angular y se validan al 100%. Finalmente, un solo comando sincroniza los
-    metadatos y la transcripción definitiva en español directamente con YouTube
-    Data API v3.
-  githubButtonLabel: Ver en GitHub
+    Antes de grabar, ayuda a generar un guion técnico a partir del tema del
+    episodio y del perfil del invitado. Una vez terminada la entrevista,
+    organiza y ajusta los subtítulos con vocabulario específico de Angular para
+    que queden listos y validados. Al final, con un solo comando se publican los
+    metadatos y la transcripción en español directamente en YouTube.
+  githubButtonLabel: Ver Angularidades CLI en GitHub
   commandsTitle: Comandos principales
   commands:
     - cmd: angularidades scaffold <episode>
@@ -118,7 +111,8 @@ host:
   website: https://alejandrocuba.com
   websiteLabel: alejandrocuba.com
   bio: >-
-    Host de Angularidades, ingeniero principal frontend y Google Developer
-    Expert. Vive en Miami Beach y está especializado en arquitectura web moderna
-    y optimización de rendimiento web.
-  imageAlt: Retrato de Alejandro Cuba Ruiz al aire libre
+    Hola, soy Alejandro, creador y host de Angularidades, ingeniero frontend y
+    Google Developer Expert. Desde 2023 impulso este espacio para conectar a la
+    comunidad con personas talentosas que comparten su conocimiento sobre
+    Angular y arquitectura web moderna.
+  imageAlt: Retrato de Alejandro Cuba Ruiz, creador y host de Angularidades, al aire libre

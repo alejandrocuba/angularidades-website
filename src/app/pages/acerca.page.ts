@@ -19,14 +19,12 @@ export const routeMeta = buildStaticRouteMeta(
   providers: [
     {
       provide: IMAGE_LOADER,
-      useValue: (config: ImageLoaderConfig) => {
-        const defaultWidth = config.src === 'alejandro-cuba' ? 480 : 768;
-        return `/assets/about/${config.src}-${config.width ?? defaultWidth}w.webp`;
-      }
+      useValue: (config: ImageLoaderConfig) =>
+        `/assets/about/${config.src}-${config.width ?? 480}w.webp`
     }
   ],
   template: `
-    <article class="mx-auto flex w-full max-w-3xl flex-col gap-16 py-8 sm:gap-20 sm:py-12">
+    <article class="mx-auto flex w-full max-w-3xl flex-col gap-12 py-8 sm:gap-16 sm:py-12">
       <!-- Editorial Article Opening (Static on Load, Left-Aligned) -->
       <header>
         <h1
@@ -35,12 +33,81 @@ export const routeMeta = buildStaticRouteMeta(
           {{ content.title }}
         </h1>
 
-        <p class="mt-3 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+        <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
           {{ content.subtitle }}
         </p>
+      </header>
 
+      <!-- Behind the Mic Intro Card (Host Portrait & First-Person Bio) -->
+      <section aria-labelledby="about-host-heading" class="obsidian-panel p-6 sm:p-7">
         <h2
-          class="mt-10 mb-4 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
+          id="about-host-heading"
+          class="m-0 text-xl font-bold tracking-tight text-[var(--ink-pure)] sm:text-2xl"
+        >
+          {{ content.host.title }}
+        </h2>
+        <div
+          class="mt-4 grid grid-cols-1 items-start gap-4 sm:grid-cols-[minmax(0,1fr)_9.5rem] sm:gap-x-6 sm:gap-y-3"
+        >
+          <p
+            class="m-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:col-start-1 sm:row-start-1 sm:text-lg"
+          >
+            {{ content.host.bio }}
+          </p>
+
+          <figure class="m-0 sm:col-start-2 sm:row-span-2 sm:row-start-1">
+            @if (content.host.image) {
+              <img
+                [src]="content.host.image"
+                [alt]="content.host.imageAlt"
+                width="480"
+                height="360"
+                class="aspect-square w-32 rounded-xl border border-[var(--border-subtle)] object-cover object-top sm:w-full"
+              />
+            } @else {
+              <img
+                ngSrc="alejandro-cuba"
+                ngSrcset="240w, 480w"
+                sizes="(min-width: 640px) 152px, 128px"
+                [alt]="content.host.imageAlt"
+                width="480"
+                height="360"
+                priority
+                class="aspect-square w-32 rounded-xl border border-[var(--border-subtle)] object-cover object-top sm:w-full"
+              />
+            }
+          </figure>
+
+          <div class="sm:col-start-1 sm:row-start-2">
+            <a
+              [href]="content.host.website"
+              target="_blank"
+              rel="noopener noreferrer"
+              [attr.aria-label]="
+                content.host.websiteLabel +
+                ' — sitio web de ' +
+                content.host.name +
+                ' (abre en una nueva pestaña)'
+              "
+              class="indicator-action inline-flex items-center gap-1 text-base sm:text-lg"
+            >
+              <span>{{ content.host.websiteLabel }}</span>
+              <app-icon
+                name="arrow-up-right"
+                [size]="14"
+                aria-hidden="true"
+                class="shrink-0 text-[var(--ink-muted)]"
+              />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Origin Story -->
+      <section aria-labelledby="about-origin-heading">
+        <h2
+          id="about-origin-heading"
+          class="m-0 mb-4 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
         >
           {{ content.origin.title }}
         </h2>
@@ -72,35 +139,13 @@ export const routeMeta = buildStaticRouteMeta(
         <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
           {{ content.origin.p2 }}
         </p>
+      </section>
 
-        <figure class="mx-0 mt-10 mb-0">
-          @if (content.origin.storyImage) {
-            <img
-              [src]="content.origin.storyImage"
-              [alt]="content.origin.storyImageAlt"
-              loading="lazy"
-              width="768"
-              height="576"
-              class="aspect-[16/9] w-full rounded-2xl border border-[var(--border-subtle)] object-cover"
-            />
-          } @else {
-            <img
-              ngSrc="garageband-keyboard"
-              ngSrcset="480w, 768w, 1024w"
-              sizes="(min-width: 768px) 768px, 100vw"
-              [alt]="content.origin.storyImageAlt"
-              width="768"
-              height="576"
-              class="aspect-[16/9] w-full rounded-2xl border border-[var(--border-subtle)] object-cover"
-            />
-          }
-          <figcaption class="mt-3 text-sm text-[var(--ink-muted)]">
-            {{ content.origin.storyImageCaption }}
-          </figcaption>
-        </figure>
-
+      <!-- Angularidades Today -->
+      <section aria-labelledby="about-today-heading">
         <h2
-          class="mt-12 mb-4 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
+          id="about-today-heading"
+          class="m-0 mb-4 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
         >
           {{ content.today.title }}
         </h2>
@@ -182,11 +227,14 @@ export const routeMeta = buildStaticRouteMeta(
             />
           </div>
         }
-      </header>
+      </section>
 
       <!-- Behind the Scenes (Obsidian Spec List) -->
-      <section class="reveal-on-scroll">
-        <h2 class="m-0 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl">
+      <section aria-labelledby="about-production-heading" class="reveal-on-scroll">
+        <h2
+          id="about-production-heading"
+          class="m-0 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
+        >
           {{ content.production.title }}
         </h2>
         <p class="mt-2.5 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
@@ -225,8 +273,15 @@ export const routeMeta = buildStaticRouteMeta(
       </section>
 
       <!-- Angularidades CLI Section -->
-      <section id="angularidades-cli" class="reveal-on-scroll">
-        <h2 class="m-0 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl">
+      <section
+        id="angularidades-cli"
+        aria-labelledby="about-cli-heading"
+        class="reveal-on-scroll pb-4"
+      >
+        <h2
+          id="about-cli-heading"
+          class="m-0 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
+        >
           {{ content.cli.title }}
         </h2>
         <p class="mt-3 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
@@ -236,19 +291,8 @@ export const routeMeta = buildStaticRouteMeta(
           {{ content.cli.workflowBody }}
         </p>
 
-        <div class="mt-6">
-          <a [href]="links.cliRepo" target="_blank" rel="noopener noreferrer" class="btn-primary">
-            <app-icon name="github" [size]="17" />
-            <span>{{ content.cli.githubButtonLabel }}</span>
-            <app-icon name="arrow-up-right" [size]="16" />
-          </a>
-        </div>
-
-        <h3 class="mt-10 mb-4 text-xl font-bold tracking-[-0.015em] text-[var(--ink-pure)]">
-          {{ content.cli.commandsTitle }}
-        </h3>
         <ul
-          class="obsidian-panel m-0 list-none divide-y divide-[var(--border-hairline)] overflow-hidden p-0"
+          class="obsidian-panel mt-6 mb-0 list-none divide-y divide-[var(--border-hairline)] overflow-hidden p-0"
           role="list"
         >
           @for (item of content.cli.commands; track item.cmd) {
@@ -278,59 +322,13 @@ export const routeMeta = buildStaticRouteMeta(
             </li>
           }
         </ul>
-      </section>
 
-      <!-- Behind the Mic (Host Portrait & Narrative Bio) -->
-      <section class="reveal-on-scroll pb-4">
-        <h2 class="m-0 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl">
-          {{ content.host.title }}
-        </h2>
-
-        <div
-          class="mt-8 grid grid-cols-1 items-start gap-8 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-10"
-        >
-          <figure class="m-0">
-            @if (content.host.image) {
-              <img
-                [src]="content.host.image"
-                [alt]="content.host.imageAlt"
-                loading="lazy"
-                width="480"
-                height="360"
-                class="aspect-square w-44 rounded-2xl border border-[var(--border-subtle)] object-cover object-top sm:w-full"
-              />
-            } @else {
-              <img
-                ngSrc="alejandro-cuba"
-                ngSrcset="240w, 480w"
-                sizes="(min-width: 640px) 192px, 176px"
-                [alt]="content.host.imageAlt"
-                width="480"
-                height="360"
-                class="aspect-square w-44 rounded-2xl border border-[var(--border-subtle)] object-cover object-top sm:w-full"
-              />
-            }
-          </figure>
-
-          <div>
-            <h3 class="m-0 text-xl font-bold tracking-tight text-[var(--ink-pure)] sm:text-2xl">
-              {{ content.host.name }}
-            </h3>
-            <p class="mt-3 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
-              {{ content.host.bio }}
-            </p>
-            <div class="mt-4">
-              <a
-                [href]="content.host.website"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="indicator-action inline-flex min-h-11 items-center gap-1.5 text-base sm:text-lg"
-              >
-                <span>{{ content.host.websiteLabel }}</span>
-                <app-icon name="arrow-up-right" [size]="16" class="text-[var(--ink-muted)]" />
-              </a>
-            </div>
-          </div>
+        <div class="mt-6">
+          <a [href]="links.cliRepo" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+            <app-icon name="github" [size]="17" />
+            <span>{{ content.cli.githubButtonLabel }}</span>
+            <app-icon name="arrow-up-right" [size]="16" />
+          </a>
         </div>
       </section>
     </article>

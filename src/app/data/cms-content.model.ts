@@ -43,9 +43,6 @@ export interface AboutOriginContent {
   title: string;
   p1: string;
   p2: string;
-  storyImage: string;
-  storyImageAlt: string;
-  storyImageCaption: string;
 }
 
 export interface AboutTodayContent {
