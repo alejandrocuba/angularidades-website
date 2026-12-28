@@ -4,6 +4,7 @@ import { SPONSORSHIP_CONTENT } from '../data/cms-content';
 import { PODCAST_LINKS } from '../data/podcast-meta';
 import { buildStaticRouteMeta } from '../layout/seo-head';
 import { ContactForm } from '../ui/contact-form/contact-form';
+import { BrandIcon } from '../ui/icons/brand-icons';
 
 export const routeMeta = buildStaticRouteMeta(
   'Patrocinio | Angularidades Podcast',
@@ -13,7 +14,7 @@ export const routeMeta = buildStaticRouteMeta(
 
 @Component({
   selector: 'app-sponsorship-page',
-  imports: [FormField, ContactForm],
+  imports: [FormField, ContactForm, BrandIcon],
   template: `
     <div class="mx-auto flex w-full max-w-5xl flex-col gap-12 py-8 sm:gap-16 sm:py-12">
       <!-- Partner Brief Header (Static on Load, Left-Aligned) -->
@@ -28,25 +29,63 @@ export const routeMeta = buildStaticRouteMeta(
         </p>
       </header>
 
+      <!-- Editorial Community Support Section (Outside Tabular Grid) -->
+      @for (format of externalFormats; track format.id) {
+        <section [attr.aria-labelledby]="format.id + '-heading'" class="max-w-3xl">
+          <h2
+            [id]="format.id + '-heading'"
+            class="m-0 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
+          >
+            {{ format.name }}
+          </h2>
+          <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
+            {{ format.description }}
+          </p>
+          <ul
+            class="mt-4 mb-0 list-none space-y-2 p-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg"
+            role="list"
+          >
+            @for (point of format.points; track point) {
+              <li class="flex items-start gap-2.5">
+                <span
+                  class="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-orange)]"
+                  aria-hidden="true"
+                ></span>
+                <span>{{ point }}</span>
+              </li>
+            }
+          </ul>
+          <div class="mt-6">
+            <a
+              [href]="format.externalUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary"
+            >
+              <app-icon name="buymeacoffee" [size]="17" />
+              <span>{{ format.ctaLabel || 'Buy Me a Coffee' }}</span>
+              <app-icon name="arrow-up-right" [size]="16" />
+            </a>
+          </div>
+        </section>
+      }
+
       <!-- Sponsorship Format Selection + Reusable Contact Form -->
       <section aria-labelledby="sponsorship-formats-heading" class="reveal-on-scroll pb-4">
         <h2
           id="sponsorship-formats-heading"
-          class="m-0 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
+          class="m-0 mb-6 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
         >
           {{ content.formatsTitle }}
         </h2>
-        <p class="mt-2 mb-6 text-base text-[var(--ink-secondary)]">
-          {{ content.formatsHint }}
-        </p>
 
         <div
           id="sponsorship-formats"
           role="radiogroup"
           aria-labelledby="sponsorship-formats-heading"
-          class="obsidian-panel scroll-mt-20 grid grid-cols-1 divide-y divide-[var(--border-hairline)] overflow-hidden md:grid-cols-3 md:divide-x md:divide-y-0"
+          class="obsidian-panel scroll-mt-20 grid grid-cols-1 divide-y divide-[var(--border-hairline)] overflow-hidden md:grid-cols-2 md:divide-x md:divide-y-0"
         >
-          @for (format of content.formats; track format.id) {
+          @for (format of inquiryFormats; track format.id) {
             <label
               class="group flex h-full w-full cursor-pointer flex-col gap-4 p-6 transition-colors duration-150 hover:bg-[var(--surface-hover)] has-[:focus-visible]:bg-[var(--surface-hover)] sm:p-7"
               [class.bg-[var(--surface-hover)]]="formatModel().format === format.name"
@@ -77,17 +116,17 @@ export const routeMeta = buildStaticRouteMeta(
               </div>
 
               <div class="flex flex-1 flex-col">
-                <p class="m-0 text-base leading-[1.6] text-[var(--ink-secondary)]">
+                <p class="m-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
                   {{ format.description }}
                 </p>
                 <ul
-                  class="mt-4 mb-0 list-none space-y-2 p-0 text-base text-[var(--ink-secondary)]"
+                  class="mt-4 mb-0 list-none space-y-2 p-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg"
                   role="list"
                 >
                   @for (point of format.points; track point) {
                     <li class="flex items-start gap-2.5">
                       <span
-                        class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-orange)]"
+                        class="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-orange)]"
                         aria-hidden="true"
                       ></span>
                       <span>{{ point }}</span>
@@ -118,6 +157,12 @@ export default class SponsorshipPage {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly sponsorshipEmail = PODCAST_LINKS.sponsorshipEmail;
   protected readonly content = SPONSORSHIP_CONTENT;
+  protected readonly externalFormats = SPONSORSHIP_CONTENT.formats.filter((format) =>
+    Boolean(format.externalUrl)
+  );
+  protected readonly inquiryFormats = SPONSORSHIP_CONTENT.formats.filter(
+    (format) => !format.externalUrl
+  );
   private pendingRafId: number | null = null;
 
   protected readonly formatModel = signal({ format: '' });

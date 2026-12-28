@@ -63,10 +63,6 @@ content:
         label: Título de sección de formatos
         type: string
         required: true
-      - name: formatsHint
-        label: Texto de ayuda sobre formatos
-        type: string
-        required: true
       - name: formTitlePrefix
         label: Prefijo del título del formulario
         description: Se combina automáticamente con el nombre del formato seleccionado.
@@ -92,6 +88,15 @@ content:
             label: Descripción
             type: text
             required: true
+          - name: externalUrl
+            label: Enlace externo (opcional)
+            description: >-
+              Si se define (https://...), esta opción se muestra como sección independiente con un
+              botón externo.
+            type: string
+          - name: ctaLabel
+            label: Texto del botón externo (opcional)
+            type: string
           - name: points
             label: Puntos destacados
             type: string

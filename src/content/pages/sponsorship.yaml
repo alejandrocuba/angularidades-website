@@ -1,36 +1,35 @@
 title: Patrocina Angularidades
 subtitle: >-
-  Conecta con desarrolladores web, arquitectos frontend y líderes técnicos
-  hispanohablantes en América, Europa y Asia que construyen productos y toman
-  decisiones técnicas sobre el framework de Angular.
-formatsTitle: Formatos de sponsorship
-formatsHint: Selecciona una opción para abrir el formulario de contacto correspondiente.
+  Colabora con este espacio y lleva tu marca a una audiencia de desarrolladores
+  web, arquitectos frontend y líderes de ingeniería hispanohablantes.
+formatsTitle: Formatos promocionales
 formTitlePrefix: Solicitud de patrocinio para
 formats:
-  - id: in-episode-banner
-    name: Banner en episodio
+  - id: community-support
+    name: Apoya al podcast
     description: >-
-      Tu marca visible en momentos clave del episodio mediante un banner
-      integrado en pantalla.
+      Para quienes disfrutan este programa y este espacio y quieren contribuir
+      al proyecto con el aporte que prefieran.
+    externalUrl: https://buymeacoffee.com/20CedGT
+    ctaLabel: Buy Me a Coffee
     points:
-      - Banner en puntos relevantes del episodio en YouTube
-      - Enlace destacado en la descripción y en la ficha del episodio
-      - Ideal para productos dev, eventos y lanzamientos
-  - id: mid-roll-feature
-    name: Bloque mid-roll
+      - Aporte único o recurrente, sin trámites ni presupuestos
+      - Ayuda directa a la producción y edición de cada episodio
+  - id: banner-mid-roll
+    name: Banner y mid-roll
     description: >-
-      Espacio editorial de 60 a 90 segundos en el punto de mayor retención para
-      explicar el caso de uso real de tu producto.
+      Para productos, lanzamientos y plataformas que buscan presencia visual y
+      contexto en el podcast.
     points:
-      - Integración contextual con la temática técnica
-      - Mención en ficha web, YouTube, Spotify y Apple Podcasts
-      - Código de seguimiento / UTM dedicado
+      - Banner integrado en puntos clave en el episodio
+      - Espacio editorial de 60 a 90 segundos en mayor retención
+      - Mención en LinkedIn, YouTube, Spotify y otras plataformas de podcast
   - id: dedicated-episode
     name: Episodio dedicado
     description: >-
-      Un episodio técnico profundo junto a tu equipo de ingeniería explorando
-      arquitectura, tooling o casos reales.
+      Ideal para equipos de ingeniería o productos con historias de arquitectura,
+      tooling o producción.
     points:
-      - Entrevista técnica sin tono publicitario artificial
-      - Clips y difusión orgánica en comunidad Angular
-      - Presencia permanente en el archivo de angularidades.com
+      - Episodio completo con entrevista técnica sin tono publicitario
+      - Difusión orgánica en la comunidad de Angular
+      - Incluye toda la exposición del formato promocional de banner y mid-roll

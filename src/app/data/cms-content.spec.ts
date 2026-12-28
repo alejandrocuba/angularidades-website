@@ -28,7 +28,6 @@ describe('cms-content', () => {
     expect(SPONSORSHIP_CONTENT.title.length).toBeGreaterThan(0);
     expect(SPONSORSHIP_CONTENT.subtitle.length).toBeGreaterThan(0);
     expect(SPONSORSHIP_CONTENT.formatsTitle.length).toBeGreaterThan(0);
-    expect(SPONSORSHIP_CONTENT.formatsHint.length).toBeGreaterThan(0);
     expect(SPONSORSHIP_CONTENT.formTitlePrefix.length).toBeGreaterThan(0);
     expect(SPONSORSHIP_CONTENT.formats.length).toBeGreaterThan(0);
 
@@ -37,6 +36,9 @@ describe('cms-content', () => {
       expect(format.name.length).toBeGreaterThan(0);
       expect(format.description.length).toBeGreaterThan(0);
       expect(format.points.length).toBeGreaterThan(0);
+      if (format.externalUrl) {
+        expect(format.externalUrl.startsWith('https://')).toBe(true);
+      }
     }
   });
 

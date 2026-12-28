@@ -57,11 +57,15 @@ function normalizeFormats(raw: unknown): SponsorshipFormatContent[] {
       const rec = item as Record<string, unknown>;
       const name = asString(rec['name']);
       if (!name) return null;
+      const externalUrl = safeHttpsUrl(rec['externalUrl']);
+      const ctaLabel = asString(rec['ctaLabel']);
       return {
         id: asString(rec['id']) || `format-${idx + 1}`,
         name,
         description: asString(rec['description']),
-        points: asStringList(rec['points'])
+        points: asStringList(rec['points']),
+        ...(externalUrl ? { externalUrl } : {}),
+        ...(ctaLabel ? { ctaLabel } : {})
       };
     })
     .filter((item): item is SponsorshipFormatContent => item !== null);
@@ -73,7 +77,6 @@ function normalizeSponsorship(raw: unknown): SponsorshipContent {
     title: asString(rec['title']),
     subtitle: asString(rec['subtitle']),
     formatsTitle: asString(rec['formatsTitle']),
-    formatsHint: asString(rec['formatsHint']),
     formTitlePrefix: asString(rec['formTitlePrefix']),
     formats: normalizeFormats(rec['formats'])
   };
