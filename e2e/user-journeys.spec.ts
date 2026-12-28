@@ -251,4 +251,74 @@ test.describe('Critical user journeys', () => {
       page.off('console', onConsole);
     }
   });
+
+  test('triggers thumbnail View Transition from list and popover without reversing on back', async ({
+    page
+  }) => {
+    await page.addInitScript(() => {
+      const records: { inList: number; inPopover: number; inDetail: number }[] = [];
+      (window as Window & { __vtRecords?: typeof records }).__vtRecords = records;
+
+      const orig = document.startViewTransition?.bind(document);
+      if (!orig) return;
+      document.startViewTransition = ((updateCb: ViewTransitionUpdateCallback) => {
+        const listThumbs = Array.from(
+          document.querySelectorAll('#episodes-section [data-episode-thumb]')
+        ).filter((el) => getComputedStyle(el).viewTransitionName === 'episode-thumb').length;
+        const popoverThumbs = Array.from(
+          document.querySelectorAll('#location-popover [data-episode-thumb]')
+        ).filter((el) => getComputedStyle(el).viewTransitionName === 'episode-thumb').length;
+        const detailThumbs = Array.from(document.querySelectorAll('app-youtube-facade')).filter(
+          (el) => getComputedStyle(el).viewTransitionName === 'episode-thumb'
+        ).length;
+        records.push({ inList: listThumbs, inPopover: popoverThumbs, inDetail: detailThumbs });
+        return orig(updateCb);
+      }) as typeof document.startViewTransition;
+    });
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const firstLink = page.locator('#episodes-section app-episode-list h2 a').first();
+    await firstLink.click();
+    await expect(page).toHaveURL(/\/episodios\/\d+$/);
+
+    await page.waitForTimeout(450);
+    await expect(page.locator('app-youtube-facade')).toHaveCSS('view-transition-name', 'none');
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await page.waitForTimeout(450);
+
+    const afterListRoundTrip = await page.evaluate(
+      () =>
+        (
+          window as Window & {
+            __vtRecords?: { inList: number; inPopover: number; inDetail: number }[];
+          }
+        ).__vtRecords ?? []
+    );
+    expect(afterListRoundTrip.length).toBeGreaterThanOrEqual(2);
+    expect(afterListRoundTrip[0]).toEqual({ inList: 1, inPopover: 0, inDetail: 0 });
+    expect(afterListRoundTrip[1]).toEqual({ inList: 0, inPopover: 0, inDetail: 0 });
+
+    const pinBtn = page.locator('app-world-globe button[popovertarget="location-popover"]').first();
+    if ((await pinBtn.count()) > 0) {
+      await pinBtn.click();
+      await expect(page.locator('#location-popover')).toBeVisible();
+      await page.locator('#location-popover app-episode-list h2 a').first().click();
+      await expect(page).toHaveURL(/\/episodios\/\d+$/);
+      await page.waitForTimeout(450);
+
+      const records = await page.evaluate(
+        () =>
+          (
+            window as Window & {
+              __vtRecords?: { inList: number; inPopover: number; inDetail: number }[];
+            }
+          ).__vtRecords ?? []
+      );
+      const popoverNav = records[records.length - 1];
+      expect(popoverNav).toEqual({ inList: 0, inPopover: 1, inDetail: 0 });
+    }
+  });
 });

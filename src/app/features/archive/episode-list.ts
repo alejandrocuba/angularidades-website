@@ -92,7 +92,7 @@ const LOAD_MORE_STEP = 8;
                   >
                     <a
                       [routerLink]="episodeRoute(ep.slug)"
-                      (click)="onEpisodeClick(ep.slug)"
+                      (click)="onEpisodeClick(ep.slug, $event)"
                       class="text-[var(--ink-pure)] no-underline transition-colors duration-150 after:absolute after:inset-0 after:content-[''] hover:text-[var(--brand-orange-hover)]"
                     >
                       <span class="me-2 text-[var(--brand-orange)] tabular-meta"
@@ -133,6 +133,7 @@ const LOAD_MORE_STEP = 8;
 
                 @if (thumbnailUrl(ep); as thumb) {
                   <div
+                    data-episode-thumb
                     class="block w-full shrink-0 overflow-hidden rounded-xl sm:w-52 sm:rounded-lg lg:w-72"
                     [style.view-transition-name]="
                       episodeTransition.activeSlug() === ep.slug &&
@@ -271,8 +272,11 @@ export class EpisodeList {
     return buildYoutubeThumbnailUrl(ep.videoId, 'mqdefault');
   }
 
-  protected onEpisodeClick(slug: string): void {
-    this.episodeTransition.activate(slug, this.transitionSource());
+  protected onEpisodeClick(slug: string, event?: Event): void {
+    const thumbEl = (event?.currentTarget as HTMLElement | null)
+      ?.closest('article')
+      ?.querySelector<HTMLElement>('[data-episode-thumb]');
+    this.episodeTransition.activate(slug, this.transitionSource(), thumbEl);
     this.episodeClick.emit();
   }
 

@@ -11,14 +11,28 @@ export type EpisodeTransitionSource = 'list' | 'popover';
 export class EpisodeTransitionState {
   readonly activeSlug = signal<string | null>(null);
   readonly activeSource = signal<EpisodeTransitionSource | null>(null);
+  private activeThumbEl: HTMLElement | null = null;
 
-  activate(slug: string, source: EpisodeTransitionSource): void {
+  activate(slug: string, source: EpisodeTransitionSource, thumbEl?: HTMLElement | null): void {
+    this.clearThumbElement();
     this.activeSlug.set(slug);
     this.activeSource.set(source);
+    if (thumbEl) {
+      thumbEl.style.viewTransitionName = 'episode-thumb';
+      this.activeThumbEl = thumbEl;
+    }
   }
 
   clear(): void {
+    this.clearThumbElement();
     this.activeSlug.set(null);
     this.activeSource.set(null);
+  }
+
+  private clearThumbElement(): void {
+    if (this.activeThumbEl) {
+      this.activeThumbEl.style.viewTransitionName = '';
+      this.activeThumbEl = null;
+    }
   }
 }

@@ -20,10 +20,12 @@ describe('NotFoundView', () => {
     fixture.detectChanges();
   });
 
-  it('renders Spanish 404 heading, clears canonical and JSON-LD, and sets noindex', () => {
+  it('renders clean Spanish 404 copy without Error 404 eyebrow, clears canonical/JSON-LD, and sets noindex', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelectorAll('h1').length).toBe(1);
     expect(el.querySelector('h1')?.textContent?.trim()).toBe('Página no encontrada');
+    expect(el.textContent).not.toContain('Error 404');
+    expect(el.querySelector('a[href="/"]')?.textContent?.trim()).toBe('Ir a la página principal');
     expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
     expect(document.head.querySelector('script#angularidades-jsonld')).toBeNull();
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
