@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.7.0...v1.7.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **router:** add Spanish 404 page and harden routing checks ([#48](https://github.com/alejandrocuba/angularidades-website/issues/48)) ([591ec5c](https://github.com/alejandrocuba/angularidades-website/commit/591ec5c74f7a1baa8d5a35189b32042885a9e147))
+
 ## [1.7.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.6.0...v1.7.0) (2026-12-27)
 
 
