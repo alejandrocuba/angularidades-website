@@ -8,7 +8,7 @@ media:
 
 content:
   - name: home
-    label: Inicio (Hero y Filtros)
+    label: Inicio
     description: Titular principal, subtítulo y chips de filtro de temas en la página de inicio.
     type: file
     path: src/content/pages/home.yaml
