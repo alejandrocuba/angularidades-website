@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.8.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.7.1...v1.8.0) (2026-12-28)
+
+
+### Features
+
+* **about,sponsorship:** redesign about narrative card and frame community support ([#53](https://github.com/alejandrocuba/angularidades-website/issues/53)) ([b263659](https://github.com/alejandrocuba/angularidades-website/commit/b26365922d529a1e42125e83bb839f8acd411c7d))
+* **sponsorship:** add Buy Me a Coffee section and fix VideoObject SEO ([#50](https://github.com/alejandrocuba/angularidades-website/issues/50)) ([a68bf7a](https://github.com/alejandrocuba/angularidades-website/commit/a68bf7a7882d6628c025faf2744290882c1eccdb))
+* **sponsorship:** simplify community support copy and form placeholder ([#52](https://github.com/alejandrocuba/angularidades-website/issues/52)) ([ce03027](https://github.com/alejandrocuba/angularidades-website/commit/ce030276c663da08a611e1d85e5ec45e27f879b2))
+
 ## [1.7.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.7.0...v1.7.1) (2026-12-28)
 
 
