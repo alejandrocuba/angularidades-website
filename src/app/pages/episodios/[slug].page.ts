@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, input, viewChild } from '@angular/
 import { ActivatedRouteSnapshot, RouterLink } from '@angular/router';
 import { RouteMeta } from '@analogjs/router';
 import {
+  buildYoutubeEmbedUrl,
   buildYoutubeThumbnailUrl,
   EpisodesRepository,
   formatEpisodeTitle,
@@ -303,6 +304,7 @@ export default class EpisodeDetailPage {
       const uploadDate = ep.publishedAt.includes('T')
         ? ep.publishedAt
         : `${ep.publishedAt}T00:00:00Z`;
+      const embedUrl = buildYoutubeEmbedUrl(ep.videoId)?.split('?')[0];
       this.seoHead.setJsonLd({
         '@context': 'https://schema.org',
         '@type': 'PodcastEpisode',
@@ -323,7 +325,8 @@ export default class EpisodeDetailPage {
           description: ep.description || this.displayTitle(),
           thumbnailUrl,
           uploadDate,
-          contentUrl: ep.youtubeUrl
+          contentUrl: ep.youtubeUrl,
+          ...(embedUrl ? { embedUrl } : {})
         }
       });
     });
