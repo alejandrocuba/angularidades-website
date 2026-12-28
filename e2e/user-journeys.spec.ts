@@ -325,6 +325,8 @@ test.describe('Critical user journeys', () => {
   test('keeps globe clusters distributed with 44px touch targets and supports expansion', async ({
     page
   }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+
     for (const viewport of [
       { width: 1280, height: 800, minPins: 4, maxSingleCount: 12 },
       { width: 390, height: 844, minPins: 2, maxSingleCount: 22 }
@@ -335,14 +337,6 @@ test.describe('Critical user journeys', () => {
       const pinButtons = page.locator('app-world-globe button');
       await expect(pinButtons.first()).toBeVisible();
 
-      // Wait for the globe entrance scale animation to settle before measuring hitboxes.
-      await page.evaluate(async () => {
-        const stage = document.querySelector('.globe-stage');
-        if (!stage) return;
-        const animations = stage.getAnimations();
-        await Promise.all(animations.map((a) => a.finished.catch(() => undefined)));
-      });
-
       const count = await pinButtons.count();
       expect(count, `Expected distributed pins at ${viewport.width}px`).toBeGreaterThanOrEqual(
         viewport.minPins
@@ -352,8 +346,8 @@ test.describe('Critical user journeys', () => {
         const btn = pinButtons.nth(i);
         const box = await btn.boundingBox();
         expect(box, `Pin ${i} bounding box at ${viewport.width}px`).not.toBeNull();
-        expect(box!.width).toBeGreaterThanOrEqual(43.99);
-        expect(box!.height).toBeGreaterThanOrEqual(43.99);
+        expect(box!.width).toBeGreaterThanOrEqual(44);
+        expect(box!.height).toBeGreaterThanOrEqual(44);
 
         const text = (await btn.innerText()).trim();
         if (/^\d+$/.test(text)) {
