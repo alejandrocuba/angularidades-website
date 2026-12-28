@@ -1,11 +1,10 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { PODCAST_LINKS } from '../data/podcast-meta';
 import { BrandIcon } from '../ui/icons/brand-icons';
 
 @Component({
   selector: 'app-site-footer',
   imports: [BrandIcon],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <footer class="relative z-10 bg-[var(--surface-shell)] py-6">
       <div

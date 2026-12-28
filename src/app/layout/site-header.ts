@@ -1,6 +1,5 @@
 import {
   afterNextRender,
-  ChangeDetectionStrategy,
   Component,
   effect,
   ElementRef,
@@ -22,7 +21,6 @@ interface NavItem {
 @Component({
   selector: 'app-site-header',
   imports: [RouterLink, RouterLinkActive, BrandIcon],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="site-header">
       <div class="header-inner">

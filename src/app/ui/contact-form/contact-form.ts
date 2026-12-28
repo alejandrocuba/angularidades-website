@@ -1,6 +1,5 @@
 import {
   afterNextRender,
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -67,7 +66,6 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
 @Component({
   selector: 'app-contact-form',
   imports: [FormField, BrandIcon],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (heading() || showChangeAction()) {
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">

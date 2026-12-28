@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
 import { GlobeLocationCluster } from '../../data/episode.model';
 import { BrandIcon } from '../../ui/icons/brand-icons';
@@ -7,7 +7,6 @@ import { EpisodeList } from '../archive/episode-list';
 @Component({
   selector: 'app-globe-cluster-card',
   imports: [BrandIcon, EpisodeList],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
       id="location-popover"

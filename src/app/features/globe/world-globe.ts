@@ -1,6 +1,5 @@
 import {
   afterNextRender,
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -27,7 +26,6 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
 @Component({
   selector: 'app-world-globe',
   imports: [GlobeClusterCard, BrandIcon],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="relative flex items-center justify-center" aria-label="Comunidad en el mundo">
       <div
