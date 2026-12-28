@@ -86,7 +86,8 @@
 
 .app-main {
   flex: 1 0 auto;
-  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
   inline-size: 100%;
   max-inline-size: var(--max-w);
   margin-inline: auto;

@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
 import { SPONSORSHIP_CONTENT } from '../data/cms-content';
 import { PODCAST_LINKS } from '../data/podcast-meta';
@@ -115,19 +115,34 @@ export const routeMeta = buildStaticRouteMeta(
   `
 })
 export default class SponsorshipPage {
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly sponsorshipEmail = PODCAST_LINKS.sponsorshipEmail;
   protected readonly content = SPONSORSHIP_CONTENT;
+  private pendingRafId: number | null = null;
 
   protected readonly formatModel = signal({ format: '' });
   protected readonly formatForm = form(this.formatModel, (s) => {
     required(s.format);
   });
 
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.pendingRafId !== null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(this.pendingRafId);
+        this.pendingRafId = null;
+      }
+    });
+  }
+
   protected onFormatChange(): void {
     if (typeof document !== 'undefined') {
       const isDesktop =
         typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches;
-      requestAnimationFrame(() => {
+      if (this.pendingRafId !== null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(this.pendingRafId);
+      }
+      this.pendingRafId = requestAnimationFrame(() => {
+        this.pendingRafId = null;
         const targetId = isDesktop ? 'sponsorship-formats' : 'sponsor-inquiry-form-heading';
         document.getElementById(targetId)?.scrollIntoView({
           behavior: 'smooth',

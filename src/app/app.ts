@@ -6,6 +6,19 @@ import { StarfieldHost } from './ui/starfield/starfield-host';
 import { SiteHeader } from './layout/site-header';
 import { SiteFooter } from './layout/site-footer';
 import { SeoHeadService } from './layout/seo-head';
+import { getEpisodeBySlug } from './data/episodes';
+
+function isNonIndexableRoute(url: string): boolean {
+  const cleanPath = url.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
+  if (cleanPath === '/' || cleanPath === '/acerca' || cleanPath === '/patrocinio') {
+    return false;
+  }
+  const episodeMatch = cleanPath.match(/^\/episodios\/([^/]+)$/);
+  if (episodeMatch) {
+    return !getEpisodeBySlug(episodeMatch[1]);
+  }
+  return true;
+}
 
 @Component({
   selector: 'app-root',
@@ -32,14 +45,26 @@ export class App {
   constructor() {
     this.document.documentElement.lang = 'es';
     this.lastPath = this.router.url.split('?')[0].split('#')[0];
-    this.seoHead.syncLinkTags(this.router.url);
+    if (isNonIndexableRoute(this.router.url)) {
+      this.seoHead.clearCanonical();
+      this.seoHead.setNoIndex(true);
+    } else {
+      this.seoHead.setNoIndex(false);
+      this.seoHead.syncLinkTags(this.router.url);
+    }
 
     effect(() => {
       const event = this.routerEvent();
       if (event instanceof NavigationEnd) {
         const nextUrl = event.urlAfterRedirects;
         const nextPath = nextUrl.split('?')[0].split('#')[0];
-        this.seoHead.syncLinkTags(nextUrl);
+        if (isNonIndexableRoute(nextUrl)) {
+          this.seoHead.clearCanonical();
+          this.seoHead.setNoIndex(true);
+        } else {
+          this.seoHead.setNoIndex(false);
+          this.seoHead.syncLinkTags(nextUrl);
+        }
         if (nextPath !== this.lastPath) {
           this.lastPath = nextPath;
           const query = nextUrl.split('?')[1]?.split('#')[0] ?? '';

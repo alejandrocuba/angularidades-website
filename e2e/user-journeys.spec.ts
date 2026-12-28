@@ -194,15 +194,131 @@ test.describe('Critical user journeys', () => {
     expect(detailOverflow).toBe(false);
   });
 
-  test('renders not-found episode fallback and links back to archive', async ({ page }) => {
+  test('renders not-found episode fallback with noindex and links back to archive', async ({
+    page
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.text().includes('NG04002')) errors.push(msg.text());
+    });
+
     await page.goto('/episodios/99999', { waitUntil: 'networkidle' });
 
     const heading = page.locator('main h1');
     await expect(heading).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
 
     const backLink = page.locator('main a[href="/"]');
     await expect(backLink).toBeVisible();
     await backLink.click();
     await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://angularidades.com/'
+    );
+    expect(errors).toEqual([]);
+  });
+
+  test('renders Spanish 404 page on legacy /en and unknown paths without NG04002', async ({
+    page
+  }) => {
+    for (const path of ['/en', '/en/episodes/1', '/no-such-route']) {
+      const errors: string[] = [];
+      const onPageError = (err: Error) => errors.push(err.message);
+      const onConsole = (msg: { text: () => string }) => {
+        if (msg.text().includes('NG04002')) errors.push(msg.text());
+      };
+      page.on('pageerror', onPageError);
+      page.on('console', onConsole);
+
+      await page.goto(path, { waitUntil: 'networkidle' });
+
+      await expect(page.locator('main h1')).toHaveText('Página no encontrada');
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+      await expect(
+        page.locator('main a[href="https://www.youtube.com/@angularidades"]')
+      ).toBeVisible();
+      await expect(page.locator('main a[href*="open.spotify.com"]')).toBeVisible();
+      await expect(page.locator('main a[href*="podcasts.apple.com"]')).toBeVisible();
+      await expect(page.locator('main a[href="/"]')).toBeVisible();
+      await expect(page.locator('footer')).toBeInViewport();
+      expect(errors, `Unexpected runtime errors on ${path}`).toEqual([]);
+
+      page.off('pageerror', onPageError);
+      page.off('console', onConsole);
+    }
+  });
+
+  test('triggers thumbnail View Transition from list and popover without reversing on back', async ({
+    page
+  }) => {
+    await page.addInitScript(() => {
+      const records: { inList: number; inPopover: number; inDetail: number }[] = [];
+      (window as Window & { __vtRecords?: typeof records }).__vtRecords = records;
+
+      const orig = document.startViewTransition?.bind(document);
+      if (!orig) return;
+      document.startViewTransition = ((updateCb: ViewTransitionUpdateCallback) => {
+        const listThumbs = Array.from(
+          document.querySelectorAll('#episodes-section [data-episode-thumb]')
+        ).filter((el) => getComputedStyle(el).viewTransitionName === 'episode-thumb').length;
+        const popoverThumbs = Array.from(
+          document.querySelectorAll('#location-popover [data-episode-thumb]')
+        ).filter((el) => getComputedStyle(el).viewTransitionName === 'episode-thumb').length;
+        const detailThumbs = Array.from(document.querySelectorAll('app-youtube-facade')).filter(
+          (el) => getComputedStyle(el).viewTransitionName === 'episode-thumb'
+        ).length;
+        records.push({ inList: listThumbs, inPopover: popoverThumbs, inDetail: detailThumbs });
+        return orig(updateCb);
+      }) as typeof document.startViewTransition;
+    });
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const firstLink = page.locator('#episodes-section app-episode-list h2 a').first();
+    await firstLink.click();
+    await expect(page).toHaveURL(/\/episodios\/\d+$/);
+
+    await page.waitForTimeout(450);
+    await expect(page.locator('app-youtube-facade')).toHaveCSS('view-transition-name', 'none');
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await page.waitForTimeout(450);
+
+    const afterListRoundTrip = await page.evaluate(
+      () =>
+        (
+          window as Window & {
+            __vtRecords?: { inList: number; inPopover: number; inDetail: number }[];
+          }
+        ).__vtRecords ?? []
+    );
+    expect(afterListRoundTrip.length).toBeGreaterThanOrEqual(2);
+    expect(afterListRoundTrip[0]).toEqual({ inList: 1, inPopover: 0, inDetail: 0 });
+    expect(afterListRoundTrip[1]).toEqual({ inList: 0, inPopover: 0, inDetail: 0 });
+
+    const pinBtn = page.locator('app-world-globe button[popovertarget="location-popover"]').first();
+    if ((await pinBtn.count()) > 0) {
+      await pinBtn.click();
+      await expect(page.locator('#location-popover')).toBeVisible();
+      await page.locator('#location-popover app-episode-list h2 a').first().click();
+      await expect(page).toHaveURL(/\/episodios\/\d+$/);
+      await page.waitForTimeout(450);
+
+      const records = await page.evaluate(
+        () =>
+          (
+            window as Window & {
+              __vtRecords?: { inList: number; inPopover: number; inDetail: number }[];
+            }
+          ).__vtRecords ?? []
+      );
+      const popoverNav = records[records.length - 1];
+      expect(popoverNav).toEqual({ inList: 0, inPopover: 1, inDetail: 0 });
+    }
   });
 });

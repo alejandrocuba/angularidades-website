@@ -352,8 +352,16 @@ export default class AboutPage {
 
   private copyTimer?: ReturnType<typeof setTimeout>;
 
+  private pendingRafId: number | null = null;
+
   constructor() {
-    this.destroyRef.onDestroy(() => clearTimeout(this.copyTimer));
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(this.copyTimer);
+      if (this.pendingRafId !== null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(this.pendingRafId);
+        this.pendingRafId = null;
+      }
+    });
   }
 
   protected copyAriaLabel(cmd: string): string {
@@ -378,7 +386,11 @@ export default class AboutPage {
     const next = !this.showContactForm();
     this.showContactForm.set(next);
     if (next && typeof document !== 'undefined') {
-      requestAnimationFrame(() => {
+      if (this.pendingRafId !== null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(this.pendingRafId);
+      }
+      this.pendingRafId = requestAnimationFrame(() => {
+        this.pendingRafId = null;
         document.getElementById('about-contact-form')?.scrollIntoView({
           behavior: 'smooth',
           block: 'nearest'

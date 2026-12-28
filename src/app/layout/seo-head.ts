@@ -33,6 +33,28 @@ export class SeoHeadService {
     this.upsertLink('link[rel="canonical"]', { rel: 'canonical', href: canonicalHref });
   }
 
+  clearCanonical(): void {
+    this.document.head?.querySelector('link[rel="canonical"]')?.remove();
+  }
+
+  setNoIndex(noIndex: boolean): void {
+    const head = this.document.head;
+    if (!head) return;
+
+    const existing = head.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    if (!noIndex) {
+      existing?.remove();
+      return;
+    }
+
+    const meta = existing ?? this.document.createElement('meta');
+    meta.setAttribute('name', 'robots');
+    meta.setAttribute('content', 'noindex, nofollow');
+    if (!existing) {
+      head.appendChild(meta);
+    }
+  }
+
   setJsonLd(data: Record<string, unknown> | null): void {
     const head = this.document.head;
     if (!head) return;

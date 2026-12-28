@@ -28,7 +28,7 @@ import { buildStaticRouteMeta, SeoHeadService } from '../layout/seo-head';
 import { BrandIcon } from '../ui/icons/brand-icons';
 
 export const routeMeta = buildStaticRouteMeta(
-  'Angularidades Podcast',
+  'Angularidades | Podcast sobre Angular',
   'Podcast con invitados hispanohablantes compartiendo aprendizajes para desarrolladores Angular. Busca episodios por tema, invitado o país.',
   '/'
 );

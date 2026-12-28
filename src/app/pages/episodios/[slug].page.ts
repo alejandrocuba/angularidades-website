@@ -24,7 +24,8 @@ function resolveEpisodeMeta(route: ActivatedRouteSnapshot) {
       title: 'Episodio no encontrado | Angularidades',
       description: 'El número de episodio solicitado no existe en el archivo actual.',
       url: `https://angularidades.com/episodios/${slug}`,
-      image: 'https://angularidades.com/assets/brand/og-cover.jpg'
+      image: 'https://angularidades.com/assets/brand/og-cover.jpg',
+      notFound: true
     };
   }
 
@@ -35,7 +36,8 @@ function resolveEpisodeMeta(route: ActivatedRouteSnapshot) {
     url: `https://angularidades.com/episodios/${ep.slug}`,
     image:
       buildYoutubeThumbnailUrl(ep.videoId, 'hqdefault') ??
-      'https://angularidades.com/assets/brand/og-cover.jpg'
+      'https://angularidades.com/assets/brand/og-cover.jpg',
+    notFound: false
   };
 }
 
@@ -45,6 +47,7 @@ export const routeMeta: RouteMeta = {
     const info = resolveEpisodeMeta(route);
     return [
       { name: 'description', content: info.description },
+      ...(info.notFound ? [{ name: 'robots', content: 'noindex, nofollow' }] : []),
       { property: 'og:title', content: info.title },
       { property: 'og:description', content: info.description },
       { property: 'og:url', content: info.url },
@@ -76,7 +79,11 @@ export const routeMeta: RouteMeta = {
               }
               @if (ep.locations.length > 0) {
                 <span class="inline-flex flex-wrap items-center gap-x-1">
-                  @for (loc of ep.locations; track loc.country; let isFirst = $first) {
+                  @for (
+                    loc of ep.locations;
+                    track loc.country + ':' + (loc.city ?? '');
+                    let isFirst = $first
+                  ) {
                     @if (!isFirst) {
                       <span aria-hidden="true" class="text-[var(--ink-muted)]">&middot;</span>
                     }
@@ -285,8 +292,11 @@ export default class EpisodeDetailPage {
       const ep = this.episode();
       if (!ep) {
         this.seoHead.setJsonLd(null);
+        this.seoHead.clearCanonical();
+        this.seoHead.setNoIndex(true);
         return;
       }
+      this.seoHead.setNoIndex(false);
       this.seoHead.setJsonLd({
         '@context': 'https://schema.org',
         '@type': 'PodcastEpisode',
