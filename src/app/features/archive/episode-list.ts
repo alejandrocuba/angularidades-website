@@ -56,7 +56,7 @@ const LOAD_MORE_STEP = 8;
                   >
                     @if (ep.publishedAt) {
                       <time [attr.datetime]="ep.publishedAt">
-                        {{ ep.publishedAt | episodeDate: locale }}
+                        {{ ep.publishedAt | episodeDate }}
                       </time>
                     }
                     @if (showLocations() && ep.locations.length > 0) {
