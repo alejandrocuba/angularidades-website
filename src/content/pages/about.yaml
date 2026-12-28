@@ -1,50 +1,55 @@
 title: Acerca de Angularidades
 subtitle: >-
-  Un podcast que conecta las voces alrededor del framework de Angular en la comunidad
-  hispanohablante.
+  Un podcast que conecta las voces alrededor del framework de Angular en la
+  comunidad hispanohablante.
 origin:
   title: Cómo empezó todo
   p1: >-
-    A principios de 2023, mientras ejercía como coorganizador del
-    [Angular Community Meetup](https://www.meetup.com/angularcommunity/), Alejandro Cuba Ruiz
-    preparó un crucigrama titulado "Angularidades" como actividad de respaldo para sus eventos.
+    A inicios de 2023, mientras ejercía como coorganizador del [Angular
+    Community Meetup](https://www.meetup.com/angularcommunity/), Alejandro Cuba
+    Ruiz preparó un crucigrama titulado "Angularidades" como actividad de
+    respaldo para sus eventos.
   p2: >-
-    A finales de julio de ese año se decidió dar vida a ese nombre como podcast para abrir un
-    espacio que faltaba en la comunidad hispanohablante de Angular. En agosto comenzaron a salir al
-    aire los cinco primeros episodios, con el apoyo de los demás organizadores del Angular Community
-    Meetup que aceptaron sumarse como primeros invitados.
-  storyImage: ''
+    A finales de julio de ese mismo año se decidió dar vida a ese nombre como
+    podcast para abrir un espacio que faltaba en la comunidad hispanohablante de
+    Angular. En agosto comenzaron a salir al aire los cinco primeros episodios,
+    con el apoyo de los demás organizadores del Angular Community Meetup que
+    aceptaron sumarse como primeros invitados.
   storyImageAlt: >-
-    Teclado MIDI blanco usado para componer la música de intro y outro de Angularidades en
-    GarageBand
+    Teclado MIDI blanco usado para componer la música de intro y outro de
+    Angularidades en GarageBand
   storyImageCaption: >-
-    Arturia KeyLab Essential 88 con el que Alejandro compuso la música original del intro y outro
-    del podcast en GarageBand.
+    Arturia KeyLab Essential 88 con el que Alejandro compuso la música original
+    del intro y outro del podcast en GarageBand.
 today:
   title: El proyecto hoy en día
   p3: >-
-    Desde entonces, el proyecto ha reunido a decenas de referentes del ecosistema Angular desde
-    múltiples lugares del mundo. Algunos episodios incluso se han grabado presencialmente en estudio
-    gracias al apoyo de Google y de ng-conf, consolidando al podcast como uno de los espacios donde
+    Desde entonces, el proyecto ha reunido a decenas de referentes del
+    ecosistema Angular desde múltiples lugares del mundo. Algunos episodios
+    incluso se han grabado presencialmente en estudio gracias al apoyo de Google
+    y de ng-conf, consolidando al podcast como uno de los espacios donde
     convergen las voces en torno al framework de Angular.
   followUpdates: >-
     Para enterarte de los nuevos episodios y novedades, puedes seguirnos en
-    [YouTube](https://www.youtube.com/@angularidades), en tu plataforma de podcast favorita y a
-    través de nuestra página de [LinkedIn](https://www.linkedin.com/company/angularidades).
+    [YouTube](https://www.youtube.com/@angularidades), en tu plataforma de
+    podcast favorita y a través de nuestra página de
+    [LinkedIn](https://www.linkedin.com/company/angularidades).
   collaborateIntro: >-
-    Si quieres [apoyar el podcast como patrocinador](/patrocinio), participar como invitado en un
-    episodio o colaborar con el proyecto, contáctanos:
+    Si quieres [apoyar el podcast como patrocinador](/patrocinio), participar
+    como invitado en un episodio o colaborar con el proyecto, contáctanos:
   collaborateButton: Enviar mensaje
   collaborateFormTitle: Colaborar o participar como invitado
   collaborateFormPlaceholder: >-
-    Cuéntanos tu idea, tema propuesto o cómo te gustaría colaborar con el podcast.
+    Cuéntanos tu idea, tema propuesto o cómo te gustaría colaborar con el
+    podcast.
 production:
   title: Detrás de la escena
   description: >-
-    Herramientas de grabación y flujo editorial utilizados en cada episodio de Angularidades.
+    Herramientas de grabación y flujo editorial utilizados en cada episodio de
+    Angularidades.
   affiliateNote: >-
-    * Enlace de afiliado. Si te registras a través de él, apoyas la producción del podcast sin costo
-    adicional para ti.
+    * Enlace de afiliado. Si te registras a través de él, apoyas la producción
+    del podcast sin costo adicional para ti.
   items:
     - name: Riverside
       role: Grabación remota en alta calidad y producción en línea.
@@ -60,51 +65,60 @@ production:
       affiliate: false
     - name: Arturia KeyLab Essential 88
       role: >-
-        Teclado MIDI con el que se compuso la música original del intro y outro en GarageBand.
+        Teclado MIDI con el que se compuso la música original del intro y outro
+        en GarageBand.
       href: https://www.amazon.com/dp/B09495STB8
       affiliate: false
     - name: Notion
       role: >-
-        Planificación, historial de invitados y páginas compartidas con la estructura del episodio
-        para recibir feedback antes de grabar.
+        Planificación, historial de invitados y páginas compartidas con la
+        estructura del episodio para recibir feedback antes de grabar.
       href: https://www.notion.so/
       affiliate: false
     - name: Angularidades CLI
-      role: Gestión de contenido, estructuración en YouTube y publicación automatizada.
+      role: >-
+        Gestión de contenido, estructuración en YouTube y publicación
+        automatizada.
       href: https://github.com/alejandrocuba/angularidades-cli
       affiliate: false
 cli:
   title: Angularidades CLI
   subtitle: >-
-    La herramienta de línea de comandos que impulsa la planificación, postproducción y publicación
-    de cada episodio de Angularidades.
+    La herramienta de línea de comandos que impulsa la planificación,
+    postproducción y publicación de cada episodio de Angularidades.
   workflowBody: >-
-    Todo comienza antes de grabar, generando el guion técnico en 0_planner/script.md a partir del
-    perfil del invitado. Una vez terminada la entrevista, los subtítulos se dividen, se ajustan con
-    vocabulario específico de Angular y se validan al 100%. Finalmente, un solo comando sincroniza
-    los metadatos y la transcripción definitiva en español directamente con YouTube Data API v3.
+    Todo comienza antes de grabar, generando el guion técnico en
+    0_planner/script.md a partir del perfil del invitado. Una vez terminada la
+    entrevista, los subtítulos se dividen, se ajustan con vocabulario específico
+    de Angular y se validan al 100%. Finalmente, un solo comando sincroniza los
+    metadatos y la transcripción definitiva en español directamente con YouTube
+    Data API v3.
   githubButtonLabel: Ver en GitHub
   commandsTitle: Comandos principales
   commands:
     - cmd: angularidades scaffold <episode>
       description: >-
-        Crea la estructura de carpetas del episodio y descarga subtítulos iniciales desde YouTube.
+        Crea la estructura de carpetas del episodio y descarga subtítulos
+        iniciales desde YouTube.
     - cmd: angularidades doctor <episode>
       description: >-
-        Ejecuta diagnósticos de conectividad, credenciales OAuth2 y alineación de metadatos.
+        Ejecuta diagnósticos de conectividad, credenciales OAuth2 y alineación
+        de metadatos.
     - cmd: angularidades publish <episode> --dry-run
       description: >-
-        Previsualiza el payload exacto antes de sincronizar títulos, notas y transcripciones.
+        Previsualiza el payload exacto antes de sincronizar títulos, notas y
+        transcripciones.
     - cmd: angularidades completion
       description: >-
-        Genera autocompletado dinámico en Zsh para comandos, alias y números de episodio.
+        Genera autocompletado dinámico en Zsh para comandos, alias y números de
+        episodio.
 host:
   title: Detrás del micrófono
   name: Alejandro Cuba Ruiz
   website: https://alejandrocuba.com
   websiteLabel: alejandrocuba.com
   bio: >-
-    Host de Angularidades, ingeniero principal frontend y Google Developer Expert. Vive en Miami
-    Beach y está especializado en arquitectura web moderna y optimización de rendimiento web.
-  image: ''
+    Host de Angularidades, ingeniero principal frontend y Google Developer
+    Expert. Vive en Miami Beach y está especializado en arquitectura web moderna
+    y optimización de rendimiento web.
   imageAlt: Retrato de Alejandro Cuba Ruiz al aire libre
