@@ -17,6 +17,7 @@ import {
   buildStaticGlobeGroups,
   COMPACT_GROUP_ANGLE_DEG,
   DEFAULT_GROUP_ANGLE_DEG,
+  formatClusterLabel,
   GlobeGroup,
   projectGlobeGroups
 } from './globe-clustering';
@@ -83,31 +84,18 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
                 [style.pointer-events]="isDimmed || group.horizonOpacity < 0.25 ? 'none' : 'auto'"
                 [attr.aria-label]="singleAriaLabel(single)"
                 [attr.aria-pressed]="selectedCluster()?.key === single.key"
-                class="group absolute -translate-x-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-[opacity,transform] duration-200 hover:scale-110"
-                [class.-translate-y-3/4]="single.inPerson"
-                [class.-translate-y-1/2]="!single.inPerson"
+                class="group absolute -translate-x-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-[opacity,transform] duration-200 hover:scale-110"
                 [class.z-10]="single.inPerson"
                 [class.hover:z-50]="!isDimmed"
               >
-                @if (single.inPerson) {
-                  <app-icon
-                    name="map-pin"
-                    [size]="30"
-                    class="drop-shadow-[0_4px_10px_rgba(0,0,0,0.65)] transition-transform"
-                    [class.text-[var(--accent-gold)]]="selectedCluster()?.key === single.key"
-                    [class.scale-110]="selectedCluster()?.key === single.key"
-                    [class.text-[var(--brand-orange)]]="selectedCluster()?.key !== single.key"
-                  />
-                } @else {
-                  <span
-                    class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] text-xs font-extrabold text-[var(--ink-on-brand)] shadow-lg tabular-meta"
-                    [class.bg-[var(--accent-gold)]]="selectedCluster()?.key === single.key"
-                    [class.scale-110]="selectedCluster()?.key === single.key"
-                    [class.bg-[var(--brand-orange)]]="selectedCluster()?.key !== single.key"
-                  >
-                    1
-                  </span>
-                }
+                <span
+                  class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] text-xs font-extrabold text-[var(--ink-on-brand)] shadow-lg tabular-meta"
+                  [class.bg-[var(--accent-gold)]]="selectedCluster()?.key === single.key"
+                  [class.scale-110]="selectedCluster()?.key === single.key"
+                  [class.bg-[var(--brand-orange)]]="selectedCluster()?.key !== single.key"
+                >
+                  1
+                </span>
                 <span
                   class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2 py-1 text-xs font-medium leading-none text-[var(--ink-pure)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
                 >
@@ -165,21 +153,13 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
               [attr.aria-label]="singleAriaLabel(v.cluster)"
               class="globe-vertex group absolute z-40 -translate-x-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-transform duration-150 hover:z-50 hover:scale-110"
             >
-              @if (v.cluster.inPerson) {
-                <app-icon
-                  name="map-pin"
-                  [size]="30"
-                  class="text-[var(--accent-gold)] drop-shadow-[0_4px_10px_rgba(0,0,0,0.75)]"
-                />
-              } @else {
-                <span
-                  class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] bg-[var(--brand-orange)] shadow-lg"
-                ></span>
-              }
+              <span
+                class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] bg-[var(--brand-orange)] shadow-lg"
+              ></span>
               <span
                 class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2 py-1 text-xs font-medium leading-none text-[var(--ink-pure)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
               >
-                {{ v.cluster.event || v.cluster.city || v.cluster.country }}
+                {{ clusterLabel(v.cluster) }}
               </span>
             </button>
           }
@@ -251,6 +231,8 @@ export class WorldGlobe {
       this.intersectionObserver?.disconnect();
     });
   }
+
+  protected readonly clusterLabel = formatClusterLabel;
 
   protected singleAriaLabel(cluster: GlobeLocationCluster): string {
     const eventPrefix = cluster.event ? `${cluster.event} · ` : '';
