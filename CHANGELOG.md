@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.8.0...v1.9.0) (2026-12-28)
+
+
+### Features
+
+* **seo:** add embedUrl to episode VideoObject structured data ([#54](https://github.com/alejandrocuba/angularidades-website/issues/54)) ([ddf22b7](https://github.com/alejandrocuba/angularidades-website/commit/ddf22b727bfe5adb966771c8719c7b6ce719d198))
+
 ## [1.8.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.7.1...v1.8.0) (2026-12-28)
 
 
