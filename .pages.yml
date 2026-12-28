@@ -280,3 +280,105 @@ content:
             label: Texto alternativo del retrato
             type: string
             required: true
+
+  - name: episodes
+    label: Episodios
+    description: >-
+      Catálogo de episodios sincronizado desde YouTube (`sync-episodes.yml`). Los cambios manuales
+      en `recordedAt`, `guests`, `locations`, `spotifyUrl`, `titleEn` y `summaryEn` se preservan en
+      cada sincronización.
+    type: file
+    path: src/content/episodes.yaml
+    fields:
+      - name: episodes
+        label: Lista de episodios
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '#{number} · {title}'
+        fields:
+          - name: number
+            label: Número de episodio
+            type: number
+            required: true
+          - name: slug
+            label: Slug (URL)
+            type: string
+            required: true
+          - name: videoId
+            label: ID de video en YouTube
+            type: string
+            required: true
+          - name: title
+            label: Título
+            description: Se actualiza automáticamente desde YouTube en cada sincronización.
+            type: string
+            required: true
+          - name: recordedAt
+            label: Fecha de grabación (opcional)
+            description: Formato YYYY-MM-DD (preservado por el sync).
+            type: string
+          - name: publishedAt
+            label: Fecha de publicación
+            description: Formato YYYY-MM-DD.
+            type: string
+            required: true
+          - name: durationSeconds
+            label: Duración en segundos (opcional)
+            type: number
+          - name: youtubeUrl
+            label: URL de YouTube
+            type: string
+            required: true
+          - name: spotifyUrl
+            label: URL de Spotify (opcional)
+            type: string
+          - name: guests
+            label: Invitados
+            description: Si tiene al menos un nombre, el sync lo preserva.
+            type: string
+            list: true
+          - name: locations
+            label: Ubicaciones
+            description: Si tiene al menos una ubicación, el sync la preserva.
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{city} ({country})'
+            fields:
+              - name: country
+                label: País
+                type: string
+                required: true
+              - name: city
+                label: Ciudad / Estado (opcional)
+                type: string
+              - name: lat
+                label: Latitud
+                type: number
+                required: true
+              - name: lng
+                label: Longitud
+                type: number
+                required: true
+              - name: inPerson
+                label: Grabado en persona
+                type: boolean
+              - name: event
+                label: Evento (opcional)
+                type: string
+              - name: guests
+                label: Invitados en esta ubicación (opcional)
+                type: string
+                list: true
+          - name: description
+            label: Descripción / Notas del episodio
+            type: text
+          - name: titleEn
+            label: Título en inglés (opcional)
+            type: string
+          - name: summaryEn
+            label: Resumen en inglés (opcional)
+            type: text
