@@ -11,7 +11,7 @@ import { BrandIcon } from '../ui/icons/brand-icons';
         class="mx-auto flex max-w-[var(--max-w)] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 sm:flex-nowrap sm:px-8"
       >
         <p class="order-2 m-0 text-sm text-[var(--ink-muted)] sm:order-1">
-          &copy; {{ currentYear }} Angularidades
+          &copy; {{ currentYear }} Angularidades &middot; Podcast sobre Angular en español
         </p>
 
         <ul class="order-1 m-0 flex list-none items-center gap-1 p-0 sm:order-2" role="list">
