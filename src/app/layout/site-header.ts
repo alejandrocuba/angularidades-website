@@ -1,11 +1,4 @@
-import {
-  afterNextRender,
-  Component,
-  effect,
-  ElementRef,
-  inject,
-  viewChild
-} from '@angular/core';
+import { afterNextRender, Component, effect, ElementRef, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { BrandIcon } from '../ui/icons/brand-icons';
