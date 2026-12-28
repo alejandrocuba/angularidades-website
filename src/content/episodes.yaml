@@ -728,10 +728,10 @@ episodes:
         lng: -66.0485
         guests:
           - Rafael Mestre
-      - country: Japón
-        city: Osaka
-        lat: 34.6937
-        lng: 135.5023
+      - country: Uruguay
+        city: Montevideo
+        lat: -34.9011
+        lng: -56.1645
         guests:
           - Damián Siré
     description: |-
