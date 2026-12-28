@@ -25,9 +25,10 @@ export const NOT_FOUND_ROUTE_META: RouteMeta = {
 @Component({
   selector: 'app-not-found-view',
   imports: [RouterLink, BrandIcon],
+  host: { class: 'flex flex-1 flex-col' },
   template: `
     <section
-      class="platform-actions-container mx-auto flex w-full max-w-2xl flex-col items-center py-16 text-center sm:py-24"
+      class="platform-actions-container my-auto mx-auto flex w-full max-w-2xl flex-col items-center py-10 text-center sm:py-12"
     >
       <h1
         class="m-0 text-4xl font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl"

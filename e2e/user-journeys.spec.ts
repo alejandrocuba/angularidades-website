@@ -244,6 +244,7 @@ test.describe('Critical user journeys', () => {
       await expect(page.locator('main a[href*="open.spotify.com"]')).toBeVisible();
       await expect(page.locator('main a[href*="podcasts.apple.com"]')).toBeVisible();
       await expect(page.locator('main a[href="/"]')).toBeVisible();
+      await expect(page.locator('footer')).toBeInViewport();
       expect(errors, `Unexpected runtime errors on ${path}`).toEqual([]);
 
       page.off('pageerror', onPageError);
