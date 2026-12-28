@@ -9,7 +9,7 @@
 - **Language**: Code, filenames, symbols, types, and comments in **English**. UI copy and routes are Spanish (`es`, `<html lang="es">`).
 - **Structure (Intent over Role)**:
   - `src/app/pages/`: File-based routes (`/`, `/patrocinio`, `/acerca`, `/episodios/:slug`).
-  - `src/app/features/`: Domain views and interactive modules.
+  - `src/app/features/`: Reusable domain modules and route-supporting helpers (e.g., globe, episode list, linkify).
   - `src/app/ui/`: Reusable presentation primitives.
   - `src/app/layout/`: Shell, header, and SEO helpers.
   - `src/app/data/`: Contracts (`.model.ts`), selectors, and catalog metadata.
