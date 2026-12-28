@@ -64,7 +64,8 @@ describe('world globe projection', () => {
     }));
 
     const groups = buildStaticGlobeGroups(chain, 10);
-    expect(groups.length).toBeGreaterThanOrEqual(3);
+    expect(groups.length).toBeGreaterThanOrEqual(2);
+    expect(groups[1].lng - groups[0].lng).toBeGreaterThanOrEqual(10);
   });
 
   it('keeps real catalog clusters distributed without mega-blobs across viewports', () => {
@@ -79,8 +80,8 @@ describe('world globe projection', () => {
     expect(Math.max(...laptopGroups.map((g) => g.members.length))).toBeLessThanOrEqual(12);
 
     const mobileGroups = buildStaticGlobeGroups(clusters, computeGroupAngleDeg(360));
-    expect(mobileGroups.length).toBeGreaterThanOrEqual(8);
-    expect(Math.max(...mobileGroups.map((g) => g.members.length))).toBeLessThanOrEqual(16);
+    expect(mobileGroups.length).toBeGreaterThanOrEqual(7);
+    expect(Math.max(...mobileGroups.map((g) => g.members.length))).toBeLessThanOrEqual(22);
 
     for (const groups of [desktopGroups, laptopGroups, mobileGroups]) {
       const totalMembers = groups.reduce((sum, g) => sum + g.members.length, 0);

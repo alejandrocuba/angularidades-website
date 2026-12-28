@@ -136,6 +136,27 @@ export function buildStaticGlobeGroups(
     }
   }
 
+  // Merge any pair of final group centroids that ended up closer than groupAngleDeg
+  // so touch targets never overlap near the globe horizon (WCAG 2.5.8 target-size).
+  let merged = true;
+  while (merged) {
+    merged = false;
+    for (let i = 0; i < groups.length && !merged; i++) {
+      for (let j = i + 1; j < groups.length && !merged; j++) {
+        const ci = vectorToLatLng(groups[i].sumX, groups[i].sumY, groups[i].sumZ);
+        const cj = vectorToLatLng(groups[j].sumX, groups[j].sumY, groups[j].sumZ);
+        if (angularDistanceDeg(ci.lat, ci.lng, cj.lat, cj.lng) < groupAngleDeg) {
+          groups[i].sumX += groups[j].sumX;
+          groups[i].sumY += groups[j].sumY;
+          groups[i].sumZ += groups[j].sumZ;
+          groups[i].members.push(...groups[j].members);
+          groups.splice(j, 1);
+          merged = true;
+        }
+      }
+    }
+  }
+
   return groups.map((g) => {
     const centroid = vectorToLatLng(g.sumX, g.sumY, g.sumZ);
     return {

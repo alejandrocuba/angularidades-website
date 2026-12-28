@@ -96,6 +96,7 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
                   1
                 </span>
                 <span
+                  aria-hidden="true"
                   class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2 py-1 text-xs font-medium leading-none text-[var(--ink-pure)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
                 >
                   {{ group.label }}
@@ -129,6 +130,7 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
                 </span>
                 @if (expandedGroupKey() !== group.key) {
                   <span
+                    aria-hidden="true"
                     class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2 py-1 text-xs font-medium leading-none text-[var(--ink-pure)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
                   >
                     {{ group.label }}
@@ -156,6 +158,7 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
                 class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] bg-[var(--brand-orange)] shadow-lg"
               ></span>
               <span
+                aria-hidden="true"
                 class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2 py-1 text-xs font-medium leading-none text-[var(--ink-pure)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
               >
                 {{ clusterLabel(v.cluster) }}
