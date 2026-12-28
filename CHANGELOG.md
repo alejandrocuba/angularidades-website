@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.9.0...v1.10.0) (2026-12-28)
+
+
+### Features
+
+* **globe,episodes:** add globe entrance, footer repo link, and in-person venue details ([#56](https://github.com/alejandrocuba/angularidades-website/issues/56)) ([1716771](https://github.com/alejandrocuba/angularidades-website/commit/171677169f3fdfd3a6ac1c3577b10107a8ed3815))
+
 ## [1.9.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.8.0...v1.9.0) (2026-12-28)
 
 
