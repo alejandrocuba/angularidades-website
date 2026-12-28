@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { Episode } from '../../data/episode.model';
 import { EPISODES_CATALOG } from '../../data/episodes';
-import { ArchiveView } from './archive-view';
+import HomePage from '../../pages/index.page';
 
 function makeEpisode(num: number, title: string, country = 'España'): Episode {
   const slug = String(num).padStart(2, '0');
@@ -33,14 +33,14 @@ const FIXTURE_EPISODES: Episode[] = [
   makeEpisode(1, 'Primer episodio - Episode 01')
 ];
 
-describe('ArchiveView', () => {
+describe('HomePage', () => {
   it('renders frameless hero, globe, open episode rows with thumbnails and truncated titles', () => {
     TestBed.configureTestingModule({
-      imports: [ArchiveView],
+      imports: [HomePage],
       providers: [provideRouter([]), { provide: EPISODES_CATALOG, useValue: FIXTURE_EPISODES }]
     });
 
-    const fixture = TestBed.createComponent(ArchiveView);
+    const fixture = TestBed.createComponent(HomePage);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('h1')).not.toBeNull();
@@ -90,11 +90,11 @@ describe('ArchiveView', () => {
 
   it('populates the search input when clicking a country without keeping it selected', () => {
     TestBed.configureTestingModule({
-      imports: [ArchiveView],
+      imports: [HomePage],
       providers: [provideRouter([]), { provide: EPISODES_CATALOG, useValue: FIXTURE_EPISODES }]
     });
 
-    const fixture = TestBed.createComponent(ArchiveView);
+    const fixture = TestBed.createComponent(HomePage);
     fixture.detectChanges();
 
     const searchInput = fixture.nativeElement.querySelector(
