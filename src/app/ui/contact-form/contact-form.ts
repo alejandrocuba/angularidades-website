@@ -13,55 +13,10 @@ import {
 import { email, form, FormField, required, submit } from '@angular/forms/signals';
 import { PODCAST_LINKS } from '../../data/podcast-meta';
 import { BrandIcon } from '../icons/brand-icons';
+import { loadTurnstile } from './turnstile-loader';
 
 const CONTACT_ENDPOINT = '/api/contact';
 const TURNSTILE_SITEKEY = '0x4AAAAAAG_XbzMVLe2QVmg8';
-const TURNSTILE_SCRIPT_SRC =
-  'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-
-interface TurnstileApi {
-  render: (
-    container: HTMLElement,
-    options: {
-      sitekey: string;
-      action?: string;
-      theme?: 'dark' | 'light' | 'auto';
-      callback?: (token: string) => void;
-      'expired-callback'?: () => void;
-      'error-callback'?: () => void;
-    }
-  ) => string;
-  reset: (widgetId: string) => void;
-  remove: (widgetId: string) => void;
-}
-
-declare global {
-  interface Window {
-    turnstile?: TurnstileApi;
-  }
-}
-
-let turnstileScriptPromise: Promise<TurnstileApi | null> | null = null;
-
-function loadTurnstile(): Promise<TurnstileApi | null> {
-  if (typeof window === 'undefined') return Promise.resolve(null);
-  if (window.turnstile) return Promise.resolve(window.turnstile);
-  if (turnstileScriptPromise) return turnstileScriptPromise;
-
-  turnstileScriptPromise = new Promise((resolve) => {
-    const script = document.createElement('script');
-    script.src = TURNSTILE_SCRIPT_SRC;
-    script.async = true;
-    script.defer = true;
-    script.onload = () => resolve(window.turnstile ?? null);
-    script.onerror = () => {
-      turnstileScriptPromise = null;
-      resolve(null);
-    };
-    document.head.appendChild(script);
-  });
-  return turnstileScriptPromise;
-}
 
 @Component({
   selector: 'app-contact-form',
@@ -100,9 +55,6 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
           <p class="mt-1.5 mb-0 text-base leading-[1.6] text-[var(--ink-secondary)]">
             Gracias por escribirnos. Recibimos tu mensaje y te responderemos lo antes posible.
           </p>
-          @if (!hasEndpoint) {
-            <a [href]="mailtoHref()" class="btn-secondary mt-4"> Abrir correo con mi solicitud </a>
-          }
         </div>
       } @else {
         <form
@@ -183,9 +135,7 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
             }
           </div>
 
-          @if (hasEndpoint) {
-            <div #turnstileContainer class="sm:col-span-2"></div>
-          }
+          <div #turnstileContainer class="sm:col-span-2"></div>
 
           @if (submitError(); as errorKind) {
             <p role="alert" class="m-0 text-sm text-[var(--brand-orange)] sm:col-span-2">
@@ -244,8 +194,8 @@ export class ContactForm {
   private readonly turnstileContainer = viewChild<ElementRef<HTMLElement>>('turnstileContainer');
   private turnstileWidgetId: string | null = null;
   private turnstileToken = '';
+  private destroyed = false;
 
-  protected readonly hasEndpoint = Boolean(CONTACT_ENDPOINT);
   protected readonly linkedinUrl = PODCAST_LINKS.linkedin;
   protected readonly submitted = signal(false);
   protected readonly isSubmitting = signal(false);
@@ -273,21 +223,13 @@ export class ContactForm {
     required(s.message);
   });
 
-  protected readonly mailtoHref = computed(() => {
-    const m = this.contactModel();
-    const subject = encodeURIComponent(`[Angularidades] ${this.subjectLabel()} - ${m.name}`);
-    const body = encodeURIComponent(`${m.message}\n\n${m.name}\n${m.email}`);
-    return `mailto:${this.recipientEmail()}?subject=${subject}&body=${body}`;
-  });
-
   constructor() {
-    if (this.hasEndpoint) {
-      afterNextRender(() => {
-        void this.mountTurnstile();
-      });
-    }
+    afterNextRender(() => {
+      void this.mountTurnstile();
+    });
 
     this.destroyRef.onDestroy(() => {
+      this.destroyed = true;
       if (this.turnstileWidgetId && typeof window !== 'undefined') {
         window.turnstile?.remove(this.turnstileWidgetId);
         this.turnstileWidgetId = null;
@@ -297,9 +239,9 @@ export class ContactForm {
 
   private async mountTurnstile(): Promise<void> {
     const el = this.turnstileContainer()?.nativeElement;
-    if (!el || this.turnstileWidgetId) return;
+    if (!el || this.turnstileWidgetId || this.destroyed) return;
     const api = await loadTurnstile();
-    if (!api || !this.turnstileContainer()?.nativeElement) return;
+    if (!api || this.destroyed || !this.turnstileContainer()?.nativeElement) return;
     this.turnstileWidgetId = api.render(el, {
       sitekey: TURNSTILE_SITEKEY,
       action: this.topic(),
@@ -338,14 +280,6 @@ export class ContactForm {
       const m = this.contactModel();
       if (m.website) return;
       this.submitError.set(null);
-
-      if (!this.hasEndpoint) {
-        if (typeof window !== 'undefined') {
-          window.location.href = this.mailtoHref();
-        }
-        this.submitted.set(true);
-        return;
-      }
 
       if (!this.turnstileToken) {
         this.submitError.set('turnstile');

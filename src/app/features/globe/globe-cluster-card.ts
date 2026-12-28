@@ -1,4 +1,13 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  output,
+  viewChild
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { GlobeLocationCluster } from '../../data/episode.model';
 import { BrandIcon } from '../../ui/icons/brand-icons';
@@ -9,6 +18,7 @@ import { EpisodeList } from '../archive/episode-list';
   imports: [BrandIcon, EpisodeList],
   template: `
     <div
+      #popoverEl
       id="location-popover"
       class="app-popover"
       popover="auto"
@@ -62,9 +72,21 @@ import { EpisodeList } from '../archive/episode-list';
 })
 export class GlobeClusterCard {
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly popoverEl = viewChild<ElementRef<HTMLElement>>('popoverEl');
+  private pendingRafId: number | null = null;
 
   readonly cluster = input<GlobeLocationCluster | null>(null);
   readonly closeCard = output<void>();
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.pendingRafId !== null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(this.pendingRafId);
+        this.pendingRafId = null;
+      }
+    });
+  }
 
   protected readonly episodeCountLabel = computed(() => {
     const active = this.cluster();
@@ -75,8 +97,8 @@ export class GlobeClusterCard {
   });
 
   protected onGuestClick(guest: string): void {
-    const popover = document.getElementById('location-popover') as
-      (HTMLElement & { hidePopover?: () => void }) | null;
+    const popover = this.popoverEl()?.nativeElement as
+      (HTMLElement & { hidePopover?: () => void }) | undefined;
     popover?.hidePopover?.();
     this.closeCard.emit();
     void this.router.navigate(['/'], {
@@ -86,7 +108,11 @@ export class GlobeClusterCard {
     const reducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    requestAnimationFrame(() => {
+    if (this.pendingRafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.pendingRafId);
+    }
+    this.pendingRafId = requestAnimationFrame(() => {
+      this.pendingRafId = null;
       document.getElementById('episodes-section')?.scrollIntoView({
         behavior: reducedMotion ? 'auto' : 'smooth',
         block: 'start'
