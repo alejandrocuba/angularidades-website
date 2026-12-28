@@ -1,7 +1,6 @@
 import {
   afterNextRender,
   afterRenderEffect,
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -28,7 +27,6 @@ const LOAD_MORE_STEP = 8;
 @Component({
   selector: 'app-episode-list',
   imports: [RouterLink, EpisodeDatePipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
       #scrollContainer

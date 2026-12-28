@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { afterNextRender, ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { afterNextRender, Component, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { StarfieldHost } from './ui/starfield/starfield-host';
@@ -10,7 +10,6 @@ import { SeoHeadService } from './layout/seo-head';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, StarfieldHost, SiteHeader, SiteFooter],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-starfield />
     <div class="app-shell-layer">

@@ -1,6 +1,5 @@
 import {
   afterNextRender,
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
@@ -11,7 +10,6 @@ import { StarfieldController } from './starfield-controller';
 
 @Component({
   selector: 'app-starfield',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div #host class="starfield-backdrop" aria-hidden="true"></div>`
 })
 export class StarfieldHost {

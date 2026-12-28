@@ -1,6 +1,5 @@
 import {
   afterNextRender,
-  ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
@@ -19,7 +18,6 @@ const THUMBNAIL_CASCADE: readonly ThumbnailVariant[] = ['maxresdefault', 'sddefa
 @Component({
   selector: 'app-youtube-facade',
   imports: [BrandIcon],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
     <div class="youtube-facade">

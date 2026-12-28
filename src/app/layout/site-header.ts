@@ -1,12 +1,4 @@
-import {
-  afterNextRender,
-  ChangeDetectionStrategy,
-  Component,
-  effect,
-  ElementRef,
-  inject,
-  viewChild
-} from '@angular/core';
+import { afterNextRender, Component, effect, ElementRef, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { BrandIcon } from '../ui/icons/brand-icons';
@@ -22,7 +14,6 @@ interface NavItem {
 @Component({
   selector: 'app-site-header',
   imports: [RouterLink, RouterLinkActive, BrandIcon],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="site-header">
       <div class="header-inner">

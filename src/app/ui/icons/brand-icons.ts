@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 export type IconName =
   | 'search'
@@ -22,7 +22,6 @@ export type IconName =
 
 @Component({
   selector: 'app-icon',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @switch (name()) {
       @case ('search') {
