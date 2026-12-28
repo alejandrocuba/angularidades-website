@@ -58,6 +58,51 @@ describe('ContactForm', () => {
     fixture.detectChanges();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(el.querySelector('[role="status"]')?.textContent).toContain('Mensaje enviado');
+    const status = el.querySelector('[role="status"]');
+    expect(status?.textContent).toContain('Mensaje enviado');
+    expect(status?.classList.contains('border')).toBe(false);
+  });
+
+  it('reopens form with preserved values and remounts Turnstile when subjectLabel changes', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const el = fixture.nativeElement as HTMLElement;
+    const nameInput = el.querySelector(
+      'input[type="text"]:not([tabindex="-1"])'
+    ) as HTMLInputElement;
+    const emailInput = el.querySelector('input[type="email"]') as HTMLInputElement;
+    const messageInput = el.querySelector('textarea') as HTMLTextAreaElement;
+
+    nameInput.value = 'Ada';
+    nameInput.dispatchEvent(new Event('input'));
+    emailInput.value = 'ada@example.com';
+    emailInput.dispatchEvent(new Event('input'));
+    messageInput.value = 'Consulta inicial';
+    messageInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(el.querySelector('[role="status"]')).not.toBeNull();
+
+    fixture.componentRef.setInput('subjectLabel', 'Episodio dedicado');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(el.querySelector('[role="status"]')).toBeNull();
+    const reopenedName = el.querySelector(
+      'input[type="text"]:not([tabindex="-1"])'
+    ) as HTMLInputElement;
+    const reopenedEmail = el.querySelector('input[type="email"]') as HTMLInputElement;
+    const reopenedMessage = el.querySelector('textarea') as HTMLTextAreaElement;
+
+    expect(reopenedName.value).toBe('Ada');
+    expect(reopenedEmail.value).toBe('ada@example.com');
+    expect(reopenedMessage.value).toBe('Consulta inicial');
+    expect(window.turnstile?.remove).toHaveBeenCalledWith('widget-1');
   });
 });

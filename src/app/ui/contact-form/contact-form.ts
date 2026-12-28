@@ -1,13 +1,14 @@
 import {
-  afterNextRender,
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   input,
   output,
   signal,
+  untracked,
   viewChild
 } from '@angular/core';
 import { email, form, FormField, required, submit } from '@angular/forms/signals';
@@ -46,11 +47,7 @@ const TURNSTILE_SITEKEY = '0x4AAAAAAG_XbzMVLe2QVmg8';
 
     <div [id]="fieldsetId()" class="obsidian-panel m-0 min-w-0 p-6 sm:p-8">
       @if (submitted()) {
-        <div
-          role="status"
-          aria-live="polite"
-          class="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5"
-        >
+        <div role="status" aria-live="polite">
           <p class="m-0 text-base font-bold text-[var(--ink-pure)]">Mensaje enviado</p>
           <p class="mt-1.5 mb-0 text-base leading-[1.6] text-[var(--ink-secondary)]">
             Gracias por escribirnos. Recibimos tu mensaje y te responderemos lo antes posible.
@@ -194,6 +191,7 @@ export class ContactForm {
   private readonly turnstileContainer = viewChild<ElementRef<HTMLElement>>('turnstileContainer');
   private turnstileWidgetId: string | null = null;
   private turnstileToken = '';
+  private lastSubjectLabel: string | null = null;
   private destroyed = false;
 
   protected readonly linkedinUrl = PODCAST_LINKS.linkedin;
@@ -224,17 +222,39 @@ export class ContactForm {
   });
 
   constructor() {
-    afterNextRender(() => {
+    effect(() => {
+      const current = this.subjectLabel();
+      if (this.lastSubjectLabel !== null && this.lastSubjectLabel !== current) {
+        if (untracked(() => this.submitted())) {
+          this.submitted.set(false);
+          this.submitError.set(null);
+        }
+      }
+      this.lastSubjectLabel = current;
+    });
+
+    effect(() => {
+      const el = this.turnstileContainer()?.nativeElement;
+      if (typeof window === 'undefined') return;
+      if (!el) {
+        this.removeTurnstile();
+        return;
+      }
       void this.mountTurnstile();
     });
 
     this.destroyRef.onDestroy(() => {
       this.destroyed = true;
-      if (this.turnstileWidgetId && typeof window !== 'undefined') {
-        window.turnstile?.remove(this.turnstileWidgetId);
-        this.turnstileWidgetId = null;
-      }
+      this.removeTurnstile();
     });
+  }
+
+  private removeTurnstile(): void {
+    this.turnstileToken = '';
+    if (this.turnstileWidgetId && typeof window !== 'undefined') {
+      window.turnstile?.remove(this.turnstileWidgetId);
+      this.turnstileWidgetId = null;
+    }
   }
 
   private async mountTurnstile(): Promise<void> {
@@ -306,7 +326,9 @@ export class ContactForm {
         this.submitError.set('network');
       } finally {
         this.isSubmitting.set(false);
-        this.resetTurnstile();
+        if (!this.submitted()) {
+          this.resetTurnstile();
+        }
       }
     });
   }
