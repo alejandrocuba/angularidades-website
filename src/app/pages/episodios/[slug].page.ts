@@ -297,6 +297,12 @@ export default class EpisodeDetailPage {
         return;
       }
       this.seoHead.setNoIndex(false);
+      const thumbnailUrl =
+        buildYoutubeThumbnailUrl(ep.videoId, 'hqdefault') ??
+        'https://angularidades.com/assets/brand/og-cover.jpg';
+      const uploadDate = ep.publishedAt.includes('T')
+        ? ep.publishedAt
+        : `${ep.publishedAt}T00:00:00Z`;
       this.seoHead.setJsonLd({
         '@context': 'https://schema.org',
         '@type': 'PodcastEpisode',
@@ -314,6 +320,9 @@ export default class EpisodeDetailPage {
         associatedMedia: {
           '@type': 'VideoObject',
           name: this.displayTitle(),
+          description: ep.description || this.displayTitle(),
+          thumbnailUrl,
+          uploadDate,
           contentUrl: ep.youtubeUrl
         }
       });
