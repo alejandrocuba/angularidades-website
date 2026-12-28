@@ -7,7 +7,7 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
 
 export const NOT_FOUND_TITLE = 'Página no encontrada | Angularidades';
 export const NOT_FOUND_DESCRIPTION =
-  'Esta página no existe en este sitio, pero puedes consultar cualquiera de los episodios en la página principal, en YouTube o en tu plataforma de podcast favorita.';
+  'Esta página no existe en este sitio, pero puedes consultar cualquiera de los episodios en YouTube o en tu plataforma de podcast favorita.';
 
 export const NOT_FOUND_ROUTE_META: RouteMeta = {
   title: NOT_FOUND_TITLE,
@@ -29,21 +29,16 @@ export const NOT_FOUND_ROUTE_META: RouteMeta = {
     <section
       class="platform-actions-container mx-auto flex w-full max-w-2xl flex-col items-center py-16 text-center sm:py-24"
     >
-      <p
-        class="m-0 text-sm font-bold uppercase tracking-[0.14em] text-[var(--brand-orange)] tabular-meta"
-      >
-        Error 404
-      </p>
       <h1
-        class="mt-3 mb-0 text-4xl font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl"
+        class="m-0 text-4xl font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl"
       >
         Página no encontrada
       </h1>
       <p
         class="mt-5 mb-0 max-w-[48ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-[1.125rem]"
       >
-        Esta página no existe en este sitio, pero puedes consultar cualquiera de los episodios en la
-        página principal, en YouTube o en tu plataforma de podcast favorita.
+        Esta página no existe en este sitio, pero puedes consultar cualquiera de los episodios en
+        YouTube o en tu plataforma de podcast favorita.
       </p>
 
       <ul class="platform-actions mt-7 mb-0 list-none justify-center p-0" role="list">
@@ -92,7 +87,7 @@ export const NOT_FOUND_ROUTE_META: RouteMeta = {
         class="indicator-action mt-6 inline-flex min-h-11 items-center gap-2 px-1 text-base font-medium"
       >
         <app-icon name="arrow-left" [size]="16" />
-        <span>Volver a la página principal</span>
+        <span>Ir a la página principal</span>
       </a>
     </section>
   `
