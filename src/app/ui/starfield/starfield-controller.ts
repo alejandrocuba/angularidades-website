@@ -7,20 +7,11 @@ export class StarfieldController {
   private readonly power: StarfieldPowerManager;
   private runtime?: StarfieldRuntime;
   private canvasEl?: HTMLCanvasElement;
-  private snapshotEl: HTMLImageElement;
   private isInitializing = false;
   private disposed = false;
   private cancelScheduledInit?: () => void;
 
   constructor(private readonly hostEl: HTMLElement) {
-    this.snapshotEl = document.createElement('img');
-    this.snapshotEl.src = '/starfield-static.svg';
-    this.snapshotEl.alt = '';
-    this.snapshotEl.className = 'starfield-canvas-snapshot';
-    this.snapshotEl.setAttribute('aria-hidden', 'true');
-    this.snapshotEl.decoding = 'async';
-    this.hostEl.prepend(this.snapshotEl);
-
     this.power = new StarfieldPowerManager(this.cleanup, {
       onNoticeTriggered: () => undefined,
       onNoticeCleared: () => {
@@ -100,12 +91,9 @@ export class StarfieldController {
         this.power,
         this.cleanup
       );
-      if (this.disposed) {
+      if (this.disposed || !started) {
         this.runtime.dispose();
         return;
-      }
-      if (started) {
-        this.hostEl.classList.add('has-canvas');
       }
     } finally {
       this.isInitializing = false;
@@ -118,7 +106,5 @@ export class StarfieldController {
     this.cancelScheduledInit = undefined;
     this.cleanup.dispose();
     this.canvasEl?.remove();
-    this.snapshotEl.remove();
-    this.hostEl.classList.remove('has-canvas');
   }
 }
