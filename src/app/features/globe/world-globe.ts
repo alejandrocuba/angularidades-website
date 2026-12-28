@@ -30,9 +30,8 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
     <section class="relative flex items-center justify-center" aria-label="Comunidad en el mundo">
       <div
         #stage
-        class="relative mx-auto aspect-square w-full max-w-[30rem] cursor-grab select-none touch-pan-y transition-opacity duration-200 active:cursor-grabbing sm:max-w-[34rem] lg:max-w-[44rem]"
-        [class.opacity-0]="!isReady()"
-        [class.opacity-100]="isReady()"
+        class="globe-stage relative mx-auto aspect-square w-full max-w-[30rem] cursor-grab select-none touch-pan-y active:cursor-grabbing sm:max-w-[34rem] lg:max-w-[44rem]"
+        [class.is-ready]="isReady()"
         (pointerenter)="interaction.setHovering(true)"
         (pointerleave)="interaction.setHovering(false)"
         (pointerdown)="onPointerDown($event)"

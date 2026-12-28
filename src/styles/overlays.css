@@ -347,7 +347,30 @@ body:has(#location-popover:popover-open) {
   background-color: rgba(10, 4, 1, 0.72);
 }
 
+.globe-stage {
+  opacity: 0;
+}
+
+.globe-stage.is-ready {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  @keyframes globe-enter {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .globe-stage.is-ready {
+    animation: globe-enter 1380ms var(--ease-out-expo) both;
+  }
+
   @keyframes globe-vertex-in {
     0% {
       opacity: 0;
