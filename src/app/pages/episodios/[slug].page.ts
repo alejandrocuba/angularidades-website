@@ -88,13 +88,27 @@ export const routeMeta: RouteMeta = {
                     @if (!isFirst) {
                       <span aria-hidden="true" class="text-[var(--ink-muted)]">&middot;</span>
                     }
-                    <a
-                      [routerLink]="homeRoute"
-                      [queryParams]="{ q: loc.country }"
-                      class="indicator-action inline-flex items-center px-0.5 text-base"
-                    >
-                      {{ loc.country }}
-                    </a>
+                    <span class="inline-flex flex-wrap items-center gap-x-1">
+                      <a
+                        [routerLink]="homeRoute"
+                        [queryParams]="{ q: loc.country }"
+                        class="indicator-action inline-flex items-center gap-1 px-0.5 text-base"
+                      >
+                        @if (loc.inPerson && loc.city) {
+                          <app-icon
+                            name="map-pin"
+                            [size]="15"
+                            class="shrink-0 text-[var(--brand-orange)]"
+                          />
+                          <span>{{ loc.city }}, {{ loc.country }}</span>
+                        } @else {
+                          {{ loc.country }}
+                        }
+                      </a>
+                      @if (loc.inPerson && loc.event) {
+                        <span class="text-[var(--ink-muted)]">en {{ loc.event }}</span>
+                      }
+                    </span>
                   }
                 </span>
               }
@@ -253,6 +267,9 @@ export const routeMeta: RouteMeta = {
                 <time [attr.datetime]="ep.recordedAt">
                   {{ ep.recordedAt | episodeDate }}
                 </time>
+                @if (inPersonLocation()?.event; as eventName) {
+                  durante {{ eventName }}
+                }
               </p>
             }
           </section>
@@ -333,6 +350,9 @@ export default class EpisodeDetailPage {
   }
 
   protected readonly episode = computed(() => this.episodesRepo.bySlug(this.slug()));
+  protected readonly inPersonLocation = computed(
+    () => this.episode()?.locations.find((loc) => loc.inPerson) ?? null
+  );
   protected readonly adjacent = computed(() =>
     this.episode()
       ? this.episodesRepo.adjacent(this.episode()!.slug)

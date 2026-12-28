@@ -45,12 +45,16 @@ function angularDistanceDeg(lat1: number, lng1: number, lat2: number, lng2: numb
   return c / DEG_TO_RAD;
 }
 
+export function formatClusterLabel(cluster: GlobeLocationCluster): string {
+  if (cluster.event && cluster.city) return `${cluster.event} · ${cluster.city}`;
+  return cluster.event || cluster.city || cluster.country;
+}
+
 function buildGroupLabel(members: GlobeLocationCluster[]): string {
   if (members.length === 1) {
-    const m = members[0];
-    return m.event || m.city || m.country;
+    return formatClusterLabel(members[0]);
   }
-  const names = Array.from(new Set(members.map((m) => m.event || m.city || m.country)));
+  const names = Array.from(new Set(members.map(formatClusterLabel)));
   if (names.length <= 3) return names.join(' · ');
   return `${names.slice(0, 3).join(' · ')} (+${names.length - 3})`;
 }
