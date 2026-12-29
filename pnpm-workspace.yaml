@@ -42,7 +42,9 @@ minimumReleaseAgeExclude:
   - '@angular/platform-browser@22.3.4'
   - '@angular/platform-server@22.3.4'
   - '@angular/router@22.3.4'
+  - 'node-forge@1.5.0'
 
 overrides:
   tar: '>=8.0.2'
   minimatch: '>=11.0.8'
+  node-forge: '>=1.5.0'
