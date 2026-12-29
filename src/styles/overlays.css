@@ -411,4 +411,95 @@ body:has(#location-popover:popover-open) {
   [popover] {
     border: 2px solid CanvasText;
   }
+
+  .footer-tech-panel.is-open {
+    border-block-end-color: CanvasText;
+  }
+}
+
+/* Footer Upward Technical Info Disclosure & Live CWV */
+.footer-tech-panel {
+  interpolate-size: allow-keywords;
+  block-size: 0;
+  overflow: clip;
+  contain: layout;
+  visibility: hidden;
+  opacity: 0;
+  border-block-end: 1px solid transparent;
+}
+
+.footer-tech-panel.is-open {
+  block-size: auto;
+  visibility: visible;
+  opacity: 1;
+  border-block-end-color: var(--border-hairline);
+}
+
+.footer-tech-panel-inner {
+  transform: translateY(8px);
+}
+
+.footer-tech-panel.is-open .footer-tech-panel-inner {
+  transform: translateY(0);
+}
+
+.footer-disclosure-caret {
+  display: inline-flex;
+  transform: rotate(0deg);
+}
+
+.footer-disclosure-caret.is-open {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .footer-tech-panel {
+    transition:
+      block-size var(--duration-normal) var(--ease-out-expo),
+      opacity var(--duration-normal) var(--ease-out-expo),
+      border-color var(--duration-normal) var(--ease-out-expo),
+      visibility var(--duration-normal) allow-discrete;
+  }
+
+  .footer-tech-panel-inner,
+  .footer-disclosure-caret {
+    transition: transform var(--duration-normal) var(--ease-out-expo);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-tech-panel,
+  .footer-tech-panel-inner,
+  .footer-disclosure-caret {
+    transition: none;
+    transform: none;
+  }
+}
+
+.cwv-abbr {
+  text-decoration: none;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--ink-muted) 0,
+    var(--ink-muted) 2px,
+    transparent 2px,
+    transparent 7px
+  );
+  background-position: 0 100%;
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  cursor: help;
+  color: var(--ink-pure);
+}
+
+.cwv-abbr:hover,
+.cwv-abbr:focus-visible {
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--brand-orange) 0,
+    var(--brand-orange) 2px,
+    transparent 2px,
+    transparent 7px
+  );
 }
