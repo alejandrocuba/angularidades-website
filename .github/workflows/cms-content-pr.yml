@@ -5,6 +5,7 @@ on:
     branches: ['content']
     paths:
       - 'src/content/pages/**'
+      - 'src/content/episodes.yaml'
       - 'public/assets/about/**'
 
 permissions:
