@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.3](https://github.com/alejandrocuba/angularidades-website/compare/v1.11.2...v1.11.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* **app:** harden globe a11y, runtime motion controls, Three.js bundle, and worker CI ([#66](https://github.com/alejandrocuba/angularidades-website/issues/66)) ([67570b2](https://github.com/alejandrocuba/angularidades-website/commit/67570b2c133300217dc7b849b1ad2079263abd9b))
+
 ## [1.11.2](https://github.com/alejandrocuba/angularidades-website/compare/v1.11.1...v1.11.2) (2026-12-29)
 
 
