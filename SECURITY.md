@@ -3,11 +3,6 @@
 > [!IMPORTANT]
 > This document outlines the security posture, vulnerability reporting, and incident response procedures for this project. Maintainers and contributors must adhere to these practices to protect user data and ensure system integrity.
 
-## Security Headers & Static Hosting
-
-> [!NOTE]
-> `public/_headers` documents the intended security and cache headers (CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and `Cache-Control`). **GitHub Pages does not process `_headers` files natively.** Enforce these rules via Cloudflare Response Header Transform Rules (the production DNS/proxy layer) or by migrating static hosting to Cloudflare Pages/Workers Static Assets.
-
 ## Supported Versions
 
 Only the latest release on the primary development branch is actively supported with security updates. We do not maintain security patches for older major or minor versions.
