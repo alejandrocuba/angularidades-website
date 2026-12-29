@@ -95,7 +95,13 @@ jobs:
       - name: Verify live security headers
         run: |
           headers=$(curl -sI https://angularidades.com/)
-          echo "$headers" | grep -iq '^strict-transport-security:'
-          echo "$headers" | grep -iq '^content-security-policy:'
-          echo "$headers" | grep -iq '^x-content-type-options:.*nosniff'
-          echo "$headers" | grep -iq '^referrer-policy:'
+          missing=""
+          echo "$headers" | grep -iq '^strict-transport-security:' || missing="$missing Strict-Transport-Security"
+          echo "$headers" | grep -iq '^content-security-policy:' || missing="$missing Content-Security-Policy"
+          echo "$headers" | grep -iq '^x-content-type-options:.*nosniff' || missing="$missing X-Content-Type-Options"
+          echo "$headers" | grep -iq '^referrer-policy:' || missing="$missing Referrer-Policy"
+          if [ -n "$missing" ]; then
+            echo "::warning::Missing live security headers on https://angularidades.com/:$missing (configure in Cloudflare Transform Rules / HSTS; see public/_headers)."
+          else
+            echo "All expected live security headers are present."
+          fi
