@@ -49,11 +49,7 @@ async function attachCwvObserver(page: Page): Promise<void> {
   });
 }
 
-async function assertRouteHealth(
-  page: Page,
-  path: string,
-  expectedLang: 'es' | 'en'
-): Promise<void> {
+async function assertRouteHealth(page: Page, path: string, expectedLang: 'es'): Promise<void> {
   const runtimeErrors: string[] = [];
   const onConsole = (msg: { type: () => string; text: () => string }) => {
     const text = msg.text();

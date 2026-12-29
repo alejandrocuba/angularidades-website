@@ -25,7 +25,7 @@ import { EpisodeList } from '../features/archive/episode-list';
 import { EpisodeSearchBar } from '../features/archive/episode-search-bar';
 import { WorldGlobe } from '../features/globe/world-globe';
 import { buildStaticRouteMeta, SeoHeadService } from '../layout/seo-head';
-import { BrandIcon } from '../ui/icons/brand-icons';
+import { PlatformActions } from '../ui/platform-actions/platform-actions';
 
 export const routeMeta = buildStaticRouteMeta(
   'Angularidades | Podcast sobre Angular',
@@ -35,7 +35,7 @@ export const routeMeta = buildStaticRouteMeta(
 
 @Component({
   selector: 'app-home-page',
-  imports: [BrandIcon, EpisodeList, EpisodeSearchBar, WorldGlobe],
+  imports: [EpisodeList, EpisodeSearchBar, PlatformActions, WorldGlobe],
   template: `
     <div class="flex flex-col gap-4 sm:gap-6">
       <!-- Above-the-Fold Editorial Hero + Opaque Glowing 3D Globe -->
@@ -54,49 +54,7 @@ export const routeMeta = buildStaticRouteMeta(
             >
               {{ homeContent.heroSubtitle }}
             </p>
-            <ul
-              class="platform-actions mt-5 mb-0 list-none justify-center p-0 lg:justify-start"
-              role="list"
-            >
-              <li>
-                <a
-                  [href]="links.youtube"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn-primary whitespace-nowrap"
-                >
-                  <app-icon name="youtube" [size]="16" />
-                  <span>Ver en YouTube</span>
-                  <app-icon name="arrow-up-right" [size]="16" />
-                </a>
-              </li>
-              <li>
-                <a
-                  [href]="links.spotify"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Spotify"
-                  class="btn-secondary whitespace-nowrap"
-                >
-                  <app-icon name="spotify" [size]="16" />
-                  <span class="platform-btn-label">Spotify</span>
-                  <app-icon name="arrow-up-right" [size]="16" class="platform-btn-ext" />
-                </a>
-              </li>
-              <li>
-                <a
-                  [href]="links.apple"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Apple Podcasts"
-                  class="btn-secondary whitespace-nowrap"
-                >
-                  <app-icon name="apple" [size]="16" />
-                  <span class="platform-btn-label">Apple Podcasts</span>
-                  <app-icon name="arrow-up-right" [size]="16" class="platform-btn-ext" />
-                </a>
-              </li>
-            </ul>
+            <app-platform-actions listClass="mt-5 mb-0 justify-center lg:justify-start" />
           </div>
 
           <div class="relative z-0">
@@ -148,7 +106,6 @@ export default class HomePage {
   private readonly episodesRepo = inject(EpisodesRepository);
   private readonly seoHead = inject(SeoHeadService);
   protected readonly homeContent = HOME_CONTENT;
-  protected readonly links = PODCAST_LINKS;
   protected readonly topics = TOPIC_FILTERS;
 
   private readonly episodesSection = viewChild<ElementRef<HTMLElement>>('episodesSection');

@@ -192,25 +192,57 @@ export function projectGlobeGroups(
   return visible;
 }
 
-export function buildExpandedGeometry(group: GlobeGroup): ExpandedGeometry {
+export function buildExpandedGeometry(group: GlobeGroup, stageSize = 320): ExpandedGeometry {
   const count = group.members.length;
+  const safeStage = Math.max(220, stageSize);
   const baseRadius = count <= 2 ? 7.2 : count === 3 ? 8.2 : count <= 5 ? 9.2 : 10.2;
-  const step = (Math.PI * 2) / count;
-  const startAngle = -Math.PI * 0.62;
+  const minSepPx = 46;
+  const minCenterPx = 46;
+  const chordRadiusPx = count > 1 ? minSepPx / (2 * Math.sin(Math.PI / count)) : minCenterPx;
+  const minRadiusPx = Math.max(minCenterPx, chordRadiusPx);
+  const minRadiusPct = (minRadiusPx / safeStage) * 100;
+  const marginPct = Math.max(10, (22 / safeStage) * 100);
+  const clampPct = (val: number) => Math.max(marginPct, Math.min(100 - marginPct, val));
 
-  const vertices: ExpandedPinVertex[] = group.members.map((cluster, idx) => {
-    const jitterAngle = Math.sin(idx * 2.1 + 0.7) * 0.16;
-    const jitterRadius = (idx % 2 === 0 ? -1 : 1) * (count > 2 ? 1.1 : 0);
-    const angle = startAngle + step * idx + jitterAngle;
-    const radius = baseRadius + jitterRadius;
-    const rawX = group.xPct + Math.cos(angle) * radius;
-    const rawY = group.yPct + Math.sin(angle) * radius;
-    return {
-      cluster,
-      xPct: Math.max(10, Math.min(90, rawX)),
-      yPct: Math.max(10, Math.min(90, rawY))
-    };
-  });
+  const startAngle = -Math.PI * 0.62;
+  const vertices: ExpandedPinVertex[] = [];
+
+  if (minRadiusPct > 38 && count > 6) {
+    const innerCount = Math.min(6, count);
+    const innerRadius = Math.max(15, (48 / safeStage) * 100);
+    const outerCount = count - innerCount;
+    const outerRadius = Math.min(40, innerRadius + (48 / safeStage) * 100);
+
+    group.members.forEach((cluster, idx) => {
+      const isInner = idx < innerCount;
+      const ringCount = isInner ? innerCount : outerCount;
+      const ringIdx = isInner ? idx : idx - innerCount;
+      const angle =
+        startAngle + ((Math.PI * 2) / ringCount) * ringIdx + (isInner ? 0 : Math.PI / ringCount);
+      const radius = isInner ? innerRadius : outerRadius;
+      vertices.push({
+        cluster,
+        xPct: clampPct(group.xPct + Math.cos(angle) * radius),
+        yPct: clampPct(group.yPct + Math.sin(angle) * radius)
+      });
+    });
+  } else {
+    const step = (Math.PI * 2) / count;
+    const useJitter = minRadiusPct <= baseRadius;
+    const effectiveRadius = Math.max(baseRadius, minRadiusPct);
+
+    group.members.forEach((cluster, idx) => {
+      const jitterAngle = useJitter ? Math.sin(idx * 2.1 + 0.7) * 0.16 : 0;
+      const jitterRadius = useJitter ? (idx % 2 === 0 ? -1 : 1) * (count > 2 ? 1.1 : 0) : 0;
+      const angle = startAngle + step * idx + jitterAngle;
+      const radius = effectiveRadius + jitterRadius;
+      vertices.push({
+        cluster,
+        xPct: clampPct(group.xPct + Math.cos(angle) * radius),
+        yPct: clampPct(group.yPct + Math.sin(angle) * radius)
+      });
+    });
+  }
 
   return {
     centerX: group.xPct,

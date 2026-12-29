@@ -60,25 +60,6 @@
   }
 }
 
-@keyframes scroll-cue-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(2.5px);
-  }
-}
-
-.episode-scroll-cue-icon {
-  animation: scroll-cue-float 2.6s ease-in-out infinite;
-}
-
-.indicator-action:hover .episode-scroll-cue-icon,
-.indicator-action:focus-visible .episode-scroll-cue-icon {
-  animation-play-state: paused;
-}
-
 .obsidian-panel .episode-feed-viewport,
 .app-popover .episode-feed-viewport {
   max-block-size: none;
@@ -143,10 +124,6 @@
   .episode-row,
   .episode-row h2 a {
     transition: none;
-  }
-
-  .episode-scroll-cue-icon {
-    animation: none;
   }
 }
 

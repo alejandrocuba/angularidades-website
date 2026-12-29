@@ -29,12 +29,6 @@ export const EPISODES_CATALOG = new InjectionToken<readonly Episode[]>('EPISODES
   factory: () => ALL_EPISODES
 });
 
-export interface CatalogStats {
-  episodeCount: number;
-  guestCount: number;
-  countryCount: number;
-}
-
 @Injectable({ providedIn: 'root' })
 export class EpisodesRepository {
   private readonly episodes = inject(EPISODES_CATALOG);
@@ -54,10 +48,6 @@ export class EpisodesRepository {
   locationClusters(): GlobeLocationCluster[] {
     return buildLocationClusters(this.episodes);
   }
-}
-
-export function isValidYoutubeVideoId(videoId: string): boolean {
-  return VIDEO_ID_PATTERN.test(videoId.trim());
 }
 
 export function buildYoutubeThumbnailUrl(
@@ -188,28 +178,6 @@ export function buildLocationClusters(episodes: readonly Episode[]): GlobeLocati
     }
     return b.episodes.length - a.episodes.length;
   });
-}
-
-export function getCatalogStats(episodes: readonly Episode[]): CatalogStats {
-  const guests = new Set<string>();
-  const countries = new Set<string>();
-
-  for (const ep of episodes) {
-    for (const guest of ep.guests) {
-      const trimmed = guest.trim();
-      if (trimmed) guests.add(trimmed);
-    }
-    for (const loc of ep.locations) {
-      const trimmed = loc.country.trim();
-      if (trimmed) countries.add(trimmed);
-    }
-  }
-
-  return {
-    episodeCount: episodes.length,
-    guestCount: guests.size,
-    countryCount: countries.size
-  };
 }
 
 export function formatEpisodeTitle(title: string): string {

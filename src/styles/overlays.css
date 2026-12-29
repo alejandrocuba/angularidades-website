@@ -104,10 +104,6 @@ input[type='search']::-webkit-search-decoration {
   inset-block-end: var(--indicator-offset);
 }
 
-.indicator-action.indicator-action--flush::after {
-  inset-block-end: -1px;
-}
-
 .indicator-action--inline {
   display: inline-block;
   vertical-align: baseline;
@@ -219,8 +215,6 @@ input[type='search']::-webkit-search-decoration {
 @media (prefers-reduced-motion: reduce) {
   .nav-sliding-indicator,
   .nav-sliding-indicator.is-animated,
-  .sliding-indicator,
-  .sliding-indicator.is-animated,
   .indicator-action,
   .indicator-action::after,
   .btn-primary,

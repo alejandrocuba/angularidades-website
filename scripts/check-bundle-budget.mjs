@@ -9,8 +9,8 @@ const ASSETS_DIR = path.resolve(process.cwd(), 'dist/assets');
 const BUDGETS_KB = {
   maxCssGzip: 16,
   maxInitialJsGzip: 150,
-  maxThreeChunkGzip: 220,
-  maxTotalJsGzip: 450
+  maxThreeChunkGzip: 155,
+  maxTotalJsGzip: 360
 };
 
 function gzipSizeKb(filePath) {
@@ -41,7 +41,7 @@ for (const file of files) {
     totalJsGzip += size;
     if (/^index-.*\.js$/.test(file)) {
       initialJsGzip = Math.max(initialJsGzip, size);
-    } else if (/^three\.module-.*\.js$/.test(file)) {
+    } else if (/^(?:three\.module|starfield-runtime)-.*\.js$/.test(file)) {
       threeJsGzip = Math.max(threeJsGzip, size);
     }
   }

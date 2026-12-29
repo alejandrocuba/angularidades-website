@@ -15,6 +15,7 @@
     "build": "rm -rf dist && vite build && cp -r dist/analog/public/* dist/ && cp dist/404/index.html dist/404.html && rm -rf dist/analog dist/ssr && node scripts/generate-syndication.mjs",
     "budget": "node scripts/check-bundle-budget.mjs",
     "typecheck": "ngc --noEmit -p tsconfig.app.json",
+    "typecheck:worker": "tsc --noEmit -p workers/contact/tsconfig.json",
     "verify:routes": "node scripts/verify-routes.mjs",
     "generate:syndication": "node scripts/generate-syndication.mjs",
     "watch": "vite build --watch",

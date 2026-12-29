@@ -8,7 +8,6 @@ import {
   filterEpisodes,
   formatEpisodeTitle,
   getAdjacentEpisodes,
-  getCatalogStats,
   getEpisodeBySlug
 } from './episodes';
 
@@ -132,14 +131,6 @@ describe('episodes data selectors', () => {
     const multiClusters = buildLocationClusters(multiLocation);
     expect(multiClusters.find((c) => c.city === 'Monterrey')?.guests).toEqual(['Invitado A']);
     expect(multiClusters.find((c) => c.city === 'Barcelona')?.guests).toEqual(['Invitado B']);
-  });
-
-  it('computes unique guest and country stats', () => {
-    expect(getCatalogStats(FIXTURE_EPISODES)).toEqual({
-      episodeCount: 3,
-      guestCount: 3,
-      countryCount: 2
-    });
   });
 
   it('validates YouTube video IDs for thumbnails and embeds', () => {

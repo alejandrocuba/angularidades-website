@@ -79,13 +79,13 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
                 popovertarget="location-popover"
                 popovertargetaction="show"
                 (click)="selectCluster(single)"
-                [style.left.%]="group.xPct"
-                [style.top.%]="group.yPct"
+                [style.translate]="pinTranslate(group.xPct, group.yPct)"
                 [style.opacity]="isDimmed ? 0.16 : group.horizonOpacity"
-                [style.pointer-events]="isDimmed || group.horizonOpacity < 0.25 ? 'none' : 'auto'"
+                [style.pointer-events]="isPinHidden(isDimmed, group) ? 'none' : 'auto'"
+                [attr.tabindex]="isPinHidden(isDimmed, group) ? -1 : null"
                 [attr.aria-label]="singleAriaLabel(single)"
                 [attr.aria-pressed]="selectedCluster()?.key === single.key"
-                class="group absolute -translate-x-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-[opacity,transform] duration-200 hover:scale-110"
+                class="group absolute left-0 top-0 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-[opacity,transform] duration-200 hover:scale-110"
                 [class.z-10]="single.inPerson"
                 [class.hover:z-50]="!isDimmed"
               >
@@ -108,13 +108,13 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
               <button
                 type="button"
                 (click)="toggleGroup(group)"
-                [style.left.%]="group.xPct"
-                [style.top.%]="group.yPct"
+                [style.translate]="pinTranslate(group.xPct, group.yPct)"
                 [style.opacity]="isDimmed ? 0.16 : group.horizonOpacity"
-                [style.pointer-events]="isDimmed || group.horizonOpacity < 0.25 ? 'none' : 'auto'"
+                [style.pointer-events]="isPinHidden(isDimmed, group) ? 'none' : 'auto'"
+                [attr.tabindex]="isPinHidden(isDimmed, group) ? -1 : null"
                 [attr.aria-expanded]="expandedGroupKey() === group.key"
                 [attr.aria-label]="clusterAriaLabel(group)"
-                class="group absolute -translate-x-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-[opacity,transform] duration-200 hover:scale-110"
+                class="group absolute left-0 top-0 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-[opacity,transform] duration-200 hover:scale-110"
                 [class.z-40]="expandedGroupKey() === group.key"
                 [class.z-20]="expandedGroupKey() !== group.key"
                 [class.hover:z-50]="!isDimmed"
@@ -150,11 +150,10 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
               popovertarget="location-popover"
               popovertargetaction="show"
               (click)="selectCluster(v.cluster)"
-              [style.left.%]="v.xPct"
-              [style.top.%]="v.yPct"
+              [style.translate]="pinTranslate(v.xPct, v.yPct)"
               [style.--i]="i"
               [attr.aria-label]="singleAriaLabel(v.cluster)"
-              class="globe-vertex group absolute z-40 -translate-x-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-transform duration-150 hover:z-50 hover:scale-110"
+              class="globe-vertex group absolute left-0 top-0 z-40 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-transform duration-150 hover:z-50 hover:scale-110"
             >
               <span
                 class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] bg-[var(--brand-orange)] shadow-lg"
@@ -220,7 +219,7 @@ export class WorldGlobe {
     if (!key) return null;
     const group = this.globeGroups().find((g) => g.key === key);
     if (!group || group.members.length < 2) return null;
-    return buildExpandedGeometry(group);
+    return buildExpandedGeometry(group, this.stageWidth());
   });
 
   constructor() {
@@ -240,6 +239,17 @@ export class WorldGlobe {
   }
 
   protected readonly clusterLabel = formatClusterLabel;
+
+  protected pinTranslate(xPct: number, yPct: number): string {
+    const size = this.stageWidth();
+    const xPx = Math.round((xPct / 100) * size);
+    const yPx = Math.round((yPct / 100) * size);
+    return `calc(${xPx}px - 50%) calc(${yPx}px - 50%)`;
+  }
+
+  protected isPinHidden(isDimmed: boolean, group: GlobeGroup): boolean {
+    return isDimmed || group.horizonOpacity < 0.25;
+  }
 
   protected singleAriaLabel(cluster: GlobeLocationCluster): string {
     const eventPrefix = cluster.event ? `${cluster.event} · ` : '';

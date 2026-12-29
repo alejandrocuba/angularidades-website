@@ -1,9 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RouteMeta } from '@analogjs/router';
-import { PODCAST_LINKS } from '../../data/podcast-meta';
 import { SeoHeadService } from '../../layout/seo-head';
 import { BrandIcon } from '../../ui/icons/brand-icons';
+import { PlatformActions } from '../../ui/platform-actions/platform-actions';
 
 export const NOT_FOUND_TITLE = 'Página no encontrada | Angularidades';
 export const NOT_FOUND_DESCRIPTION =
@@ -24,7 +24,7 @@ export const NOT_FOUND_ROUTE_META: RouteMeta = {
 
 @Component({
   selector: 'app-not-found-view',
-  imports: [RouterLink, BrandIcon],
+  imports: [RouterLink, BrandIcon, PlatformActions],
   host: { class: 'flex flex-1 flex-col' },
   template: `
     <section
@@ -42,46 +42,7 @@ export const NOT_FOUND_ROUTE_META: RouteMeta = {
         YouTube o en tu plataforma de podcast favorita.
       </p>
 
-      <ul class="platform-actions mt-7 mb-0 list-none justify-center p-0" role="list">
-        <li>
-          <a
-            [href]="links.youtube"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-primary whitespace-nowrap"
-          >
-            <app-icon name="youtube" [size]="16" />
-            <span>Ver en YouTube</span>
-            <app-icon name="arrow-up-right" [size]="16" />
-          </a>
-        </li>
-        <li>
-          <a
-            [href]="links.spotify"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Spotify"
-            class="btn-secondary whitespace-nowrap"
-          >
-            <app-icon name="spotify" [size]="16" />
-            <span class="platform-btn-label">Spotify</span>
-            <app-icon name="arrow-up-right" [size]="16" class="platform-btn-ext" />
-          </a>
-        </li>
-        <li>
-          <a
-            [href]="links.apple"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Apple Podcasts"
-            class="btn-secondary whitespace-nowrap"
-          >
-            <app-icon name="apple" [size]="16" />
-            <span class="platform-btn-label">Apple Podcasts</span>
-            <app-icon name="arrow-up-right" [size]="16" class="platform-btn-ext" />
-          </a>
-        </li>
-      </ul>
+      <app-platform-actions listClass="mt-7 mb-0 justify-center" />
 
       <a
         routerLink="/"
@@ -95,7 +56,6 @@ export const NOT_FOUND_ROUTE_META: RouteMeta = {
 })
 export class NotFoundView {
   private readonly seoHead = inject(SeoHeadService);
-  protected readonly links = PODCAST_LINKS;
 
   constructor() {
     this.seoHead.setJsonLd(null);
