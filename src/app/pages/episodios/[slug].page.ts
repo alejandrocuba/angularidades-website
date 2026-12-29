@@ -183,7 +183,7 @@ export const routeMeta: RouteMeta = {
         <app-youtube-facade
           [videoId]="ep.videoId"
           [title]="displayTitle()"
-          [playLabel]="playVideoLabel()"
+          [playLabel]="playVideoLabel"
           [style.view-transition-name]="
             episodeTransition.activeSlug() === ep.slug ? 'episode-thumb' : null
           "
@@ -303,7 +303,7 @@ export default class EpisodeDetailPage {
   readonly slug = input.required<string>();
   private readonly youtubeFacade = viewChild(YoutubeFacade);
 
-  protected readonly playVideoLabel = computed(() => 'Reproducir video del episodio en YouTube');
+  protected readonly playVideoLabel = 'Reproducir video del episodio en YouTube';
 
   constructor() {
     effect(() => {

@@ -1,14 +1,4 @@
-import {
-  Component,
-  computed,
-  DestroyRef,
-  ElementRef,
-  inject,
-  input,
-  output,
-  viewChild
-} from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, computed, ElementRef, input, output, viewChild } from '@angular/core';
 import { GlobeLocationCluster } from '../../data/episode.model';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 import { EpisodeList } from '../archive/episode-list';
@@ -71,22 +61,11 @@ import { EpisodeList } from '../archive/episode-list';
   `
 })
 export class GlobeClusterCard {
-  private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly popoverEl = viewChild<ElementRef<HTMLElement>>('popoverEl');
-  private pendingRafId: number | null = null;
 
   readonly cluster = input<GlobeLocationCluster | null>(null);
   readonly closeCard = output<void>();
-
-  constructor() {
-    this.destroyRef.onDestroy(() => {
-      if (this.pendingRafId !== null && typeof cancelAnimationFrame === 'function') {
-        cancelAnimationFrame(this.pendingRafId);
-        this.pendingRafId = null;
-      }
-    });
-  }
+  readonly guestSelect = output<string>();
 
   protected readonly episodeCountLabel = computed(() => {
     const active = this.cluster();
@@ -101,27 +80,7 @@ export class GlobeClusterCard {
       (HTMLElement & { hidePopover?: () => void }) | undefined;
     popover?.hidePopover?.();
     this.closeCard.emit();
-    void this.router.navigate(['/'], {
-      queryParams: { q: guest },
-      replaceUrl: true
-    });
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (this.pendingRafId !== null && typeof cancelAnimationFrame === 'function') {
-      cancelAnimationFrame(this.pendingRafId);
-    }
-    this.pendingRafId = requestAnimationFrame(() => {
-      this.pendingRafId = null;
-      document.getElementById('episodes-section')?.scrollIntoView({
-        behavior: reducedMotion ? 'auto' : 'smooth',
-        block: 'start'
-      });
-      const searchInput = document.getElementById(
-        'episode-search-input'
-      ) as HTMLInputElement | null;
-      searchInput?.focus({ preventScroll: true });
-    });
+    this.guestSelect.emit(guest);
   }
 
   protected onPopoverToggle(event: Event): void {

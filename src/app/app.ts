@@ -1,5 +1,4 @@
-import { DOCUMENT } from '@angular/common';
-import { afterNextRender, Component, effect, inject } from '@angular/core';
+import { afterNextRender, Component, DOCUMENT, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { StarfieldHost } from './ui/starfield/starfield-host';
@@ -69,8 +68,11 @@ export class App {
           this.lastPath = nextPath;
           const query = nextUrl.split('?')[1]?.split('#')[0] ?? '';
           const params = new URLSearchParams(query);
-          if (typeof window !== 'undefined' && !params.has('q') && !params.has('location')) {
-            window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+          if (!params.has('q') && !params.has('location')) {
+            this.document.defaultView?.scrollTo?.({
+              top: 0,
+              behavior: 'instant' as ScrollBehavior
+            });
           }
         }
       }

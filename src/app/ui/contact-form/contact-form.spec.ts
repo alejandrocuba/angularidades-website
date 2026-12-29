@@ -20,7 +20,6 @@ describe('ContactForm', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(ContactForm);
-    fixture.componentRef.setInput('recipientEmail', 'hola@angularidades.com');
     fixture.componentRef.setInput('subjectLabel', 'Consulta');
     fixture.detectChanges();
   });

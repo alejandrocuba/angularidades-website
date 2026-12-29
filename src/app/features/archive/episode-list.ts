@@ -205,10 +205,12 @@ export class EpisodeList {
   protected readonly hasMore = computed(() => this.visibleCount() < this.episodes().length);
 
   constructor() {
-    afterRenderEffect(() => {
-      this.episodes();
-      this.visibleCount();
-      this.updateScrollState();
+    afterRenderEffect({
+      read: () => {
+        this.episodes();
+        this.visibleCount();
+        this.updateScrollState();
+      }
     });
 
     afterNextRender(() => {
