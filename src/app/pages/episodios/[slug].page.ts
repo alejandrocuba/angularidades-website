@@ -13,6 +13,7 @@ import { parseNoteBlocks } from '../../features/episode-detail/linkify';
 import { SeoHeadService } from '../../layout/seo-head';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
+import { PlatformActions } from '../../ui/platform-actions/platform-actions';
 import { EpisodeTransitionState } from '../../ui/view-transition/episode-transition';
 import { YoutubeFacade } from '../../ui/youtube-facade/youtube-facade';
 
@@ -63,7 +64,7 @@ export const routeMeta: RouteMeta = {
 
 @Component({
   selector: 'app-episode-detail-page',
-  imports: [RouterLink, BrandIcon, YoutubeFacade, EpisodeDatePipe],
+  imports: [RouterLink, BrandIcon, YoutubeFacade, EpisodeDatePipe, PlatformActions],
   template: `
     @if (episode(); as ep) {
       <article class="mx-auto flex w-full max-w-4xl flex-col gap-8 py-6 sm:py-8">
@@ -141,42 +142,11 @@ export const routeMeta: RouteMeta = {
             </div>
           }
 
-          <div class="platform-actions mt-2.5">
-            <a
-              [href]="ep.youtubeUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-primary whitespace-nowrap"
-            >
-              <app-icon name="youtube" [size]="16" />
-              <span>Ver en YouTube</span>
-              <app-icon name="arrow-up-right" [size]="16" />
-            </a>
-
-            <a
-              [href]="ep.spotifyUrl || links.spotify"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Spotify"
-              class="btn-secondary whitespace-nowrap"
-            >
-              <app-icon name="spotify" [size]="16" />
-              <span class="platform-btn-label">Spotify</span>
-              <app-icon name="arrow-up-right" [size]="16" class="platform-btn-ext" />
-            </a>
-
-            <a
-              [href]="links.apple"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Apple Podcasts"
-              class="btn-secondary whitespace-nowrap"
-            >
-              <app-icon name="apple" [size]="16" />
-              <span class="platform-btn-label">Apple Podcasts</span>
-              <app-icon name="arrow-up-right" [size]="16" class="platform-btn-ext" />
-            </a>
-          </div>
+          <app-platform-actions
+            [youtubeUrl]="ep.youtubeUrl"
+            [spotifyUrl]="ep.spotifyUrl || links.spotify"
+            listClass="mt-2.5 mb-0"
+          />
         </header>
 
         <!-- Video Facade -->
