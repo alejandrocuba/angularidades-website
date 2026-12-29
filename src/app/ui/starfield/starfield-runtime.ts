@@ -39,15 +39,6 @@ export class StarfieldRuntime {
     if (this.disposed || this.engine.isInitialized) return this.engine.isInitialized;
     if (typeof window === 'undefined' || typeof WebGLRenderingContext === 'undefined') return false;
 
-    let THREE: typeof import('three');
-    try {
-      THREE = await import('three');
-    } catch {
-      return false;
-    }
-
-    if (this.disposed) return false;
-
     this.canvas = canvas;
     this.hostEl = hostEl;
     this.power = power;
@@ -66,7 +57,7 @@ export class StarfieldRuntime {
     this.aspect = this.width / this.height;
 
     const dpr = this.power.getOptimalPixelRatio(this.width);
-    const geometry = generateStarfieldGeometry(this.width, this.aspect, THREE);
+    const geometry = generateStarfieldGeometry(this.width, this.aspect);
 
     const initialized = this.engine.init(
       canvas,
@@ -74,8 +65,7 @@ export class StarfieldRuntime {
       this.height,
       this.aspect,
       dpr,
-      geometry,
-      THREE
+      geometry
     );
     if (!initialized) return false;
 

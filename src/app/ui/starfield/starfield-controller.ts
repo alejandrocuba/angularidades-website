@@ -13,16 +13,47 @@ export class StarfieldController {
 
   constructor(private readonly hostEl: HTMLElement) {
     this.power = new StarfieldPowerManager(this.cleanup, {
-      onNoticeTriggered: () => undefined,
+      onNoticeTriggered: () => {
+        this.cancelScheduledInit?.();
+        this.cancelScheduledInit = undefined;
+        this.runtime?.stopLoop();
+      },
       onNoticeCleared: () => {
-        if (this.disposed || this.isReducedMotionActive()) return;
-        if (!this.runtime?.isInitialized && !this.power.lowPowerActive) {
+        if (this.disposed || this.isReducedMotionActive() || this.power.lowPowerActive) return;
+        if (this.runtime?.isInitialized) {
+          this.runtime.startLoop();
+        } else {
           this.scheduleInit();
         }
       }
     });
 
+    this.setupReducedMotionListener();
     void this.boot();
+  }
+
+  private setupReducedMotionListener(): void {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (typeof mql.addEventListener !== 'function') return;
+
+    const onChange = (event: MediaQueryListEvent) => {
+      if (this.disposed) return;
+      if (event.matches) {
+        this.cancelScheduledInit?.();
+        this.cancelScheduledInit = undefined;
+        this.runtime?.stopLoop();
+      } else if (!this.power.lowPowerActive) {
+        if (this.runtime?.isInitialized) {
+          this.runtime.startLoop();
+        } else {
+          this.scheduleInit();
+        }
+      }
+    };
+
+    mql.addEventListener('change', onChange);
+    this.cleanup.onDestroy(() => mql.removeEventListener('change', onChange));
   }
 
   private async boot(): Promise<void> {

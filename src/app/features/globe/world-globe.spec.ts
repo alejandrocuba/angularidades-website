@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { GlobeLocationCluster } from '../../data/episode.model';
 import { ALL_EPISODES, buildLocationClusters } from '../../data/episodes';
 import {
+  buildExpandedGeometry,
   buildStaticGlobeGroups,
   COMPACT_GROUP_ANGLE_DEG,
   computeGroupAngleDeg,
   DEFAULT_GROUP_ANGLE_DEG,
-  formatClusterLabel
+  formatClusterLabel,
+  projectGlobeGroups
 } from './globe-clustering';
 import { projectSphericalPoint, WORLD_LAND_DOTS } from './world-land-dots';
 
@@ -113,5 +115,29 @@ describe('world globe projection', () => {
         episodes: []
       })
     ).toBe('Montevideo');
+  });
+
+  it('keeps expanded vertices separated by at least 44px on mobile and desktop', () => {
+    const clusters = buildLocationClusters(ALL_EPISODES);
+    for (const stageSize of [358, 704]) {
+      const groups = buildStaticGlobeGroups(clusters, computeGroupAngleDeg(stageSize));
+      const projected = projectGlobeGroups(groups, 14, -62);
+      const multi = projected.find((g) => g.members.length >= 2);
+      expect(multi).toBeDefined();
+      const geo = buildExpandedGeometry(multi!, stageSize);
+
+      for (let i = 0; i < geo.vertices.length; i++) {
+        const vi = geo.vertices[i];
+        const centerDistPx =
+          (Math.hypot(vi.xPct - geo.centerX, vi.yPct - geo.centerY) / 100) * stageSize;
+        expect(centerDistPx).toBeGreaterThanOrEqual(43.5);
+
+        for (let j = i + 1; j < geo.vertices.length; j++) {
+          const vj = geo.vertices[j];
+          const pairDistPx = (Math.hypot(vi.xPct - vj.xPct, vi.yPct - vj.yPct) / 100) * stageSize;
+          expect(pairDistPx).toBeGreaterThanOrEqual(43.5);
+        }
+      }
+    }
   });
 });

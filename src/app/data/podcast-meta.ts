@@ -8,10 +8,3 @@ export const PODCAST_LINKS = {
   contactEmail: 'hola@angularidades.com',
   sponsorshipEmail: 'patrocinios@angularidades.com'
 } as const;
-
-export const HOST_PROFILE = {
-  name: 'Alejandro Cuba Ruiz',
-  email: 'alejandrocubaruiz@gmail.com',
-  website: 'https://alejandrocuba.com',
-  linkedin: 'https://linkedin.com/in/alejandrocuba'
-} as const;

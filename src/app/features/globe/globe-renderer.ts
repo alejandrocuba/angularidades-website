@@ -6,6 +6,7 @@ export interface GlobePalette {
   sphereEdge: string;
   sphereShadow: string;
   rimStroke: string;
+  rimStrokeMuted: string;
   glowInner: string;
   glowMid: string;
   glowOuter: string;
@@ -30,12 +31,14 @@ const gradientCache = new WeakMap<CanvasRenderingContext2D, GlobeGradients>();
 
 export function readGlobePalette(canvas: HTMLCanvasElement): GlobePalette {
   const styles = getComputedStyle(canvas);
+  const rimStroke = styles.getPropertyValue('--globe-rim').trim();
   return {
     sphereHighlight: styles.getPropertyValue('--globe-sphere-highlight').trim(),
     sphereCenter: styles.getPropertyValue('--globe-sphere-center').trim(),
     sphereEdge: styles.getPropertyValue('--globe-sphere-edge').trim(),
     sphereShadow: styles.getPropertyValue('--globe-sphere-shadow').trim(),
-    rimStroke: styles.getPropertyValue('--globe-rim').trim(),
+    rimStroke,
+    rimStrokeMuted: rimStroke.replace(/[\d.]+\)$/, '0.25)'),
     glowInner: styles.getPropertyValue('--globe-glow-inner').trim(),
     glowMid: styles.getPropertyValue('--globe-glow-mid').trim(),
     glowOuter: styles.getPropertyValue('--globe-glow-outer').trim(),
@@ -190,7 +193,7 @@ export function drawGlobeCanvas(
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.lineWidth = 1;
-  ctx.strokeStyle = palette.rimStroke.replace(/[\d.]+\)$/, '0.25)');
+  ctx.strokeStyle = palette.rimStrokeMuted;
   ctx.stroke();
 
   ctx.restore();

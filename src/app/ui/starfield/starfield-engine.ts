@@ -1,14 +1,23 @@
-import type * as THREE_TYPES from 'three';
+import {
+  type BufferGeometry,
+  NormalBlending,
+  OrthographicCamera,
+  Points,
+  Scene,
+  ShaderMaterial,
+  Vector2,
+  WebGLRenderer
+} from 'three';
 import { starfieldFragmentShader, starfieldVertexShader } from './starfield-shaders';
 import { StarfieldPhysics } from './starfield-physics';
 
 export class StarfieldEngine {
-  private renderer: THREE_TYPES.WebGLRenderer | null = null;
-  private scene: THREE_TYPES.Scene | null = null;
-  private camera: THREE_TYPES.OrthographicCamera | null = null;
-  private material: THREE_TYPES.ShaderMaterial | null = null;
-  private geometry: THREE_TYPES.BufferGeometry | null = null;
-  private points: THREE_TYPES.Points | null = null;
+  private renderer: WebGLRenderer | null = null;
+  private scene: Scene | null = null;
+  private camera: OrthographicCamera | null = null;
+  private material: ShaderMaterial | null = null;
+  private geometry: BufferGeometry | null = null;
+  private points: Points | null = null;
   private startTime = 0;
 
   get isInitialized(): boolean {
@@ -21,14 +30,13 @@ export class StarfieldEngine {
     height: number,
     aspect: number,
     dpr: number,
-    geometry: THREE_TYPES.BufferGeometry,
-    THREE: typeof THREE_TYPES
+    geometry: BufferGeometry
   ): boolean {
     try {
       const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
       if (!gl) return false;
 
-      this.renderer = new THREE.WebGLRenderer({
+      this.renderer = new WebGLRenderer({
         canvas,
         context: gl as WebGL2RenderingContext | WebGLRenderingContext,
         alpha: true,
@@ -44,24 +52,24 @@ export class StarfieldEngine {
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(width, height, false);
 
-    this.scene = new THREE.Scene();
-    this.camera = new THREE.OrthographicCamera(-aspect, aspect, 1.0, -1.0, 0.1, 10.0);
+    this.scene = new Scene();
+    this.camera = new OrthographicCamera(-aspect, aspect, 1.0, -1.0, 0.1, 10.0);
     this.camera.position.z = 1.0;
 
     this.geometry = geometry;
-    this.material = new THREE.ShaderMaterial({
+    this.material = new ShaderMaterial({
       transparent: true,
       depthWrite: false,
       depthTest: false,
-      blending: THREE.NormalBlending,
+      blending: NormalBlending,
       uniforms: {
         uTime: { value: 0 },
-        uMouse: { value: new THREE.Vector2(0, 0) },
-        uMouseVelocity: { value: new THREE.Vector2(0, 0) },
-        uParallax: { value: new THREE.Vector2(0, 0) },
+        uMouse: { value: new Vector2(0, 0) },
+        uMouseVelocity: { value: new Vector2(0, 0) },
+        uParallax: { value: new Vector2(0, 0) },
         uMouseRadius: { value: width < 768 ? 0.48 : 0.6 },
         uCalmStrength: { value: 0.0 },
-        uGravityPos: { value: new THREE.Vector2(0, 0) },
+        uGravityPos: { value: new Vector2(0, 0) },
         uGravityStrength: { value: 0.0 },
         uGravityRadius: { value: 0.0 },
         uGravityDuration: { value: 0.0 },
@@ -72,7 +80,7 @@ export class StarfieldEngine {
       fragmentShader: starfieldFragmentShader
     });
 
-    this.points = new THREE.Points(this.geometry, this.material);
+    this.points = new Points(this.geometry, this.material);
     this.scene.add(this.points);
 
     this.startTime = performance.now();

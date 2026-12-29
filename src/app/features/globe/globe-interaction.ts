@@ -20,12 +20,31 @@ export class GlobeInteractionController {
   private dragStartLat = 14;
   private dragStartLng = -62;
   private rafId = 0;
+  private lastFrameTime = 0;
   private resumeTimer?: ReturnType<typeof setTimeout>;
+  private motionQuery?: MediaQueryList;
+  private motionListener?: (event: MediaQueryListEvent) => void;
 
   constructor(private readonly callbacks: GlobeInteractionCallbacks) {}
 
   init(): void {
-    this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const mql =
+      typeof window !== 'undefined'
+        ? window.matchMedia?.('(prefers-reduced-motion: reduce)')
+        : undefined;
+    this.reducedMotion = mql?.matches ?? false;
+    if (mql && typeof mql.addEventListener === 'function') {
+      this.motionQuery = mql;
+      this.motionListener = (event: MediaQueryListEvent) => {
+        this.reducedMotion = event.matches;
+        if (event.matches) {
+          this.stopLoop();
+        } else {
+          this.startLoop();
+        }
+      };
+      mql.addEventListener('change', this.motionListener);
+    }
     this.startLoop();
   }
 
@@ -120,7 +139,8 @@ export class GlobeInteractionController {
     ) {
       return;
     }
-    const tick = () => {
+    this.lastFrameTime = performance.now();
+    const tick = (now: number) => {
       if (
         this.isPaused ||
         this.isHovering ||
@@ -132,10 +152,15 @@ export class GlobeInteractionController {
         this.rafId = 0;
         return;
       }
-      this.spinSpeed += (0.07 - this.spinSpeed) * 0.06;
-      if (this.spinSpeed > 0.001) {
-        this.rotLng.update((v) => (v + this.spinSpeed) % 360);
-        this.callbacks.onRender();
+      const elapsed = now - this.lastFrameTime;
+      if (elapsed >= 32) {
+        const framesElapsed = Math.min(elapsed / 16.67, 4);
+        this.lastFrameTime = now;
+        this.spinSpeed += (0.07 - this.spinSpeed) * 0.06;
+        if (this.spinSpeed > 0.001) {
+          this.rotLng.update((v) => (v + this.spinSpeed * framesElapsed) % 360);
+          this.callbacks.onRender();
+        }
       }
       this.rafId = requestAnimationFrame(tick);
     };
@@ -152,5 +177,10 @@ export class GlobeInteractionController {
   dispose(): void {
     clearTimeout(this.resumeTimer);
     this.stopLoop();
+    if (this.motionQuery && this.motionListener) {
+      this.motionQuery.removeEventListener('change', this.motionListener);
+      this.motionQuery = undefined;
+      this.motionListener = undefined;
+    }
   }
 }

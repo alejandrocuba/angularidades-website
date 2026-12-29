@@ -1,4 +1,4 @@
-import type * as THREE_TYPES from 'three';
+import { BufferAttribute, BufferGeometry } from 'three';
 
 export function createPrng(seed: number): () => number {
   let s = seed >>> 0;
@@ -8,11 +8,7 @@ export function createPrng(seed: number): () => number {
   };
 }
 
-export function generateStarfieldGeometry(
-  width: number,
-  aspect: number,
-  THREE: typeof THREE_TYPES
-): THREE_TYPES.BufferGeometry {
+export function generateStarfieldGeometry(width: number, aspect: number): BufferGeometry {
   const isMobile = width < 768;
   const cols = isMobile ? 15 : 24;
   const rows = isMobile ? 12 : 18;
@@ -53,11 +49,11 @@ export function generateStarfieldGeometry(
     }
   }
 
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute('aBasePos', new THREE.BufferAttribute(basePos, 2));
-  geometry.setAttribute('aDepth', new THREE.BufferAttribute(depths, 1));
-  geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  geometry.setAttribute('aBasePos', new BufferAttribute(basePos, 2));
+  geometry.setAttribute('aDepth', new BufferAttribute(depths, 1));
+  geometry.setAttribute('aSeed', new BufferAttribute(seeds, 1));
 
   return geometry;
 }
