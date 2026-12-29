@@ -61,7 +61,7 @@
     "@tailwindcss/vite": "^4.1.0",
     "@types/node": "^26.6.11",
     "@types/three": "^0.187.0",
-    "angular-eslint": "22.8.0",
+    "angular-eslint": "22.9.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "husky": "^9.1.7",
