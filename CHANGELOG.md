@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.12.0...v1.12.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **ci:** serialize release-please and retry merge when checks pass ([#80](https://github.com/alejandrocuba/angularidades-website/issues/80)) ([d8c4c5b](https://github.com/alejandrocuba/angularidades-website/commit/d8c4c5b16d0cb1a99a28164be4c42c307107d0fb))
+
 ## [1.12.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.11.3...v1.12.0) (2026-12-29)
 
 
