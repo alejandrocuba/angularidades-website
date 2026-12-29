@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.3](https://github.com/alejandrocuba/angularidades-website/compare/v1.12.2...v1.12.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* **footer:** simplify technical info credit copy ([#85](https://github.com/alejandrocuba/angularidades-website/issues/85)) ([be6e57a](https://github.com/alejandrocuba/angularidades-website/commit/be6e57ad46770f3e33e90dc0fe2917b1909e8653))
+
 ## [1.12.2](https://github.com/alejandrocuba/angularidades-website/compare/v1.12.1...v1.12.2) (2026-12-29)
 
 
