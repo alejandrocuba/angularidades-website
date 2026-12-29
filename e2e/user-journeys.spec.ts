@@ -437,4 +437,35 @@ test.describe('Critical user journeys', () => {
     expect(sponsorshipJsonLd).toContain('WebPage');
     expect(sponsorshipJsonLd).not.toContain('PodcastEpisode');
   });
+
+  test('expands footer technical info upward with stack credits and live CWV', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const trigger = page.locator('footer button[aria-controls="footer-technical-info-panel"]');
+    const panel = page.locator('#footer-technical-info-panel');
+
+    await expect(trigger).toBeVisible();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toHaveAttribute('aria-hidden', 'true');
+
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(panel).toHaveAttribute('aria-hidden', 'false');
+    await expect(panel).toContainText('AnalogJS');
+    await expect(panel).toContainText('Three.js');
+    await expect(panel).toContainText('Antigravity');
+    await expect(panel).toContainText('Cloudflare');
+    await expect(panel).toContainText('CLS');
+
+    const panelBox = await panel.boundingBox();
+    const triggerBox = await trigger.boundingBox();
+    expect(panelBox).not.toBeNull();
+    expect(triggerBox).not.toBeNull();
+    expect(panelBox!.height).toBeGreaterThan(80);
+    expect(panelBox!.y + panelBox!.height).toBeLessThanOrEqual(triggerBox!.y + 4);
+
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toHaveAttribute('aria-hidden', 'true');
+  });
 });
