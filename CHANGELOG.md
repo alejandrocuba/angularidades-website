@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.2](https://github.com/alejandrocuba/angularidades-website/compare/v1.12.1...v1.12.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **ci:** warn instead of failing deploy when Cloudflare security headers are missing ([#81](https://github.com/alejandrocuba/angularidades-website/issues/81)) ([0cf56c9](https://github.com/alejandrocuba/angularidades-website/commit/0cf56c99be576c0550755ce3f524b1e67a288ad9))
+
 ## [1.12.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.12.0...v1.12.1) (2026-12-29)
 
 
