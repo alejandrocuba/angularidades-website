@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.11.3...v1.12.0) (2026-12-29)
+
+
+### Features
+
+* **footer:** add upward-expanding technical info panel with live CWV and update dependencies ([#78](https://github.com/alejandrocuba/angularidades-website/issues/78)) ([f35f111](https://github.com/alejandrocuba/angularidades-website/commit/f35f11177ecb1b0e2fb8fcf03ebf67cfe41968d6))
+
 ## [1.11.3](https://github.com/alejandrocuba/angularidades-website/compare/v1.11.2...v1.11.3) (2026-12-29)
 
 
