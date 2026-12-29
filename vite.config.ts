@@ -43,6 +43,22 @@ function episodesYamlPlugin(): Plugin {
   };
 }
 
+function cloudflareEmailTestPlugin(): Plugin {
+  return {
+    name: 'vite-plugin-cloudflare-email-test',
+    resolveId(id) {
+      if (id === 'cloudflare:email') return '\0cloudflare:email';
+      return null;
+    },
+    load(id) {
+      if (id === '\0cloudflare:email') {
+        return 'export class EmailMessage { constructor(from, to, raw) { this.from = from; this.to = to; this.raw = raw; } }';
+      }
+      return null;
+    }
+  };
+}
+
 export default defineConfig(({ mode }) => ({
   define: {
     __BUILD_YEAR__: new Date().getUTCFullYear()
@@ -57,7 +73,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     tailwindcss(),
     episodesYamlPlugin(),
-    ...(mode !== 'test' ? [nitro()] : []),
+    ...(mode === 'test' ? [cloudflareEmailTestPlugin()] : [nitro()]),
     analog({
       prerender: {
         routes: async () => {

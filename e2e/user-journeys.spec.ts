@@ -102,7 +102,7 @@ test.describe('Critical user journeys', () => {
     await nextLink.click();
     await expect(page).toHaveURL(/\/episodios\/87$/);
 
-    const guestLink = page.locator('article header a[href*="q="]').nth(2);
+    const guestLink = page.locator('article header a.indicator-action--inline').first();
     const guestHref = await guestLink.getAttribute('href');
     expect(guestHref).toContain('q=');
     const guestLabel = (await guestLink.innerText()).trim();
@@ -359,8 +359,37 @@ test.describe('Critical user journeys', () => {
     const expandable = page.locator('app-world-globe button[aria-expanded]').first();
     await expandable.click();
     await expect(expandable).toHaveAttribute('aria-expanded', 'true');
-    const vertex = page.locator('app-world-globe button.globe-vertex').first();
+    const centerBox = await expandable.boundingBox();
+    const vertices = page.locator('app-world-globe button.globe-vertex');
+    const vertex = vertices.first();
     await expect(vertex).toBeVisible();
+
+    const vertexCount = await vertices.count();
+    const vertexBoxes = [];
+    for (let i = 0; i < vertexCount; i++) {
+      const box = await vertices.nth(i).boundingBox();
+      expect(box).not.toBeNull();
+      vertexBoxes.push(box!);
+      if (centerBox) {
+        const dx = box!.x + box!.width / 2 - (centerBox.x + centerBox.width / 2);
+        const dy = box!.y + box!.height / 2 - (centerBox.y + centerBox.height / 2);
+        expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(42);
+      }
+    }
+    for (let i = 0; i < vertexBoxes.length; i++) {
+      for (let j = i + 1; j < vertexBoxes.length; j++) {
+        const dx =
+          vertexBoxes[i].x +
+          vertexBoxes[i].width / 2 -
+          (vertexBoxes[j].x + vertexBoxes[j].width / 2);
+        const dy =
+          vertexBoxes[i].y +
+          vertexBoxes[i].height / 2 -
+          (vertexBoxes[j].y + vertexBoxes[j].height / 2);
+        expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(42);
+      }
+    }
+
     await vertex.click();
     await expect(page.locator('#location-popover')).toBeVisible();
   });
