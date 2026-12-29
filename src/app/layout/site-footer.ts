@@ -2,6 +2,8 @@ import { Component } from '@angular/core';
 import { PODCAST_LINKS } from '../data/podcast-meta';
 import { BrandIcon } from '../ui/icons/brand-icons';
 
+declare const __BUILD_YEAR__: number;
+
 @Component({
   selector: 'app-site-footer',
   imports: [BrandIcon],
@@ -77,5 +79,6 @@ import { BrandIcon } from '../ui/icons/brand-icons';
 })
 export class SiteFooter {
   protected readonly links = PODCAST_LINKS;
-  protected readonly currentYear = new Date().getFullYear();
+  protected readonly currentYear =
+    typeof __BUILD_YEAR__ !== 'undefined' ? __BUILD_YEAR__ : new Date().getUTCFullYear();
 }

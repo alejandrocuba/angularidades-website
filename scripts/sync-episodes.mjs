@@ -35,7 +35,7 @@ function normalizeText(value) {
     .toLowerCase();
 }
 
-function parseEpisodeNumber(title) {
+export function parseEpisodeNumber(title) {
   const hashMatch = title.match(/#(\d+)/);
   if (hashMatch) return Number.parseInt(hashMatch[1], 10);
   const wordMatch = title.match(/(?:episodio|episode|ep\.?)\s*(\d+)/i);
@@ -43,7 +43,7 @@ function parseEpisodeNumber(title) {
   return null;
 }
 
-function formatUploadDate(rawDate, timestamp) {
+export function formatUploadDate(rawDate, timestamp) {
   if (rawDate && /^\d{8}$/.test(rawDate)) {
     return `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`;
   }
@@ -53,7 +53,7 @@ function formatUploadDate(rawDate, timestamp) {
   return '';
 }
 
-function extractGuestsFromTitle(title) {
+export function extractGuestsFromTitle(title) {
   const match = title.match(/(?:\bcon\b|\bwith\b)\s+([^|#-]+)$/i);
   if (!match) return [];
   return match[1]
@@ -62,16 +62,22 @@ function extractGuestsFromTitle(title) {
     .filter((part) => part.length > 1 && part.length < 60);
 }
 
-function detectLocationsFromDescription(description) {
+export function detectLocationsFromDescription(description) {
   if (!description) return [];
   const normalized = normalizeText(description);
   const matched = [];
+  const matchedCountries = new Set();
+
   for (const entry of LOCATION_CATALOG) {
+    if (entry.isCountryFallback && matchedCountries.has(entry.country)) {
+      continue;
+    }
     const found = entry.aliases.some((alias) => {
       const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       return new RegExp(`\\b${escaped}\\b`, 'i').test(normalized);
     });
     if (found) {
+      matchedCountries.add(entry.country);
       matched.push({
         country: entry.country,
         city: entry.city,
@@ -81,6 +87,19 @@ function detectLocationsFromDescription(description) {
     }
   }
   return matched;
+}
+
+export function serializeEpisodesYaml(episodes) {
+  const header = [
+    '# Angularidades Podcast Episode Catalog',
+    '# Auto-synced from YouTube via `pnpm run sync:episodes`.',
+    '# Manual edits to `recordedAt`, `guests`, `locations`, and `spotifyUrl` are preserved.',
+    '# Existing episodes missing from the YouTube playlist are retained instead of dropped.',
+    ''
+  ].join('\n');
+
+  const yamlBody = stringifyYaml({ episodes }, { lineWidth: 100, aliasDuplicateObjects: false });
+  return `${header}${yamlBody}`;
 }
 
 function loadExistingEpisodes() {
@@ -244,19 +263,12 @@ async function main() {
   episodes.sort((a, b) => b.number - a.number);
 
   fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
-  const header = [
-    '# Angularidades Podcast Episode Catalog',
-    '# Auto-synced from YouTube via `pnpm run sync:episodes`.',
-    '# Manual edits to `recordedAt`, `guests`, `locations`, and `spotifyUrl` are preserved.',
-    '# Existing episodes missing from the YouTube playlist are retained instead of dropped.',
-    ''
-  ].join('\n');
-
-  const yamlBody = stringifyYaml({ episodes }, { lineWidth: 100 });
-  fs.writeFileSync(OUTPUT_PATH, `${header}${yamlBody}`, 'utf8');
+  fs.writeFileSync(OUTPUT_PATH, serializeEpisodesYaml(episodes), 'utf8');
   console.log(
     `Synced ${episodes.length} episodes (${retainedCount} retained from existing catalog) to src/content/episodes.yaml.`
   );
 }
 
-main();
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  void main();
+}

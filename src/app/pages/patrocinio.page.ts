@@ -1,8 +1,15 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  DOCUMENT,
+  ElementRef,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
 import { SPONSORSHIP_CONTENT } from '../data/cms-content';
-import { PODCAST_LINKS } from '../data/podcast-meta';
-import { buildStaticRouteMeta } from '../layout/seo-head';
+import { buildStaticRouteMeta, SeoHeadService } from '../layout/seo-head';
 import { ContactForm } from '../ui/contact-form/contact-form';
 import { BrandIcon } from '../ui/icons/brand-icons';
 
@@ -87,6 +94,7 @@ export const routeMeta = buildStaticRouteMeta(
         </h2>
 
         <div
+          #sponsorshipFormats
           id="sponsorship-formats"
           role="radiogroup"
           aria-labelledby="sponsorship-formats-heading"
@@ -150,7 +158,6 @@ export const routeMeta = buildStaticRouteMeta(
             <app-contact-form
               fieldsetId="sponsor-inquiry-form"
               topic="sponsorship"
-              [recipientEmail]="sponsorshipEmail"
               [subjectLabel]="selected"
               [heading]="content.formTitlePrefix + ' ' + selected.toLowerCase()"
             />
@@ -162,7 +169,11 @@ export const routeMeta = buildStaticRouteMeta(
 })
 export default class SponsorshipPage {
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly sponsorshipEmail = PODCAST_LINKS.sponsorshipEmail;
+  private readonly document = inject(DOCUMENT);
+  private readonly seoHead = inject(SeoHeadService);
+  private readonly sponsorshipFormats = viewChild<ElementRef<HTMLElement>>('sponsorshipFormats');
+  private readonly contactForm = viewChild(ContactForm);
+
   protected readonly content = SPONSORSHIP_CONTENT;
   protected readonly externalFormats = SPONSORSHIP_CONTENT.formats.filter((format) =>
     Boolean(format.externalUrl)
@@ -178,6 +189,15 @@ export default class SponsorshipPage {
   });
 
   constructor() {
+    this.seoHead.setJsonLd({
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: SPONSORSHIP_CONTENT.title,
+      description: SPONSORSHIP_CONTENT.subtitle,
+      inLanguage: 'es',
+      url: 'https://angularidades.com/patrocinio'
+    });
+
     this.destroyRef.onDestroy(() => {
       if (this.pendingRafId !== null && typeof cancelAnimationFrame === 'function') {
         cancelAnimationFrame(this.pendingRafId);
@@ -187,24 +207,26 @@ export default class SponsorshipPage {
   }
 
   protected onFormatChange(): void {
-    if (typeof document !== 'undefined') {
-      const isDesktop =
-        typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches;
-      if (this.pendingRafId !== null && typeof cancelAnimationFrame === 'function') {
-        cancelAnimationFrame(this.pendingRafId);
-      }
-      this.pendingRafId = requestAnimationFrame(() => {
-        this.pendingRafId = null;
-        const targetId = isDesktop ? 'sponsorship-formats' : 'sponsor-inquiry-form-heading';
-        document.getElementById(targetId)?.scrollIntoView({
+    if (typeof requestAnimationFrame !== 'function') return;
+    const isDesktop = this.document.defaultView?.matchMedia('(min-width: 768px)').matches ?? false;
+    if (this.pendingRafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.pendingRafId);
+    }
+    this.pendingRafId = requestAnimationFrame(() => {
+      this.pendingRafId = null;
+      if (isDesktop) {
+        this.sponsorshipFormats()?.nativeElement.scrollIntoView({
           behavior: 'smooth',
           block: 'start'
         });
-        const nameInput = document.getElementById(
-          'sponsor-inquiry-form-name'
-        ) as HTMLInputElement | null;
-        nameInput?.focus({ preventScroll: isDesktop });
-      });
-    }
+        this.contactForm()?.focusName({ preventScroll: true });
+      } else {
+        this.contactForm()?.scrollToHeading({
+          behavior: 'smooth',
+          block: 'start'
+        });
+        this.contactForm()?.focusName({ preventScroll: false });
+      }
+    });
   }
 }

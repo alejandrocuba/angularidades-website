@@ -3,9 +3,11 @@ import {
   Component,
   computed,
   DestroyRef,
+  DOCUMENT,
   ElementRef,
   inject,
   input,
+  output,
   signal,
   viewChild
 } from '@angular/core';
@@ -168,7 +170,11 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
         }
       </div>
 
-      <app-globe-cluster-card [cluster]="selectedCluster()" (closeCard)="onCardClosed()" />
+      <app-globe-cluster-card
+        [cluster]="selectedCluster()"
+        (closeCard)="onCardClosed()"
+        (guestSelect)="guestSelect.emit($event)"
+      />
 
       @if (clusters().length === 0) {
         <p class="sr-only">Aún no hay ubicaciones asignadas en episodes.yaml.</p>
@@ -178,8 +184,10 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
 })
 export class WorldGlobe {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
 
   readonly clusters = input.required<GlobeLocationCluster[]>();
+  readonly guestSelect = output<string>();
 
   private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   protected readonly stageRef = viewChild.required<ElementRef<HTMLElement>>('stage');
@@ -286,9 +294,9 @@ export class WorldGlobe {
     }
 
     const onVisibilityChange = () => this.interaction.onVisibilityChange();
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    this.document.addEventListener('visibilitychange', onVisibilityChange);
     this.destroyRef.onDestroy(() => {
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      this.document.removeEventListener('visibilitychange', onVisibilityChange);
     });
   }
 
@@ -297,7 +305,7 @@ export class WorldGlobe {
     this.stageSize = Math.max(220, Math.round(rect.width || 320));
     this.stageWidth.set(this.stageSize);
     const canvas = this.canvasRef().nativeElement;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(this.document.defaultView?.devicePixelRatio || 1, 2);
     canvas.width = this.stageSize * dpr;
     canvas.height = this.stageSize * dpr;
     this.render();
@@ -305,7 +313,7 @@ export class WorldGlobe {
 
   private render(): void {
     if (!this.palette) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(this.document.defaultView?.devicePixelRatio || 1, 2);
     drawGlobeCanvas(
       this.canvasRef().nativeElement,
       this.stageSize,

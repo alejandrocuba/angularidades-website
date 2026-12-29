@@ -1,14 +1,14 @@
 import {
+  afterRenderEffect,
   Component,
   computed,
   DestroyRef,
-  effect,
   ElementRef,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
-  untracked,
   viewChild
 } from '@angular/core';
 import { email, form, FormField, required, submit } from '@angular/forms/signals';
@@ -27,6 +27,7 @@ const TURNSTILE_SITEKEY = '0x4AAAAAAG_XbzMVLe2QVmg8';
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         @if (heading()) {
           <h3
+            #headingEl
             [id]="fieldsetId() + '-heading'"
             class="m-0 scroll-mt-20 text-xl font-bold tracking-[-0.015em] text-[var(--ink-pure)] sm:text-2xl"
           >
@@ -77,6 +78,7 @@ const TURNSTILE_SITEKEY = '0x4AAAAAAG_XbzMVLe2QVmg8';
               Nombre
             </label>
             <input
+              #nameInput
               [id]="fieldsetId() + '-name'"
               type="text"
               [formField]="contactForm.name"
@@ -122,7 +124,7 @@ const TURNSTILE_SITEKEY = '0x4AAAAAAG_XbzMVLe2QVmg8';
               [id]="fieldsetId() + '-message'"
               rows="4"
               [formField]="contactForm.message"
-              [placeholder]="messagePlaceholder() || defaultMessagePlaceholder()"
+              [placeholder]="messagePlaceholder() || defaultMessagePlaceholder"
               class="min-h-32 resize-y rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-code)] p-3.5 text-base leading-relaxed text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-150 focus:border-[var(--brand-orange)] focus:outline-none"
             ></textarea>
             @if (contactForm.message().touched() && contactForm.message().errors().length) {
@@ -167,7 +169,7 @@ const TURNSTILE_SITEKEY = '0x4AAAAAAG_XbzMVLe2QVmg8';
                 [size]="16"
                 [class.motion-safe:animate-spin]="isSubmitting()"
               />
-              <span>{{ submitButtonLabel }}</span>
+              <span>{{ submitButtonLabel() }}</span>
             </button>
           </div>
         </form>
@@ -180,7 +182,6 @@ export class ContactForm {
 
   readonly fieldsetId = input<string>('contact-form');
   readonly topic = input<'sponsorship' | 'general'>('general');
-  readonly recipientEmail = input.required<string>();
   readonly subjectLabel = input.required<string>();
   readonly heading = input<string>('');
   readonly messagePlaceholder = input<string>('');
@@ -188,24 +189,30 @@ export class ContactForm {
   readonly changeActionLabel = input<string>('');
   readonly changeAction = output<void>();
 
+  private readonly headingEl = viewChild<ElementRef<HTMLElement>>('headingEl');
+  private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
   private readonly turnstileContainer = viewChild<ElementRef<HTMLElement>>('turnstileContainer');
   private turnstileWidgetId: string | null = null;
   private turnstileToken = '';
-  private lastSubjectLabel: string | null = null;
   private destroyed = false;
 
   protected readonly linkedinUrl = PODCAST_LINKS.linkedin;
-  protected readonly submitted = signal(false);
+  protected readonly submitted = linkedSignal<string, boolean>({
+    source: this.subjectLabel,
+    computation: () => false
+  });
   protected readonly isSubmitting = signal(false);
-  protected readonly submitError = signal<'turnstile' | 'network' | null>(null);
+  protected readonly submitError = linkedSignal<string, 'turnstile' | 'network' | null>({
+    source: this.subjectLabel,
+    computation: () => null
+  });
 
-  protected readonly defaultMessagePlaceholder = computed(
-    () => 'Cuéntanos sobre tu producto, fecha estimada y objetivos.'
+  protected readonly defaultMessagePlaceholder =
+    'Cuéntanos sobre tu producto, fecha estimada y objetivos.';
+
+  protected readonly submitButtonLabel = computed(() =>
+    this.isSubmitting() ? 'Enviando...' : 'Enviar'
   );
-
-  protected get submitButtonLabel(): string {
-    return this.isSubmitting() ? 'Enviando...' : 'Enviar';
-  }
 
   protected readonly contactModel = signal({
     name: '',
@@ -222,20 +229,8 @@ export class ContactForm {
   });
 
   constructor() {
-    effect(() => {
-      const current = this.subjectLabel();
-      if (this.lastSubjectLabel !== null && this.lastSubjectLabel !== current) {
-        if (untracked(() => this.submitted())) {
-          this.submitted.set(false);
-          this.submitError.set(null);
-        }
-      }
-      this.lastSubjectLabel = current;
-    });
-
-    effect(() => {
+    afterRenderEffect(() => {
       const el = this.turnstileContainer()?.nativeElement;
-      if (typeof window === 'undefined') return;
       if (!el) {
         this.removeTurnstile();
         return;
@@ -247,6 +242,14 @@ export class ContactForm {
       this.destroyed = true;
       this.removeTurnstile();
     });
+  }
+
+  scrollToHeading(options?: ScrollIntoViewOptions): void {
+    this.headingEl()?.nativeElement.scrollIntoView(options);
+  }
+
+  focusName(options?: FocusOptions): void {
+    this.nameInput()?.nativeElement.focus(options);
   }
 
   private removeTurnstile(): void {

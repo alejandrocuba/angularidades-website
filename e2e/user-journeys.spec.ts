@@ -387,4 +387,25 @@ test.describe('Critical user journeys', () => {
     await expect(repoLink).toHaveAttribute('target', '_blank');
     await expect(repoLink).toHaveAttribute('rel', 'noopener noreferrer');
   });
+
+  test('replaces PodcastEpisode JSON-LD when navigating to Acerca and Patrocinio', async ({
+    page
+  }) => {
+    await page.goto('/episodios/87', { waitUntil: 'networkidle' });
+    const jsonLdLocator = page.locator('script#angularidades-jsonld');
+    await expect(jsonLdLocator).toHaveCount(1);
+    expect(await jsonLdLocator.textContent()).toContain('PodcastEpisode');
+
+    await page.locator('header nav a[href="/acerca"]').first().click();
+    await page.waitForURL('**/acerca');
+    const aboutJsonLd = await jsonLdLocator.textContent();
+    expect(aboutJsonLd).toContain('AboutPage');
+    expect(aboutJsonLd).not.toContain('PodcastEpisode');
+
+    await page.locator('header nav a[href="/patrocinio"]').first().click();
+    await page.waitForURL('**/patrocinio');
+    const sponsorshipJsonLd = await jsonLdLocator.textContent();
+    expect(sponsorshipJsonLd).toContain('WebPage');
+    expect(sponsorshipJsonLd).not.toContain('PodcastEpisode');
+  });
 });

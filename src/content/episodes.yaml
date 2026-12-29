@@ -1,6 +1,7 @@
 # Angularidades Podcast Episode Catalog
 # Auto-synced from YouTube via `pnpm run sync:episodes`.
 # Manual edits to `recordedAt`, `guests`, `locations`, and `spotifyUrl` are preserved.
+# Existing episodes missing from the YouTube playlist are retained instead of dropped.
 episodes:
   - number: 87
     slug: '87'
@@ -83,7 +84,7 @@ episodes:
     spotifyUrl: ''
     guests:
       - Alex Villibord
-    locations: &a2
+    locations:
       - country: Estados Unidos
         city: Miami
         lat: 25.7617
@@ -226,7 +227,7 @@ episodes:
     spotifyUrl: ''
     guests:
       - Nicolás Molina Monroy (Nicobytes)
-    locations: &a4
+    locations:
       - country: Bolivia
         city: Cochabamba
         lat: -17.3895
@@ -318,7 +319,7 @@ episodes:
     spotifyUrl: ''
     guests:
       - Jorge Cano
-    locations: &a1
+    locations:
       - country: Argentina
         city: Buenos Aires
         lat: -34.6037
@@ -788,7 +789,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Jorge Cano
-    locations: *a1
+    locations:
+      - country: Argentina
+        city: Buenos Aires
+        lat: -34.6037
+        lng: -58.3816
     description: |-
       Read the episode summary in English at https://medium.com/angularidades/8bb4fd9a49ba
 
@@ -876,7 +881,7 @@ episodes:
     spotifyUrl: ''
     guests:
       - Mauricio Arce Torrez
-    locations: &a12
+    locations:
       - country: España
         city: Madrid
         lat: 40.4168
@@ -924,7 +929,7 @@ episodes:
     spotifyUrl: ''
     guests:
       - Alan Buscaglia (Gentleman Programming)
-    locations: &a5
+    locations:
       - country: España
         city: Barcelona
         lat: 41.3874
@@ -1020,7 +1025,7 @@ episodes:
     spotifyUrl: ''
     guests:
       - Eduardo Roth
-    locations: &a6
+    locations:
       - country: México
         city: Monterrey
         lat: 25.6866
@@ -1092,7 +1097,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Jorge Cano
-    locations: *a1
+    locations:
+      - country: Argentina
+        city: Buenos Aires
+        lat: -34.6037
+        lng: -58.3816
     description: |-
       Read the episode summary in English at https://medium.com/angularidades/2ad287412c5e
 
@@ -1190,7 +1199,7 @@ episodes:
     spotifyUrl: ''
     guests:
       - Carlos Osvaldo Chao Cortés (El Frontend)
-    locations: &a3
+    locations:
       - country: Cuba
         city: La Habana
         lat: 23.1136
@@ -1258,7 +1267,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Jorge Cano
-    locations: *a1
+    locations:
+      - country: Argentina
+        city: Buenos Aires
+        lat: -34.6037
+        lng: -58.3816
     description: Read the episode summary in English at https://medium.com/angularidades/c4f0bf1e60c0
   - number: 53
     slug: '53'
@@ -1272,7 +1285,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Camila Alonso
-    locations: *a2
+    locations:
+      - country: Estados Unidos
+        city: Miami
+        lat: 25.7617
+        lng: -80.1918
     description: Read the episode summary in English at https://medium.com/angularidades/d6ec94876901
   - number: 52
     slug: '52'
@@ -1353,7 +1370,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Alejandro Pérez Malagón
-    locations: *a3
+    locations:
+      - country: Cuba
+        city: La Habana
+        lat: 23.1136
+        lng: -82.3666
     description: Read the episode summary in English at https://medium.com/angularidades/048cf1fc986c
   - number: 47
     slug: '47'
@@ -1385,7 +1406,7 @@ episodes:
     spotifyUrl: ''
     guests:
       - Tim Hoover
-    locations: &a9
+    locations:
       - country: Estados Unidos
         city: Miami Beach
         lat: 25.7907
@@ -1402,7 +1423,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Nicolás Molina Monroy (Nicobytes)
-    locations: *a4
+    locations:
+      - country: Bolivia
+        city: Cochabamba
+        lat: -17.3895
+        lng: -66.1568
     description: Read the episode summary in English at https://medium.com/angularidades/74a35822c2d0
   - number: 44
     slug: '44'
@@ -1468,7 +1493,7 @@ episodes:
     spotifyUrl: ''
     guests:
       - Alfonso Andrés López Molina
-    locations: &a7
+    locations:
       - country: Colombia
         city: Bogotá
         lat: 4.711
@@ -1519,7 +1544,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Jorge Cano
-    locations: *a1
+    locations:
+      - country: Argentina
+        city: Buenos Aires
+        lat: -34.6037
+        lng: -58.3816
     description: Read the episode summary in English at https://medium.com/angularidades/a8acc5a61185
   - number: 37
     slug: '37'
@@ -1549,7 +1578,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Bezael Pérez (Domini Code)
-    locations: *a5
+    locations:
+      - country: España
+        city: Barcelona
+        lat: 41.3874
+        lng: 2.1686
     description: Read the episode summary in English at https://medium.com/angularidades/ea73930dfcb7
   - number: 35
     slug: '35'
@@ -1562,7 +1595,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Luis Avilés
-    locations: *a4
+    locations:
+      - country: Bolivia
+        city: Cochabamba
+        lat: -17.3895
+        lng: -66.1568
     description: Read the episode summary in English at https://medium.com/angularidades/ca64dadb90c4
   - number: 34
     slug: '34'
@@ -1575,7 +1612,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Eduardo Roth
-    locations: *a6
+    locations:
+      - country: México
+        city: Monterrey
+        lat: 25.6866
+        lng: -100.3161
     description: Read the episode summary in English at https://medium.com/angularidades/d77c5291581c
   - number: 33
     slug: '33'
@@ -1588,7 +1629,7 @@ episodes:
     spotifyUrl: ''
     guests:
       - Rafael Mestre
-    locations: &a11
+    locations:
       - country: Puerto Rico
         city: Caguas
         lat: 18.2341
@@ -1605,7 +1646,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Nicolás Contreras
-    locations: *a7
+    locations:
+      - country: Colombia
+        city: Bogotá
+        lat: 4.711
+        lng: -74.0721
     description: Read the episode summary in English at https://medium.com/angularidades/723c15d7730f
   - number: 31
     slug: '31'
@@ -1618,7 +1663,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Raúl Jiménez
-    locations: *a5
+    locations:
+      - country: España
+        city: Barcelona
+        lat: 41.3874
+        lng: 2.1686
     description: Read the episode summary in English at https://medium.com/angularidades/96f59eb17504
   - number: 30
     slug: '30'
@@ -1631,7 +1680,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Jorge Cano
-    locations: *a1
+    locations:
+      - country: Argentina
+        city: Buenos Aires
+        lat: -34.6037
+        lng: -58.3816
     description: Read the episode summary in English at https://medium.com/angularidades/159db8f16b7a
   - number: 29
     slug: '29'
@@ -1644,7 +1697,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Andrés 'El Pana' Villanueva
-    locations: *a1
+    locations:
+      - country: Argentina
+        city: Buenos Aires
+        lat: -34.6037
+        lng: -58.3816
     description: Read the episode summary in English at https://medium.com/angularidades/7403e9e3469d
   - number: 28
     slug: '28'
@@ -1676,7 +1733,7 @@ episodes:
     spotifyUrl: ''
     guests:
       - Kevin Blanco
-    locations: &a8
+    locations:
       - country: Costa Rica
         city: San José
         lat: 9.9281
@@ -1693,7 +1750,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Kevin Blanco
-    locations: *a8
+    locations:
+      - country: Costa Rica
+        city: San José
+        lat: 9.9281
+        lng: -84.0907
     description: Read the episode summary in English at https://medium.com/angularidades/81e40f27d65b
   - number: 25
     slug: '25'
@@ -1706,7 +1767,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Freddy Montes
-    locations: *a8
+    locations:
+      - country: Costa Rica
+        city: San José
+        lat: 9.9281
+        lng: -84.0907
     description: Read the episode summary in English at https://medium.com/angularidades/a9998287add5
   - number: 24
     slug: '24'
@@ -1753,7 +1818,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Eduardo Roth
-    locations: *a6
+    locations:
+      - country: México
+        city: Monterrey
+        lat: 25.6866
+        lng: -100.3161
     description: Read the episode summary in English at https://medium.com/angularidades/f070f6d5d377
   - number: 21
     slug: '21'
@@ -1766,7 +1835,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Yolanda Santa Cruz
-    locations: *a9
+    locations:
+      - country: Estados Unidos
+        city: Miami Beach
+        lat: 25.7907
+        lng: -80.13
     description: Read the episode summary in English at https://medium.com/angularidades/a8d52e6d51bf
   - number: 20
     slug: '20'
@@ -1796,7 +1869,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Giovanny Betancourt
-    locations: *a7
+    locations:
+      - country: Colombia
+        city: Bogotá
+        lat: 4.711
+        lng: -74.0721
     description: Read the episode summary in English at https://medium.com/angularidades/caeec7e577c5
   - number: 18
     slug: '18'
@@ -1809,7 +1886,7 @@ episodes:
     spotifyUrl: ''
     guests:
       - Jimy Dolores
-    locations: &a10
+    locations:
       - country: Perú
         city: Lima
         lat: -12.0464
@@ -1843,7 +1920,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Eduardo Roth
-    locations: *a6
+    locations:
+      - country: México
+        city: Monterrey
+        lat: 25.6866
+        lng: -100.3161
     description: Read the episode summary in English at https://medium.com/angularidades/abec128dcbdd
   - number: 15
     slug: '15'
@@ -1856,7 +1937,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Bezael Pérez (Domini Code)
-    locations: *a5
+    locations:
+      - country: España
+        city: Barcelona
+        lat: 41.3874
+        lng: 2.1686
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/4704c09ab938
   - number: 14
@@ -1870,7 +1955,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Kevin Dávila
-    locations: *a10
+    locations:
+      - country: Perú
+        city: Lima
+        lat: -12.0464
+        lng: -77.0428
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/33a2f1d45404
   - number: 13
@@ -1884,7 +1973,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Jorge Cano
-    locations: *a1
+    locations:
+      - country: Argentina
+        city: Buenos Aires
+        lat: -34.6037
+        lng: -58.3816
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/0c2f11393760
   - number: 12
@@ -1900,7 +1993,7 @@ episodes:
     spotifyUrl: ''
     guests:
       - Alfredo Pérez
-    locations: &a13
+    locations:
       - country: Estados Unidos
         city: Austin
         lat: 30.2672
@@ -1938,7 +2031,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Rafael Mestre
-    locations: *a11
+    locations:
+      - country: Puerto Rico
+        city: Caguas
+        lat: 18.2341
+        lng: -66.0485
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/1242de7daeec
   - number: 9
@@ -1952,7 +2049,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Andrés 'El Pana' Villanueva
-    locations: *a1
+    locations:
+      - country: Argentina
+        city: Buenos Aires
+        lat: -34.6037
+        lng: -58.3816
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/91d0a6a648da
   - number: 8
@@ -1966,7 +2067,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Leifer Méndez
-    locations: *a12
+    locations:
+      - country: España
+        city: Madrid
+        lat: 40.4168
+        lng: -3.7038
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/287fd582544c
   - number: 7
@@ -1980,7 +2085,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Aileen Villanueva
-    locations: *a6
+    locations:
+      - country: México
+        city: Monterrey
+        lat: 25.6866
+        lng: -100.3161
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/a12b5744b08a
   - number: 6
@@ -2014,7 +2123,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Dany Paredes (Dany Walls)
-    locations: *a5
+    locations:
+      - country: España
+        city: Barcelona
+        lat: 41.3874
+        lng: 2.1686
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/6d9039dd0d91
   - number: 4
@@ -2029,7 +2142,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Giovanni Rivas
-    locations: *a8
+    locations:
+      - country: Costa Rica
+        city: San José
+        lat: 9.9281
+        lng: -84.0907
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/6d7247ed1b9b
   - number: 3
@@ -2043,7 +2160,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Alfredo Pérez
-    locations: *a13
+    locations:
+      - country: Estados Unidos
+        city: Austin
+        lat: 30.2672
+        lng: -97.7431
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/75579305f939
   - number: 2
@@ -2057,7 +2178,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Eduardo Roth
-    locations: *a6
+    locations:
+      - country: México
+        city: Monterrey
+        lat: 25.6866
+        lng: -100.3161
     description: Read the conversation in English with extended notes and links at
       https://medium.com/angularidades/talking-with-eduardo-roth-about-ionic-angular-17-and-angularjs-40b3c32b5fe0
   - number: 1
@@ -2071,7 +2196,11 @@ episodes:
     spotifyUrl: ''
     guests:
       - Nelson Gutiérrez
-    locations: *a8
+    locations:
+      - country: Costa Rica
+        city: San José
+        lat: 9.9281
+        lng: -84.0907
     description: |-
       Read the conversation in English with extended notes and links at ⁠https://medium.com/angularidades/talking-with-nelson-guti%C3%A9rrez-about-the-angular-cdk-and-cli-af875e8fadaf⁠
 

@@ -11,6 +11,8 @@ export class SlidingIndicatorController {
   readonly visible = signal(false);
   readonly ready = signal(false);
 
+  private readyRafId: number | null = null;
+
   moveTo(target: EventTarget | null, inset = 0): void {
     const el = target as HTMLElement | null;
     if (!el) return;
@@ -28,8 +30,18 @@ export class SlidingIndicatorController {
     } else {
       this.visible.set(false);
     }
-    if (!this.ready() && typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(() => this.ready.set(true));
+    if (!this.ready() && this.readyRafId === null && typeof requestAnimationFrame === 'function') {
+      this.readyRafId = requestAnimationFrame(() => {
+        this.readyRafId = null;
+        this.ready.set(true);
+      });
+    }
+  }
+
+  dispose(): void {
+    if (this.readyRafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.readyRafId);
+      this.readyRafId = null;
     }
   }
 }

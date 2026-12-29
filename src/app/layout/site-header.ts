@@ -1,4 +1,12 @@
-import { afterNextRender, Component, effect, ElementRef, inject, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  viewChild
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { BrandIcon } from '../ui/icons/brand-icons';
@@ -125,6 +133,7 @@ interface NavItem {
   `
 })
 export class SiteHeader {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly mobileMenu = viewChild<ElementRef<HTMLElement>>('mobileMenu');
   private readonly desktopList = viewChild<ElementRef<HTMLElement>>('desktopList');
@@ -140,17 +149,22 @@ export class SiteHeader {
   ];
 
   constructor() {
-    effect(() => {
+    effect((onCleanup) => {
       if (
         this.routerEvent() instanceof NavigationEnd &&
         typeof requestAnimationFrame === 'function'
       ) {
-        requestAnimationFrame(() => this.syncIndicatorToActive());
+        const id = requestAnimationFrame(() => this.syncIndicatorToActive());
+        onCleanup(() => cancelAnimationFrame(id));
       }
     });
 
     afterNextRender(() => {
       this.syncIndicatorToActive();
+    });
+
+    this.destroyRef.onDestroy(() => {
+      this.indicator.dispose();
     });
   }
 

@@ -1,11 +1,11 @@
 import { IMAGE_LOADER, ImageLoaderConfig, NgOptimizedImage } from '@angular/common';
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { ABOUT_CONTENT, parseInlineLinks } from '../data/cms-content';
 import { PODCAST_LINKS } from '../data/podcast-meta';
-import { buildStaticRouteMeta } from '../layout/seo-head';
+import { buildStaticRouteMeta, SeoHeadService } from '../layout/seo-head';
 import { ContactForm } from '../ui/contact-form/contact-form';
 import { BrandIcon } from '../ui/icons/brand-icons';
+import { RichText } from '../ui/rich-text/rich-text';
 
 export const routeMeta = buildStaticRouteMeta(
   'Acerca de | Angularidades Podcast',
@@ -15,7 +15,7 @@ export const routeMeta = buildStaticRouteMeta(
 
 @Component({
   selector: 'app-about-page',
-  imports: [RouterLink, BrandIcon, ContactForm, NgOptimizedImage],
+  imports: [BrandIcon, ContactForm, NgOptimizedImage, RichText],
   providers: [
     {
       provide: IMAGE_LOADER,
@@ -113,27 +113,7 @@ export const routeMeta = buildStaticRouteMeta(
         </h2>
 
         <p class="m-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
-          @for (seg of originP1Segments(); track $index) {
-            @if (seg.kind === 'text') {
-              {{ seg.text }}
-            } @else if (seg.external) {
-              <a
-                [href]="seg.href"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="indicator-action inline-flex items-center gap-1 whitespace-nowrap align-baseline"
-                ><span>{{ seg.label }}</span
-                ><app-icon
-                  name="arrow-up-right"
-                  [size]="14"
-                  class="shrink-0 text-[var(--ink-muted)]"
-              /></a>
-            } @else {
-              <a [routerLink]="seg.href" class="indicator-action indicator-action--inline">{{
-                seg.label
-              }}</a>
-            }
-          }
+          <app-rich-text [segments]="originP1Segments" />
         </p>
 
         <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
@@ -155,51 +135,11 @@ export const routeMeta = buildStaticRouteMeta(
         </p>
 
         <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
-          @for (seg of followUpdatesSegments(); track $index) {
-            @if (seg.kind === 'text') {
-              {{ seg.text }}
-            } @else if (seg.external) {
-              <a
-                [href]="seg.href"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="indicator-action inline-flex items-center gap-1 whitespace-nowrap align-baseline"
-                ><span>{{ seg.label }}</span
-                ><app-icon
-                  name="arrow-up-right"
-                  [size]="14"
-                  class="shrink-0 text-[var(--ink-muted)]"
-              /></a>
-            } @else {
-              <a [routerLink]="seg.href" class="indicator-action indicator-action--inline">{{
-                seg.label
-              }}</a>
-            }
-          }
+          <app-rich-text [segments]="followUpdatesSegments" />
         </p>
 
         <p class="mt-4 mb-0 text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg">
-          @for (seg of collaborateIntroSegments(); track $index) {
-            @if (seg.kind === 'text') {
-              {{ seg.text }}
-            } @else if (seg.external) {
-              <a
-                [href]="seg.href"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="indicator-action inline-flex items-center gap-1 whitespace-nowrap align-baseline"
-                ><span>{{ seg.label }}</span
-                ><app-icon
-                  name="arrow-up-right"
-                  [size]="14"
-                  class="shrink-0 text-[var(--ink-muted)]"
-              /></a>
-            } @else {
-              <a [routerLink]="seg.href" class="indicator-action indicator-action--inline">{{
-                seg.label
-              }}</a>
-            }
-          }
+          <app-rich-text [segments]="collaborateIntroSegments" />
         </p>
 
         <div class="mt-6 flex flex-wrap items-center gap-4">
@@ -216,11 +156,10 @@ export const routeMeta = buildStaticRouteMeta(
         </div>
 
         @if (showContactForm()) {
-          <div class="mt-6">
+          <div #contactFormContainer class="mt-6 scroll-mt-20">
             <app-contact-form
               fieldsetId="about-contact-form"
               topic="general"
-              [recipientEmail]="links.contactEmail"
               [subjectLabel]="content.today.collaborateFormTitle"
               [heading]="content.today.collaborateFormTitle"
               [messagePlaceholder]="content.today.collaborateFormPlaceholder"
@@ -336,24 +275,36 @@ export const routeMeta = buildStaticRouteMeta(
 })
 export default class AboutPage {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly seoHead = inject(SeoHeadService);
+  private readonly contactFormContainer =
+    viewChild<ElementRef<HTMLElement>>('contactFormContainer');
+
   protected readonly links = PODCAST_LINKS;
   protected readonly content = ABOUT_CONTENT;
-  protected readonly originP1Segments = computed(() => parseInlineLinks(this.content.origin.p1));
-  protected readonly followUpdatesSegments = computed(() =>
-    parseInlineLinks(this.content.today.followUpdates)
-  );
-  protected readonly collaborateIntroSegments = computed(() =>
-    parseInlineLinks(this.content.today.collaborateIntro)
+  protected readonly originP1Segments = parseInlineLinks(ABOUT_CONTENT.origin.p1);
+  protected readonly followUpdatesSegments = parseInlineLinks(ABOUT_CONTENT.today.followUpdates);
+  protected readonly collaborateIntroSegments = parseInlineLinks(
+    ABOUT_CONTENT.today.collaborateIntro
   );
   protected readonly showContactForm = signal(false);
   protected readonly copiedKey = signal<string | null>(null);
 
   private copyTimer?: ReturnType<typeof setTimeout>;
-
   private pendingRafId: number | null = null;
+  private destroyed = false;
 
   constructor() {
+    this.seoHead.setJsonLd({
+      '@context': 'https://schema.org',
+      '@type': 'AboutPage',
+      name: ABOUT_CONTENT.title,
+      description: ABOUT_CONTENT.subtitle,
+      inLanguage: 'es',
+      url: 'https://angularidades.com/acerca'
+    });
+
     this.destroyRef.onDestroy(() => {
+      this.destroyed = true;
       clearTimeout(this.copyTimer);
       if (this.pendingRafId !== null && typeof cancelAnimationFrame === 'function') {
         cancelAnimationFrame(this.pendingRafId);
@@ -371,11 +322,15 @@ export default class AboutPage {
     void navigator.clipboard
       .writeText(text)
       .then(() => {
+        if (this.destroyed) return;
         this.copiedKey.set(key);
         clearTimeout(this.copyTimer);
-        this.copyTimer = setTimeout(() => this.copiedKey.set(null), 2000);
+        this.copyTimer = setTimeout(() => {
+          if (!this.destroyed) this.copiedKey.set(null);
+        }, 2000);
       })
       .catch(() => {
+        if (this.destroyed) return;
         this.copiedKey.set(null);
       });
   }
@@ -383,13 +338,13 @@ export default class AboutPage {
   protected toggleContactForm(): void {
     const next = !this.showContactForm();
     this.showContactForm.set(next);
-    if (next && typeof document !== 'undefined') {
+    if (next && typeof requestAnimationFrame === 'function') {
       if (this.pendingRafId !== null && typeof cancelAnimationFrame === 'function') {
         cancelAnimationFrame(this.pendingRafId);
       }
       this.pendingRafId = requestAnimationFrame(() => {
         this.pendingRafId = null;
-        document.getElementById('about-contact-form')?.scrollIntoView({
+        this.contactFormContainer()?.nativeElement.scrollIntoView({
           behavior: 'smooth',
           block: 'nearest'
         });
