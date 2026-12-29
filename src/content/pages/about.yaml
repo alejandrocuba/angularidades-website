@@ -86,7 +86,7 @@ cli:
     organiza y ajusta los subtítulos con vocabulario específico de Angular para
     que queden listos y validados. Al final, con un solo comando se publican los
     metadatos y la transcripción en español directamente en YouTube.
-  githubButtonLabel: Código fuente de angularidades-cli
+  githubButtonLabel: Examinar código fuente de Angularidades CLI
   commandsTitle: Comandos principales
   commands:
     - cmd: angularidades scaffold <episode>
