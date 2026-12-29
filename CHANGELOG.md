@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.2](https://github.com/alejandrocuba/angularidades-website/compare/v1.11.1...v1.11.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **app:** resolve content pipeline, SEO, and Angular architecture audit findings ([#62](https://github.com/alejandrocuba/angularidades-website/issues/62)) ([37ab236](https://github.com/alejandrocuba/angularidades-website/commit/37ab236e1cd383bb518c4d7705de85f5593ce86a))
+
 ## [1.11.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.11.0...v1.11.1) (2026-12-28)
 
 
