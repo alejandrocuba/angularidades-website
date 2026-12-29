@@ -19,7 +19,7 @@ import { observeCoreWebVitals } from './cwv-monitor';
           <div class="flex flex-col items-start gap-2.5 text-start">
             <app-icon name="sparkles" [size]="20" class="shrink-0 text-[var(--brand-orange)]" />
             <p class="m-0 text-base leading-[1.65] text-[var(--ink-secondary)]">
-              Diseñado y construido con
+              Desarrollado con
               <a
                 href="https://analogjs.org/"
                 target="_blank"
