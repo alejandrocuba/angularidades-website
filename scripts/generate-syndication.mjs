@@ -18,7 +18,7 @@ const STATIC_ROUTES = [
   { path: '/acerca', priority: '0.8', changefreq: 'monthly' }
 ];
 
-function escapeXml(value) {
+export function escapeXml(value) {
   return String(value ?? '')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
@@ -27,7 +27,7 @@ function escapeXml(value) {
     .replaceAll("'", '&apos;');
 }
 
-function formatIsoDate(raw) {
+export function formatIsoDate(raw) {
   const str = String(raw ?? '').trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
   const parsed = new Date(str);
@@ -36,18 +36,18 @@ function formatIsoDate(raw) {
     : parsed.toISOString().slice(0, 10);
 }
 
-function formatRfc822Date(raw) {
+export function formatRfc822Date(raw) {
   const iso = formatIsoDate(raw);
   return new Date(`${iso}T12:00:00Z`).toUTCString();
 }
 
-function cleanEpisodeTitle(raw) {
+export function cleanEpisodeTitle(raw) {
   return String(raw ?? '')
     .replace(/\s+[–—-]\s+(?:Angularidades|Episodio|Episode)\s*#?\d+\s*$/i, '')
     .trim();
 }
 
-function formatDuration(seconds) {
+export function formatDuration(seconds) {
   if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds <= 0) return '';
   const total = Math.round(seconds);
   const h = Math.floor(total / 3600);
@@ -65,7 +65,7 @@ function loadEpisodes() {
   return [...list].sort((a, b) => Number(b.number ?? 0) - Number(a.number ?? 0));
 }
 
-function buildSitemapXml(episodes, latestDate) {
+export function buildSitemapXml(episodes, latestDate) {
   const entries = [];
 
   const pushRoute = (routePath, lastmod, priority, changefreq) => {
@@ -102,7 +102,7 @@ function buildSitemapXml(episodes, latestDate) {
   ].join('\n');
 }
 
-function buildFeedXml(episodes, latestDate) {
+export function buildFeedXml(episodes, latestDate) {
   const items = episodes.map((ep) => {
     const slug = String(ep.slug ?? ep.number ?? '').trim();
     const link = `${SITE_ORIGIN}/episodios/${slug}`;
@@ -141,7 +141,7 @@ function buildFeedXml(episodes, latestDate) {
   ].join('\n');
 }
 
-function buildLlmsTxt(episodes) {
+export function buildLlmsTxt(episodes) {
   const latest = episodes.slice(0, 15).map((ep) => {
     const slug = String(ep.slug ?? ep.number ?? '').trim();
     const date = formatIsoDate(ep.publishedAt);
@@ -178,7 +178,7 @@ function buildLlmsTxt(episodes) {
   ].join('\n');
 }
 
-function buildLlmsFullTxt(episodes) {
+export function buildLlmsFullTxt(episodes) {
   const sections = episodes.map((ep) => {
     const slug = String(ep.slug ?? ep.number ?? '').trim();
     const date = formatIsoDate(ep.publishedAt);
@@ -243,4 +243,6 @@ function main() {
   );
 }
 
-main();
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  main();
+}
