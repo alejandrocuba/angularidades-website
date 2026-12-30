@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.12.7...v1.13.0) (2026-12-30)
+
+
+### Features
+
+* **deploy:** migrate hosting to Cloudflare Workers Static Assets ([#96](https://github.com/alejandrocuba/angularidades-website/issues/96)) ([f2ef9de](https://github.com/alejandrocuba/angularidades-website/commit/f2ef9deb073f42c0c22d5360eae3ea6c94d9323a))
+
 ## [1.12.7](https://github.com/alejandrocuba/angularidades-website/compare/v1.12.6...v1.12.7) (2026-12-30)
 
 
