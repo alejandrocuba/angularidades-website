@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.4](https://github.com/alejandrocuba/angularidades-website/compare/v1.13.3...v1.13.4) (2026-12-30)
+
+
+### Bug Fixes
+
+* **ui:** update footer technical info copy ([#106](https://github.com/alejandrocuba/angularidades-website/issues/106)) ([897f35e](https://github.com/alejandrocuba/angularidades-website/commit/897f35ef1734dc1cf3fe102ff6319532ce141265))
+
 ## [1.13.3](https://github.com/alejandrocuba/angularidades-website/compare/v1.13.2...v1.13.3) (2026-12-30)
 
 
