@@ -1,6 +1,5 @@
 import { afterNextRender, Component, DOCUMENT, effect, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 import { StarfieldHost } from './ui/starfield/starfield-host';
 import { SiteHeader } from './layout/site-header';
 import { SiteFooter } from './layout/site-footer';
@@ -38,7 +37,6 @@ export class App {
   private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly seoHead = inject(SeoHeadService);
-  private readonly routerEvent = toSignal(this.router.events, { initialValue: null });
   private lastPath = '';
 
   constructor() {
@@ -53,27 +51,26 @@ export class App {
     }
 
     effect(() => {
-      const event = this.routerEvent();
-      if (event instanceof NavigationEnd) {
-        const nextUrl = event.urlAfterRedirects;
-        const nextPath = nextUrl.split('?')[0].split('#')[0];
-        if (isNonIndexableRoute(nextUrl)) {
-          this.seoHead.clearCanonical();
-          this.seoHead.setNoIndex(true);
-        } else {
-          this.seoHead.setNoIndex(false);
-          this.seoHead.syncLinkTags(nextUrl);
-        }
-        if (nextPath !== this.lastPath) {
-          this.lastPath = nextPath;
-          const query = nextUrl.split('?')[1]?.split('#')[0] ?? '';
-          const params = new URLSearchParams(query);
-          if (!params.has('q') && !params.has('location')) {
-            this.document.defaultView?.scrollTo?.({
-              top: 0,
-              behavior: 'instant' as ScrollBehavior
-            });
-          }
+      const nav = this.router.lastSuccessfulNavigation();
+      if (!nav) return;
+      const nextUrl = this.router.serializeUrl(nav.finalUrl ?? nav.extractedUrl);
+      const nextPath = nextUrl.split('?')[0].split('#')[0];
+      if (isNonIndexableRoute(nextUrl)) {
+        this.seoHead.clearCanonical();
+        this.seoHead.setNoIndex(true);
+      } else {
+        this.seoHead.setNoIndex(false);
+        this.seoHead.syncLinkTags(nextUrl);
+      }
+      if (nextPath !== this.lastPath) {
+        this.lastPath = nextPath;
+        const query = nextUrl.split('?')[1]?.split('#')[0] ?? '';
+        const params = new URLSearchParams(query);
+        if (!params.has('q') && !params.has('location')) {
+          this.document.defaultView?.scrollTo?.({
+            top: 0,
+            behavior: 'instant' as ScrollBehavior
+          });
         }
       }
     });

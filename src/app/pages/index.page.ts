@@ -10,7 +10,6 @@ import {
   signal,
   viewChild
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HOME_CONTENT } from '../data/cms-content';
 import {
@@ -126,9 +125,11 @@ export default class HomePage {
   private readonly episodesSection = viewChild<ElementRef<HTMLElement>>('episodesSection');
   private pendingFocusRafId: number | null = null;
 
-  private readonly queryParamMap = toSignal(this.route.queryParamMap, {
-    initialValue: this.route.snapshot.queryParamMap
-  });
+  private readonly queryParamMap = computed(
+    () =>
+      this.router.lastSuccessfulNavigation()?.finalUrl?.queryParamMap ??
+      this.route.snapshot.queryParamMap
+  );
   protected readonly query = linkedSignal<string>(() => this.queryParamMap().get('q') ?? '');
   protected readonly selectedTopic = computed(
     () => findTopicByLabel(this.query(), normalizeSearchText)?.id ?? null
