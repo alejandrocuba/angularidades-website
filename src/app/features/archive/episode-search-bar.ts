@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   Component,
   DestroyRef,
   DOCUMENT,
@@ -144,6 +145,7 @@ export class EpisodeSearchBar {
   readonly selectedTopic = input<string | null>(null);
   readonly locationFilter = input<string | null>(null);
   readonly topics = input.required<readonly TopicFilterContent[]>();
+  readonly focusTrigger = input<number>(0);
 
   readonly queryChange = output<string>();
   readonly clearSearch = output<void>();
@@ -154,8 +156,18 @@ export class EpisodeSearchBar {
   private readonly chipRail = viewChild<ElementRef<HTMLElement>>('chipRail');
   protected readonly canScrollLeft = signal(false);
   protected readonly canScrollRight = signal(false);
+  private lastFocusNonce = 0;
 
   constructor() {
+    afterRenderEffect(() => {
+      const nonce = this.focusTrigger();
+      if (nonce <= 0 || nonce === this.lastFocusNonce) return;
+      const inputEl = this.searchInput()?.nativeElement;
+      if (!inputEl) return;
+      this.lastFocusNonce = nonce;
+      this.focusInput();
+    });
+
     afterNextRender(() => {
       const rail = this.chipRail()?.nativeElement;
       if (!rail) return;

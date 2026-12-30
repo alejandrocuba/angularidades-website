@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { Episode } from '../../data/episode.model';
@@ -34,9 +34,10 @@ const FIXTURE_EPISODES: Episode[] = [
 ];
 
 describe('HomePage', () => {
-  it('renders frameless hero, globe, open episode rows with thumbnails and truncated titles', () => {
+  it('renders frameless hero, globe, open episode rows with thumbnails and truncated titles', async () => {
     TestBed.configureTestingModule({
       imports: [HomePage],
+      deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [provideRouter([]), { provide: EPISODES_CATALOG, useValue: FIXTURE_EPISODES }]
     });
 
@@ -45,6 +46,13 @@ describe('HomePage', () => {
 
     expect(fixture.nativeElement.querySelector('h1')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('app-world-globe')).not.toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(0);
+
+    for (const block of await fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
+    fixture.detectChanges();
+
     expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(8);
 
     const firstTitle = fixture.nativeElement
@@ -88,13 +96,18 @@ describe('HomePage', () => {
     expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(1);
   });
 
-  it('populates the search input when clicking a country without keeping it selected', () => {
+  it('populates the search input when clicking a country without keeping it selected', async () => {
     TestBed.configureTestingModule({
       imports: [HomePage],
+      deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [provideRouter([]), { provide: EPISODES_CATALOG, useValue: FIXTURE_EPISODES }]
     });
 
     const fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+    for (const block of await fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
     fixture.detectChanges();
 
     const searchInput = fixture.nativeElement.querySelector(

@@ -33,6 +33,7 @@ describe('FooterTechnicalInfo & SiteFooter', () => {
     expect(panel?.textContent).toContain('-- LCP');
     expect(panel?.textContent).toContain('0.00 CLS');
     expect(panel?.textContent).toContain('<16ms INP');
+    expect(panel?.textContent).toContain('hidratación incremental');
     expect(panel?.textContent).toContain('AnalogJS');
     expect(panel?.textContent).toContain('Three.js');
     expect(panel?.textContent).toContain('Antigravity');

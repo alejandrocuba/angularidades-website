@@ -52,16 +52,20 @@ import { EpisodeList } from '../archive/episode-list';
             <app-icon name="close" [size]="18" />
           </button>
         </div>
+      }
 
-        <app-episode-list
-          class="flex min-h-0 flex-1 flex-col"
-          [episodes]="active.episodes"
-          [showLocations]="showLocations()"
-          [locationDisplay]="locationDisplay()"
-          [showGuests]="true"
-          transitionSource="popover"
-          (guestClick)="onGuestClick($event)"
-        />
+      @defer (when cluster() !== null; prefetch on idle) {
+        @if (cluster(); as active) {
+          <app-episode-list
+            class="flex min-h-0 flex-1 flex-col"
+            [episodes]="active.episodes"
+            [showLocations]="showLocations()"
+            [locationDisplay]="locationDisplay()"
+            [showGuests]="true"
+            transitionSource="popover"
+            (guestClick)="onGuestClick($event)"
+          />
+        }
       }
     </div>
   `

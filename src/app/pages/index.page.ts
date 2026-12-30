@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   linkedSignal,
+  signal,
   viewChild
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -75,26 +76,38 @@ export const routeMeta = buildStaticRouteMeta(
         class="relative z-10 mx-auto w-full max-w-4xl scroll-mt-20 pb-2"
       >
         <div class="obsidian-panel flex max-h-[90dvh] flex-col overflow-hidden">
-          <app-episode-search-bar
-            [query]="query()"
-            [selectedTopic]="selectedTopic()"
-            [locationFilter]="locationFilter()"
-            [topics]="topics"
-            (queryChange)="onQueryChange($event)"
-            (clearSearch)="clearSearch()"
-            (toggleTopic)="toggleTopic($event)"
-            (clearLocation)="clearLocationFilter()"
-          />
+          @defer (
+            on viewport;
+            on idle;
+            when hasActiveFilter();
+            prefetch on idle;
+            hydrate on viewport;
+            hydrate when hasActiveFilter()
+          ) {
+            <app-episode-search-bar
+              [query]="query()"
+              [selectedTopic]="selectedTopic()"
+              [locationFilter]="locationFilter()"
+              [topics]="topics"
+              [focusTrigger]="searchFocusNonce()"
+              (queryChange)="onQueryChange($event)"
+              (clearSearch)="clearSearch()"
+              (toggleTopic)="toggleTopic($event)"
+              (clearLocation)="clearLocationFilter()"
+            />
 
-          <app-episode-list
-            class="flex min-h-0 flex-1 flex-col"
-            [episodes]="filteredEpisodes()"
-            [interactiveLocations]="true"
-            [showGuests]="true"
-            (locationClick)="applyCountryQuery($event)"
-            (guestClick)="applyCountryQuery($event)"
-            (resetFilters)="resetAllFilters()"
-          />
+            <app-episode-list
+              class="flex min-h-0 flex-1 flex-col"
+              [episodes]="filteredEpisodes()"
+              [interactiveLocations]="true"
+              [showGuests]="true"
+              (locationClick)="applyCountryQuery($event)"
+              (guestClick)="applyCountryQuery($event)"
+              (resetFilters)="resetAllFilters()"
+            />
+          } @placeholder {
+            <div class="min-h-[28rem] w-full" aria-hidden="true"></div>
+          }
         </div>
       </section>
     </div>
@@ -111,7 +124,6 @@ export default class HomePage {
   protected readonly topics = TOPIC_FILTERS;
 
   private readonly episodesSection = viewChild<ElementRef<HTMLElement>>('episodesSection');
-  private readonly searchBar = viewChild(EpisodeSearchBar);
   private pendingFocusRafId: number | null = null;
 
   private readonly queryParamMap = toSignal(this.route.queryParamMap, {
@@ -122,6 +134,10 @@ export default class HomePage {
     () => findTopicByLabel(this.query(), normalizeSearchText)?.id ?? null
   );
   protected readonly locationFilter = computed(() => this.queryParamMap().get('location'));
+  protected readonly hasActiveFilter = computed(() =>
+    Boolean(this.query().trim() || this.locationFilter())
+  );
+  protected readonly searchFocusNonce = signal(0);
 
   protected readonly locationClusters = computed(() =>
     buildLocationClusters(this.episodesRepo.all())
@@ -200,6 +216,7 @@ export default class HomePage {
   }
 
   private focusSearch(): void {
+    this.searchFocusNonce.update((n) => n + 1);
     if (typeof requestAnimationFrame !== 'function') return;
     const reducedMotion =
       this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -212,7 +229,9 @@ export default class HomePage {
         behavior: reducedMotion ? 'auto' : 'smooth',
         block: 'start'
       });
-      this.searchBar()?.focusInput();
+      this.episodesSection()
+        ?.nativeElement.querySelector<HTMLInputElement>('#episode-search-input')
+        ?.focus({ preventScroll: true });
     });
   }
 

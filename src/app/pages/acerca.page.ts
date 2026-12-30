@@ -155,16 +155,18 @@ export const routeMeta = buildStaticRouteMeta(
           </button>
         </div>
 
-        @if (showContactForm()) {
-          <div #contactFormContainer class="mt-6 scroll-mt-20">
-            <app-contact-form
-              fieldsetId="about-contact-form"
-              topic="general"
-              [subjectLabel]="content.today.collaborateFormTitle"
-              [heading]="content.today.collaborateFormTitle"
-              [messagePlaceholder]="content.today.collaborateFormPlaceholder"
-            />
-          </div>
+        @defer (when showContactForm(); prefetch on idle) {
+          @if (showContactForm()) {
+            <div #contactFormContainer class="mt-6 scroll-mt-20">
+              <app-contact-form
+                fieldsetId="about-contact-form"
+                topic="general"
+                [subjectLabel]="content.today.collaborateFormTitle"
+                [heading]="content.today.collaborateFormTitle"
+                [messagePlaceholder]="content.today.collaborateFormPlaceholder"
+              />
+            </div>
+          }
         }
       </section>
 
