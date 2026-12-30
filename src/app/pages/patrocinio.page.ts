@@ -25,7 +25,7 @@ export const routeMeta = buildStaticRouteMeta(
   template: `
     <div class="mx-auto flex w-full max-w-5xl flex-col gap-12 py-8 sm:gap-16 sm:py-12">
       <!-- Partner Brief Header (Static on Load, Left-Aligned) -->
-      <header class="max-w-3xl">
+      <header class="max-w-3xl text-center sm:text-start">
         <h1
           class="m-0 text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-[var(--ink-pure)] sm:text-5xl"
         >

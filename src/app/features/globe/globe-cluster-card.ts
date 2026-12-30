@@ -16,7 +16,7 @@ import { EpisodeList } from '../archive/episode-list';
     >
       @if (cluster(); as active) {
         <div
-          class="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-4 sm:px-6 sm:py-5"
+          class="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-4 sm:px-6"
         >
           <div class="min-w-0">
             @if (active.event) {
@@ -28,21 +28,26 @@ import { EpisodeList } from '../archive/episode-list';
               </p>
             }
             <h2
-              class="m-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xl font-bold leading-snug tracking-tight text-[var(--ink-pure)]"
+              class="m-0 text-xl font-bold leading-snug tracking-tight text-[var(--ink-pure)] text-pretty"
             >
-              <span>{{ active.city ? active.city + ', ' + active.country : active.country }}</span>
-              <span class="text-[var(--ink-muted)]" aria-hidden="true">&middot;</span>
-              <span class="font-medium text-[var(--ink-muted)] tabular-meta">
-                {{ episodeCountLabel() }}
-              </span>
+              @if (showLocations()) {
+                {{ episodeCountLabel() }} desde esta región
+              } @else {
+                {{ active.city ? active.city + ', ' + active.country : active.country }}
+              }
             </h2>
+            @if (!showLocations()) {
+              <p class="mt-0.5 mb-0 text-sm font-medium text-[var(--ink-muted)] tabular-meta">
+                {{ episodeCountLabel() }}
+              </p>
+            }
           </div>
           <button
             type="button"
             popovertarget="location-popover"
             popovertargetaction="hide"
             aria-label="Cerrar ficha"
-            class="-me-2 -mt-1 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-pure)] cursor-pointer"
+            class="-me-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-pure)] cursor-pointer"
           >
             <app-icon name="close" [size]="18" />
           </button>
@@ -51,7 +56,8 @@ import { EpisodeList } from '../archive/episode-list';
         <app-episode-list
           class="flex min-h-0 flex-1 flex-col"
           [episodes]="active.episodes"
-          [showLocations]="false"
+          [showLocations]="showLocations()"
+          [locationDisplay]="locationDisplay()"
           [showGuests]="true"
           transitionSource="popover"
           (guestClick)="onGuestClick($event)"
@@ -64,6 +70,8 @@ export class GlobeClusterCard {
   private readonly popoverEl = viewChild<ElementRef<HTMLElement>>('popoverEl');
 
   readonly cluster = input<GlobeLocationCluster | null>(null);
+  readonly showLocations = input(false);
+  readonly locationDisplay = input<'country' | 'city' | 'city-country'>('country');
   readonly closeCard = output<void>();
   readonly guestSelect = output<string>();
 

@@ -39,9 +39,9 @@ export const routeMeta = buildStaticRouteMeta(
   template: `
     <div class="flex flex-col gap-4 sm:gap-6">
       <!-- Above-the-Fold Editorial Hero + Opaque Glowing 3D Globe -->
-      <section class="mx-auto w-full max-w-6xl overflow-visible py-2 sm:py-4 lg:py-6">
+      <section class="mx-auto w-full max-w-6xl overflow-visible pt-8 pb-2 sm:pt-12 sm:pb-4 lg:pb-6">
         <div
-          class="relative grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(24rem,1fr)] lg:gap-8"
+          class="relative grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,0.82fr)_minmax(24rem,1.18fr)] lg:gap-8"
         >
           <div class="platform-actions-container relative z-10 text-center lg:text-start">
             <h1
@@ -54,7 +54,7 @@ export const routeMeta = buildStaticRouteMeta(
             >
               {{ homeContent.heroSubtitle }}
             </p>
-            <app-platform-actions listClass="mt-5 mb-0 justify-center lg:justify-start" />
+            <app-platform-actions listClass="mt-7 mb-0 justify-center lg:justify-start" />
           </div>
 
           <div class="relative z-0">

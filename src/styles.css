@@ -26,6 +26,7 @@
     color: var(--ink-primary);
     scrollbar-gutter: stable;
     overscroll-behavior: none;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
   }
 
