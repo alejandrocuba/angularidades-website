@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.5](https://github.com/alejandrocuba/angularidades-website/compare/v1.12.4...v1.12.5) (2026-12-30)
+
+
+### Bug Fixes
+
+* **globe:** simplify cluster modal and refine hero/globe spacing ([#90](https://github.com/alejandrocuba/angularidades-website/issues/90)) ([a430a6c](https://github.com/alejandrocuba/angularidades-website/commit/a430a6c8f7109afc032d3b70ee72751fd35fd043))
+
 ## [1.12.4](https://github.com/alejandrocuba/angularidades-website/compare/v1.12.3...v1.12.4) (2026-12-30)
 
 
