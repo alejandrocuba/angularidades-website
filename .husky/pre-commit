@@ -1,1 +1,1 @@
-pnpm run format:check && pnpm run lint
+pnpm run --if-present format:check && pnpm run --if-present lint
