@@ -101,25 +101,13 @@ import { observeCoreWebVitals } from './cwv-monitor';
                   name="arrow-up-right"
                   [size]="14"
                   class="shrink-0 text-[var(--ink-muted)]" /></a
-              >, publicado en
+              >, publicado y protegido en
               <a
-                href="https://pages.github.com/"
+                href="https://workers.cloudflare.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="indicator-action inline-flex items-center gap-0.5 whitespace-nowrap align-baseline"
-                ><span>GitHub Pages</span
-                ><app-icon
-                  name="arrow-up-right"
-                  [size]="14"
-                  class="shrink-0 text-[var(--ink-muted)]"
-              /></a>
-              y protegido con
-              <a
-                href="https://www.cloudflare.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="indicator-action inline-flex items-center gap-0.5 whitespace-nowrap align-baseline"
-                ><span>Cloudflare</span
+                ><span>Cloudflare Workers</span
                 ><app-icon
                   name="arrow-up-right"
                   [size]="14"
