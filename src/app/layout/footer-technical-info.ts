@@ -72,17 +72,17 @@ import { observeCoreWebVitals } from './cwv-monitor';
               <abbr
                 class="cwv-abbr tabular-meta"
                 tabindex="0"
-                title="Cumulative Layout Shift (Bueno: ≤ 0.10)"
-                aria-label="Cumulative Layout Shift (Bueno: menor o igual a 0.10)"
-                >{{ cls() }} CLS</abbr
-              >
-              e
-              <abbr
-                class="cwv-abbr tabular-meta"
-                tabindex="0"
                 title="Interaction to Next Paint (Bueno: ≤ 200ms)"
                 aria-label="Interaction to Next Paint (Bueno: menor o igual a 200 milisegundos)"
                 >{{ inp() }} INP</abbr
+              >
+              y
+              <abbr
+                class="cwv-abbr tabular-meta"
+                tabindex="0"
+                title="Cumulative Layout Shift (Bueno: ≤ 0.10)"
+                aria-label="Cumulative Layout Shift (Bueno: menor o igual a 0.10)"
+                >{{ cls() }} CLS</abbr
               >, medidas directamente en tu navegador.
             </p>
           </div>
