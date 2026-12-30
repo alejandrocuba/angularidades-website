@@ -45,6 +45,6 @@ minimumReleaseAgeExclude:
   - 'node-forge@1.5.0'
 
 overrides:
-  tar: '>=8.0.2'
-  minimatch: '>=11.0.8'
+  tar: '>=8.2.1'
+  minimatch: '>=11.0.25'
   node-forge: '>=1.5.0'
