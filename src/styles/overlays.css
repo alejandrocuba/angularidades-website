@@ -271,6 +271,26 @@ input[type='search']::-webkit-search-decoration {
   transition: none !important;
 }
 
+::view-transition {
+  pointer-events: none;
+}
+
+:root:active-view-transition .nav-sliding-indicator {
+  transition: none !important;
+}
+
+::view-transition-group(nav-indicator) {
+  animation-duration: var(--duration-normal);
+  animation-timing-function: var(--ease-out-expo);
+}
+
+::view-transition-old(nav-indicator),
+::view-transition-new(nav-indicator) {
+  block-size: 100%;
+  inline-size: 100%;
+  animation: none;
+}
+
 .mobile-menu-trigger {
   anchor-name: --mobile-menu-trigger;
 }
