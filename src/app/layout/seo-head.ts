@@ -3,6 +3,13 @@ import { RouteMeta } from '@analogjs/router';
 
 const SITE_ORIGIN = 'https://angularidades.com';
 
+export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/assets/brand/og-cover.jpg`;
+export const DEFAULT_OG_IMAGE_TYPE = 'image/jpeg';
+export const DEFAULT_OG_IMAGE_WIDTH = '1200';
+export const DEFAULT_OG_IMAGE_HEIGHT = '630';
+export const DEFAULT_OG_IMAGE_ALT =
+  'Angularidades: Un podcast sobre Angular en español con un globo terráqueo interactivo';
+
 export function buildStaticRouteMeta(title: string, description: string, path: string): RouteMeta {
   const url = `${SITE_ORIGIN}${path}`;
   return {
@@ -13,8 +20,15 @@ export function buildStaticRouteMeta(title: string, description: string, path: s
       { property: 'og:description', content: description },
       { property: 'og:url', content: url },
       { property: 'og:locale', content: 'es_ES' },
+      { property: 'og:image', content: DEFAULT_OG_IMAGE },
+      { property: 'og:image:type', content: DEFAULT_OG_IMAGE_TYPE },
+      { property: 'og:image:width', content: DEFAULT_OG_IMAGE_WIDTH },
+      { property: 'og:image:height', content: DEFAULT_OG_IMAGE_HEIGHT },
+      { property: 'og:image:alt', content: DEFAULT_OG_IMAGE_ALT },
       { name: 'twitter:title', content: title },
-      { name: 'twitter:description', content: description }
+      { name: 'twitter:description', content: description },
+      { name: 'twitter:image', content: DEFAULT_OG_IMAGE },
+      { name: 'twitter:image:alt', content: DEFAULT_OG_IMAGE_ALT }
     ]
   };
 }

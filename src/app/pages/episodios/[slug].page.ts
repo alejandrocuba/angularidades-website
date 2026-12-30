@@ -10,7 +10,14 @@ import {
 } from '../../data/episodes';
 import { PODCAST_LINKS } from '../../data/podcast-meta';
 import { parseNoteBlocks } from '../../features/episode-detail/linkify';
-import { SeoHeadService } from '../../layout/seo-head';
+import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_OG_IMAGE_ALT,
+  DEFAULT_OG_IMAGE_HEIGHT,
+  DEFAULT_OG_IMAGE_TYPE,
+  DEFAULT_OG_IMAGE_WIDTH,
+  SeoHeadService
+} from '../../layout/seo-head';
 import { BrandIcon } from '../../ui/icons/brand-icons';
 import { EpisodeDatePipe } from '../../ui/pipes/episode-date';
 import { PlatformActions } from '../../ui/platform-actions/platform-actions';
@@ -26,19 +33,28 @@ function resolveEpisodeMeta(route: ActivatedRouteSnapshot) {
       title: 'Episodio no encontrado | Angularidades',
       description: 'El número de episodio solicitado no existe en el archivo actual.',
       url: `https://angularidades.com/episodios/${slug}`,
-      image: 'https://angularidades.com/assets/brand/og-cover.jpg',
+      image: DEFAULT_OG_IMAGE,
+      imageType: DEFAULT_OG_IMAGE_TYPE,
+      imageWidth: DEFAULT_OG_IMAGE_WIDTH,
+      imageHeight: DEFAULT_OG_IMAGE_HEIGHT,
+      imageAlt: DEFAULT_OG_IMAGE_ALT,
       notFound: true
     };
   }
 
   const description = (ep.description || ep.title).slice(0, 160);
+  const youtubeThumb = buildYoutubeThumbnailUrl(ep.videoId, 'hqdefault');
   return {
     title: `#${ep.slug} · ${ep.title} | Angularidades`,
     description,
     url: `https://angularidades.com/episodios/${ep.slug}`,
-    image:
-      buildYoutubeThumbnailUrl(ep.videoId, 'hqdefault') ??
-      'https://angularidades.com/assets/brand/og-cover.jpg',
+    image: youtubeThumb ?? DEFAULT_OG_IMAGE,
+    imageType: DEFAULT_OG_IMAGE_TYPE,
+    imageWidth: youtubeThumb ? '480' : DEFAULT_OG_IMAGE_WIDTH,
+    imageHeight: youtubeThumb ? '360' : DEFAULT_OG_IMAGE_HEIGHT,
+    imageAlt: youtubeThumb
+      ? `Miniatura del episodio #${ep.slug}: ${ep.title}`
+      : DEFAULT_OG_IMAGE_ALT,
     notFound: false
   };
 }
@@ -54,10 +70,15 @@ export const routeMeta: RouteMeta = {
       { property: 'og:description', content: info.description },
       { property: 'og:url', content: info.url },
       { property: 'og:image', content: info.image },
+      { property: 'og:image:type', content: info.imageType },
+      { property: 'og:image:width', content: info.imageWidth },
+      { property: 'og:image:height', content: info.imageHeight },
+      { property: 'og:image:alt', content: info.imageAlt },
       { property: 'og:locale', content: 'es_ES' },
       { name: 'twitter:title', content: info.title },
       { name: 'twitter:description', content: info.description },
-      { name: 'twitter:image', content: info.image }
+      { name: 'twitter:image', content: info.image },
+      { name: 'twitter:image:alt', content: info.imageAlt }
     ];
   }
 };
@@ -285,9 +306,7 @@ export default class EpisodeDetailPage {
         return;
       }
       this.seoHead.setNoIndex(false);
-      const thumbnailUrl =
-        buildYoutubeThumbnailUrl(ep.videoId, 'hqdefault') ??
-        'https://angularidades.com/assets/brand/og-cover.jpg';
+      const thumbnailUrl = buildYoutubeThumbnailUrl(ep.videoId, 'hqdefault') ?? DEFAULT_OG_IMAGE;
       const uploadDate = ep.publishedAt.includes('T')
         ? ep.publishedAt
         : `${ep.publishedAt}T00:00:00Z`;
