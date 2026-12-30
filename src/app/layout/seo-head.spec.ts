@@ -56,7 +56,7 @@ describe('seo-head', () => {
 
   it('builds complete Open Graph and Twitter image metadata for static routes', () => {
     const routeMeta = buildStaticRouteMeta('Title', 'Description', '/acerca');
-    const meta = routeMeta.meta as Array<{ property?: string; name?: string; content: string }>;
+    const meta = routeMeta.meta as { property?: string; name?: string; content: string }[];
 
     expect(meta).toContainEqual({ property: 'og:image', content: DEFAULT_OG_IMAGE });
     expect(meta).toContainEqual({ property: 'og:image:type', content: 'image/jpeg' });
