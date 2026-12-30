@@ -162,38 +162,16 @@ export class SiteHeader {
     { key: 'about', route: '/acerca', label: 'Acerca' }
   ];
 
-  private lastSyncedKey: NavKey | null | undefined = undefined;
-
   constructor() {
     afterRenderEffect(() => {
       const key = this.activeNavKey();
-      const isNavigating = this.router.currentNavigation() !== null;
       const listEl = this.desktopList()?.nativeElement;
       if (!listEl) return;
-
-      if (key !== this.lastSyncedKey) {
-        this.lastSyncedKey = key;
-        this.indicator.syncToActive(
-          listEl,
-          key ? `a.nav-link[data-nav-key="${key}"]` : 'a.nav-link[data-nav-none]',
-          10
-        );
-        return;
-      }
-
-      let isHovered: boolean;
-      try {
-        isHovered = listEl.matches(':hover');
-      } catch {
-        isHovered = false;
-      }
-      if (!isNavigating && !isHovered) {
-        this.indicator.syncToActive(
-          listEl,
-          key ? `a.nav-link[data-nav-key="${key}"]` : 'a.nav-link[data-nav-none]',
-          10
-        );
-      }
+      this.indicator.syncToActive(
+        listEl,
+        key ? `a.nav-link[data-nav-key="${key}"]` : 'a.nav-link[data-nav-none]',
+        10
+      );
     });
 
     this.destroyRef.onDestroy(() => {

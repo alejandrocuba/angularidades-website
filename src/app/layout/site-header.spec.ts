@@ -79,6 +79,8 @@ describe('SiteHeader', () => {
     const fixture = TestBed.createComponent(SiteHeader);
     await router.navigateByUrl('/');
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    await fixture.whenStable();
 
     const navWrap = fixture.nativeElement.querySelector('.site-nav .hidden') as HTMLElement;
     const links = Array.from(navWrap.querySelectorAll('a.nav-link')) as HTMLElement[];
@@ -97,8 +99,17 @@ describe('SiteHeader', () => {
       relatedTarget: document.documentElement
     });
     navWrap.dispatchEvent(syntheticLeave);
+    await new Promise((resolve) => setTimeout(resolve, 25));
     await fixture.whenStable();
 
     expect(indicator.style.transform).toBe('translateX(215px)');
+
+    const realLeave = new MouseEvent('mouseleave', {
+      relatedTarget: document.body
+    });
+    navWrap.dispatchEvent(realLeave);
+    await fixture.whenStable();
+
+    expect(indicator.style.transform).toBe('translateX(10px)');
   });
 });
