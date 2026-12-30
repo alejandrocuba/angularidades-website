@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.12.4](https://github.com/alejandrocuba/angularidades-website/compare/v1.12.3...v1.12.4) (2026-12-30)
+
+
+### Bug Fixes
+
+* **globe:** replace custom projection with d3-geo and fix pin alignment ([#88](https://github.com/alejandrocuba/angularidades-website/issues/88)) ([784b007](https://github.com/alejandrocuba/angularidades-website/commit/784b00777d2c148dfb4327805e6a0d6783410b91))
+* **home:** remove trailing period from hero title ([#87](https://github.com/alejandrocuba/angularidades-website/issues/87)) ([b0c65f6](https://github.com/alejandrocuba/angularidades-website/commit/b0c65f6d742485c88ae95118140fa565303a4643))
+
 ## [1.12.3](https://github.com/alejandrocuba/angularidades-website/compare/v1.12.2...v1.12.3) (2026-12-29)
 
 
