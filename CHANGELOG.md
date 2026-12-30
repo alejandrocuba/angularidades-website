@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.6](https://github.com/alejandrocuba/angularidades-website/compare/v1.12.5...v1.12.6) (2026-12-30)
+
+
+### Bug Fixes
+
+* **styles:** restore mobile overscroll bounce with seamless backdrop fade ([#92](https://github.com/alejandrocuba/angularidades-website/issues/92)) ([52bf6a0](https://github.com/alejandrocuba/angularidades-website/commit/52bf6a0a75ea6fbb9a65edcffe281e0c1c387781))
+
 ## [1.12.5](https://github.com/alejandrocuba/angularidades-website/compare/v1.12.4...v1.12.5) (2026-12-30)
 
 
