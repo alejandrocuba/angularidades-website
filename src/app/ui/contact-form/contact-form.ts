@@ -187,6 +187,7 @@ export class ContactForm {
   readonly messagePlaceholder = input<string>('');
   readonly showChangeAction = input<boolean>(false);
   readonly changeActionLabel = input<string>('');
+  readonly focusTrigger = input<{ nonce: number; mode: 'desktop' | 'mobile' } | null>(null);
   readonly changeAction = output<void>();
 
   private readonly headingEl = viewChild<ElementRef<HTMLElement>>('headingEl');
@@ -194,6 +195,7 @@ export class ContactForm {
   private readonly turnstileContainer = viewChild<ElementRef<HTMLElement>>('turnstileContainer');
   private turnstileWidgetId: string | null = null;
   private turnstileToken = '';
+  private lastFocusNonce = 0;
   private destroyed = false;
 
   protected readonly linkedinUrl = PODCAST_LINKS.linkedin;
@@ -229,6 +231,20 @@ export class ContactForm {
   });
 
   constructor() {
+    afterRenderEffect(() => {
+      const req = this.focusTrigger();
+      if (!req || req.nonce === this.lastFocusNonce) return;
+      const nameEl = this.nameInput()?.nativeElement;
+      if (!nameEl) return;
+      this.lastFocusNonce = req.nonce;
+      if (req.mode === 'mobile') {
+        this.scrollToHeading({ behavior: 'smooth', block: 'start' });
+        this.focusName({ preventScroll: false });
+      } else {
+        this.focusName({ preventScroll: true });
+      }
+    });
+
     afterRenderEffect(() => {
       const el = this.turnstileContainer()?.nativeElement;
       if (!el) {

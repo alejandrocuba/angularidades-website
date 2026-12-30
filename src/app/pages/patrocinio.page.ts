@@ -153,15 +153,18 @@ export const routeMeta = buildStaticRouteMeta(
           }
         </div>
 
-        @if (formatModel().format; as selected) {
-          <div class="mt-10">
-            <app-contact-form
-              fieldsetId="sponsor-inquiry-form"
-              topic="sponsorship"
-              [subjectLabel]="selected"
-              [heading]="content.formTitlePrefix + ' ' + selected.toLowerCase()"
-            />
-          </div>
+        @defer (when formatModel().format; prefetch on idle) {
+          @if (formatModel().format; as selected) {
+            <div class="mt-10">
+              <app-contact-form
+                fieldsetId="sponsor-inquiry-form"
+                topic="sponsorship"
+                [subjectLabel]="selected"
+                [heading]="content.formTitlePrefix + ' ' + selected.toLowerCase()"
+                [focusTrigger]="formFocusTrigger()"
+              />
+            </div>
+          }
         }
       </section>
     </div>
@@ -172,7 +175,6 @@ export default class SponsorshipPage {
   private readonly document = inject(DOCUMENT);
   private readonly seoHead = inject(SeoHeadService);
   private readonly sponsorshipFormats = viewChild<ElementRef<HTMLElement>>('sponsorshipFormats');
-  private readonly contactForm = viewChild(ContactForm);
 
   protected readonly content = SPONSORSHIP_CONTENT;
   protected readonly externalFormats = SPONSORSHIP_CONTENT.formats.filter((format) =>
@@ -181,6 +183,11 @@ export default class SponsorshipPage {
   protected readonly inquiryFormats = SPONSORSHIP_CONTENT.formats.filter(
     (format) => !format.externalUrl
   );
+  protected readonly formFocusTrigger = signal<{
+    nonce: number;
+    mode: 'desktop' | 'mobile';
+  } | null>(null);
+  private focusNonce = 0;
   private pendingRafId: number | null = null;
 
   protected readonly formatModel = signal({ format: '' });
@@ -209,24 +216,21 @@ export default class SponsorshipPage {
   protected onFormatChange(): void {
     if (typeof requestAnimationFrame !== 'function') return;
     const isDesktop = this.document.defaultView?.matchMedia('(min-width: 768px)').matches ?? false;
+    this.focusNonce += 1;
+    this.formFocusTrigger.set({
+      nonce: this.focusNonce,
+      mode: isDesktop ? 'desktop' : 'mobile'
+    });
+    if (!isDesktop) return;
     if (this.pendingRafId !== null && typeof cancelAnimationFrame === 'function') {
       cancelAnimationFrame(this.pendingRafId);
     }
     this.pendingRafId = requestAnimationFrame(() => {
       this.pendingRafId = null;
-      if (isDesktop) {
-        this.sponsorshipFormats()?.nativeElement.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
-        });
-        this.contactForm()?.focusName({ preventScroll: true });
-      } else {
-        this.contactForm()?.scrollToHeading({
-          behavior: 'smooth',
-          block: 'start'
-        });
-        this.contactForm()?.focusName({ preventScroll: false });
-      }
+      this.sponsorshipFormats()?.nativeElement.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
     });
   }
 }

@@ -203,67 +203,69 @@ export const routeMeta: RouteMeta = {
 
         <!-- Frameless Episode Notes -->
         @if (ep.description || ep.recordedAt) {
-          <section class="reveal-on-scroll pb-4">
-            <h2
-              class="mt-0 mb-4 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
-            >
-              Notas del episodio
-            </h2>
-            @if (noteBlocks().length > 0) {
-              <div class="flex max-w-3xl flex-col gap-4">
-                @for (block of noteBlocks(); track $index) {
-                  @if (block.kind === 'heading') {
-                    <h3
-                      class="mt-4 mb-0 text-xl font-bold tracking-[-0.015em] text-[var(--ink-pure)] sm:text-2xl"
-                    >
-                      {{ block.text }}
-                    </h3>
-                  } @else {
-                    <p
-                      class="m-0 whitespace-pre-line text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg"
-                    >
-                      @for (seg of block.segments; track $index) {
-                        @if (seg.kind === 'link') {
-                          <a
-                            [href]="seg.href"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="indicator-action inline-flex items-center gap-1 whitespace-nowrap align-baseline"
-                            ><span>{{ seg.label }}</span
-                            ><app-icon
-                              name="arrow-up-right"
-                              [size]="14"
-                              class="shrink-0 text-[var(--ink-muted)]"
-                          /></a>
-                        } @else if (seg.kind === 'timestamp') {
-                          <button
-                            type="button"
-                            (click)="seekTo(seg.seconds)"
-                            class="indicator-action indicator-action--inline tabular-meta cursor-pointer"
-                          >
-                            {{ seg.label }}
-                          </button>
-                        } @else {
-                          {{ seg.value }}
+          @defer (on immediate; hydrate on interaction) {
+            <section class="reveal-on-scroll pb-4">
+              <h2
+                class="mt-0 mb-4 text-2xl font-bold tracking-[-0.02em] text-[var(--ink-pure)] sm:text-3xl"
+              >
+                Notas del episodio
+              </h2>
+              @if (noteBlocks().length > 0) {
+                <div class="flex max-w-3xl flex-col gap-4">
+                  @for (block of noteBlocks(); track $index) {
+                    @if (block.kind === 'heading') {
+                      <h3
+                        class="mt-4 mb-0 text-xl font-bold tracking-[-0.015em] text-[var(--ink-pure)] sm:text-2xl"
+                      >
+                        {{ block.text }}
+                      </h3>
+                    } @else {
+                      <p
+                        class="m-0 whitespace-pre-line text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-lg"
+                      >
+                        @for (seg of block.segments; track $index) {
+                          @if (seg.kind === 'link') {
+                            <a
+                              [href]="seg.href"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="indicator-action inline-flex items-center gap-1 whitespace-nowrap align-baseline"
+                              ><span>{{ seg.label }}</span
+                              ><app-icon
+                                name="arrow-up-right"
+                                [size]="14"
+                                class="shrink-0 text-[var(--ink-muted)]"
+                            /></a>
+                          } @else if (seg.kind === 'timestamp') {
+                            <button
+                              type="button"
+                              (click)="seekTo(seg.seconds)"
+                              class="indicator-action indicator-action--inline tabular-meta cursor-pointer"
+                            >
+                              {{ seg.label }}
+                            </button>
+                          } @else {
+                            {{ seg.value }}
+                          }
                         }
-                      }
-                    </p>
+                      </p>
+                    }
                   }
-                }
-              </div>
-            }
-            @if (ep.recordedAt) {
-              <p class="mt-6 mb-0 text-sm text-[var(--ink-muted)] tabular-meta">
-                Grabado:
-                <time [attr.datetime]="ep.recordedAt">
-                  {{ ep.recordedAt | episodeDate }}
-                </time>
-                @if (inPersonLocation()?.event; as eventName) {
-                  durante {{ eventName }}
-                }
-              </p>
-            }
-          </section>
+                </div>
+              }
+              @if (ep.recordedAt) {
+                <p class="mt-6 mb-0 text-sm text-[var(--ink-muted)] tabular-meta">
+                  Grabado:
+                  <time [attr.datetime]="ep.recordedAt">
+                    {{ ep.recordedAt | episodeDate }}
+                  </time>
+                  @if (inPersonLocation()?.event; as eventName) {
+                    durante {{ eventName }}
+                  }
+                </p>
+              }
+            </section>
+          }
         }
       </article>
     } @else {
