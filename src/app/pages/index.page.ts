@@ -43,7 +43,9 @@ export const routeMeta = buildStaticRouteMeta(
         <div
           class="relative grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,0.82fr)_minmax(24rem,1.18fr)] lg:gap-8"
         >
-          <div class="platform-actions-container relative z-10 text-center lg:text-start">
+          <div
+            class="platform-actions-container relative z-10 text-center lg:-translate-y-4 lg:text-start"
+          >
             <h1
               class="mx-auto my-0 max-w-[16ch] text-4xl font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl lg:mx-0 lg:text-[3.25rem]"
             >
