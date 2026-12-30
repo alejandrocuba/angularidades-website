@@ -79,7 +79,7 @@ const LOAD_MORE_STEP = 8;
                             </button>
                           } @else {
                             <span class="font-medium text-[var(--accent-gold)]">
-                              {{ loc.country }}
+                              {{ formatLocation(loc) }}
                             </span>
                           }
                         }
@@ -179,6 +179,7 @@ export class EpisodeList {
 
   readonly episodes = input.required<Episode[]>();
   readonly showLocations = input<boolean>(true);
+  readonly locationDisplay = input<'country' | 'city' | 'city-country'>('country');
   readonly interactiveLocations = input<boolean>(false);
   readonly showGuests = input<boolean>(false);
   readonly interactiveGuests = input<boolean>(true);
@@ -268,6 +269,13 @@ export class EpisodeList {
 
   protected displayTitle(ep: Episode): string {
     return formatEpisodeTitle(ep.title);
+  }
+
+  protected formatLocation(loc: Episode['locations'][number]): string {
+    const mode = this.locationDisplay();
+    if (mode === 'city') return loc.city || loc.country;
+    if (mode === 'city-country') return loc.city ? `${loc.city}, ${loc.country}` : loc.country;
+    return loc.country;
   }
 
   protected thumbnailUrl(ep: Episode): string | null {

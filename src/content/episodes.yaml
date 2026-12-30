@@ -1,7 +1,6 @@
 # Angularidades Podcast Episode Catalog
 # Auto-synced from YouTube via `pnpm run sync:episodes`.
 # Manual edits to `recordedAt`, `guests`, `locations`, and `spotifyUrl` are preserved.
-# Existing episodes missing from the YouTube playlist are retained instead of dropped.
 episodes:
   - number: 87
     slug: '87'
@@ -439,7 +438,7 @@ episodes:
       - Antonio Cárdenas
     locations:
       - country: Estados Unidos
-        city: Las Vegas, Nevada
+        city: Las Vegas
         lat: 36.1699
         lng: -115.1398
         inPerson: true
@@ -493,7 +492,7 @@ episodes:
       - Eduardo Roth
     locations:
       - country: Estados Unidos
-        city: Las Vegas, Nevada
+        city: Las Vegas
         lat: 36.1699
         lng: -115.1398
         inPerson: true
@@ -1073,7 +1072,7 @@ episodes:
       Read the episode summary in English at https://medium.com/angularidades/38ae9a366fe0
 
       Episode recorded on May 22nd, 2025 @ Googleplex.
-      Learn more about ⁨ @GoogleDevelopers at https://goo.gle/4kH6RLI
+      Learn more about  @GoogleDevelopers at https://goo.gle/4kH6RLI
 
       00:00 Introducción y reunión especial de GDEs
       01:15 El contexto geográfico y el encuentro presencial
@@ -1408,9 +1407,9 @@ episodes:
       - Tim Hoover
     locations:
       - country: Estados Unidos
-        city: Miami Beach
-        lat: 25.7907
-        lng: -80.13
+        city: Miami
+        lat: 25.7617
+        lng: -80.1918
     description: Read the episode summary in English at https://medium.com/angularidades/c6199d1a7cbd
   - number: 45
     slug: '45'
@@ -1837,9 +1836,9 @@ episodes:
       - Yolanda Santa Cruz
     locations:
       - country: Estados Unidos
-        city: Miami Beach
-        lat: 25.7907
-        lng: -80.13
+        city: Miami
+        lat: 25.7617
+        lng: -80.1918
     description: Read the episode summary in English at https://medium.com/angularidades/a8d52e6d51bf
   - number: 20
     slug: '20'
@@ -2202,6 +2201,6 @@ episodes:
         lat: 9.9281
         lng: -84.0907
     description: |-
-      Read the conversation in English with extended notes and links at ⁠https://medium.com/angularidades/talking-with-nelson-guti%C3%A9rrez-about-the-angular-cdk-and-cli-af875e8fadaf⁠
+      Read the conversation in English with extended notes and links at https://medium.com/angularidades/talking-with-nelson-guti%C3%A9rrez-about-the-angular-cdk-and-cli-af875e8fadaf
 
-      Las notas y transcripción revisada del episodio también se encuentran disponibles en español en ⁠https://medium.com/angularidades/conversando-con-nelson-guti%C3%A9rrez-sobre-el-angular-cli-y-cdk-696a8f5868b8⁠
+      Las notas y transcripción revisada del episodio también se encuentran disponibles en español en https://medium.com/angularidades/conversando-con-nelson-guti%C3%A9rrez-sobre-el-angular-cli-y-cdk-696a8f5868b8

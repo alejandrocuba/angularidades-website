@@ -322,7 +322,7 @@ test.describe('Critical user journeys', () => {
     }
   });
 
-  test('keeps globe clusters distributed with 44px touch targets and supports expansion', async ({
+  test('keeps globe clusters distributed with 44px touch targets and opens modal directly', async ({
     page
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -354,85 +354,45 @@ test.describe('Critical user journeys', () => {
           expect(Number(text)).toBeLessThanOrEqual(viewport.maxSingleCount);
         }
       }
-    }
 
-    const expandable = page.locator('app-world-globe button[aria-expanded]').first();
-    await expandable.click();
-    await expect(expandable).toHaveAttribute('aria-expanded', 'true');
-    const centerBox = await expandable.boundingBox();
-    const vertices = page.locator('app-world-globe button.globe-vertex');
-    const vertex = vertices.first();
-    await expect(vertex).toBeVisible();
-
-    // Ensure the concentric expansion animation has settled before checking final alignment.
-    await page.waitForTimeout(400);
-
-    const alignment = await page.evaluate(() => {
-      const stage = document.querySelector('app-world-globe .globe-stage') as HTMLElement | null;
-      const svg = document.querySelector('app-world-globe svg[aria-hidden="true"]');
-      const lines = Array.from(document.querySelectorAll('app-world-globe line.globe-tether'));
-      const stageRect = stage?.getBoundingClientRect();
-      const viewBox = svg?.getAttribute('viewBox')?.split(' ').map(Number) ?? [];
-      return {
-        clientWidth: stage?.clientWidth ?? 0,
-        viewBoxWidth: viewBox[2] ?? 0,
-        viewBoxHeight: viewBox[3] ?? 0,
-        stageLeft: stageRect?.left ?? 0,
-        stageTop: stageRect?.top ?? 0,
-        tethers: lines.map((line) => ({
-          x1: Number(line.getAttribute('x1')),
-          y1: Number(line.getAttribute('y1')),
-          x2: Number(line.getAttribute('x2')),
-          y2: Number(line.getAttribute('y2'))
-        })),
-        overscrollHtml: getComputedStyle(document.documentElement).overscrollBehavior,
-        overscrollBody: getComputedStyle(document.body).overscrollBehavior
-      };
-    });
-
-    expect(alignment.viewBoxWidth).toBe(alignment.clientWidth);
-    expect(alignment.viewBoxHeight).toBe(alignment.clientWidth);
-    expect(alignment.overscrollHtml).toBe('none');
-    expect(alignment.overscrollBody).toBe('none');
-
-    const vertexCount = await vertices.count();
-    expect(alignment.tethers).toHaveLength(vertexCount);
-    const vertexBoxes = [];
-    for (let i = 0; i < vertexCount; i++) {
-      const box = await vertices.nth(i).boundingBox();
-      expect(box).not.toBeNull();
-      vertexBoxes.push(box!);
-      const vCenterX = box!.x + box!.width / 2;
-      const vCenterY = box!.y + box!.height / 2;
-      const tether = alignment.tethers[i];
-      expect(Math.abs(alignment.stageLeft + tether.x2 - vCenterX)).toBeLessThanOrEqual(2);
-      expect(Math.abs(alignment.stageTop + tether.y2 - vCenterY)).toBeLessThanOrEqual(2);
-      if (centerBox) {
-        const cCenterX = centerBox.x + centerBox.width / 2;
-        const cCenterY = centerBox.y + centerBox.height / 2;
-        expect(Math.abs(alignment.stageLeft + tether.x1 - cCenterX)).toBeLessThanOrEqual(2);
-        expect(Math.abs(alignment.stageTop + tether.y1 - cCenterY)).toBeLessThanOrEqual(2);
-        const dx = vCenterX - cCenterX;
-        const dy = vCenterY - cCenterY;
-        expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(42);
-      }
-    }
-    for (let i = 0; i < vertexBoxes.length; i++) {
-      for (let j = i + 1; j < vertexBoxes.length; j++) {
-        const dx =
-          vertexBoxes[i].x +
-          vertexBoxes[i].width / 2 -
-          (vertexBoxes[j].x + vertexBoxes[j].width / 2);
-        const dy =
-          vertexBoxes[i].y +
-          vertexBoxes[i].height / 2 -
-          (vertexBoxes[j].y + vertexBoxes[j].height / 2);
-        expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(42);
+      if (viewport.width === 390) {
+        const mobileLayout = await page.evaluate(() => {
+          const stage = document.querySelector('app-world-globe .globe-stage');
+          const panel = document.querySelector('#episodes-section .obsidian-panel');
+          const stageWidth = stage?.getBoundingClientRect().width ?? 0;
+          const panelWidth = panel?.getBoundingClientRect().width ?? 0;
+          return {
+            sphereDiameter: stageWidth * 0.81,
+            panelWidth,
+            hasHorizontalOverflow:
+              document.documentElement.scrollWidth > document.documentElement.clientWidth
+          };
+        });
+        expect(Math.abs(mobileLayout.sphereDiameter - mobileLayout.panelWidth)).toBeLessThanOrEqual(
+          2
+        );
+        expect(mobileLayout.hasHorizontalOverflow).toBe(false);
       }
     }
 
-    await vertex.click();
+    const overscroll = await page.evaluate(() => ({
+      overscrollHtml: getComputedStyle(document.documentElement).overscrollBehavior,
+      overscrollBody: getComputedStyle(document.body).overscrollBehavior
+    }));
+    expect(overscroll.overscrollHtml).toBe('none');
+    expect(overscroll.overscrollBody).toBe('none');
+
+    // Clicking a numbered cluster pin opens the modal directly without radial expansion.
+    const multiClusterPin = page
+      .locator(
+        'app-world-globe button[popovertarget="location-popover"][aria-label*="ubicaciones:"]'
+      )
+      .first();
+    await multiClusterPin.click();
     await expect(page.locator('#location-popover')).toBeVisible();
+    await expect(page.locator('app-world-globe button.globe-vertex')).toHaveCount(0);
+    await expect(page.locator('app-world-globe line.globe-tether')).toHaveCount(0);
+    await expect(page.locator('#location-popover app-episode-list h2 a').first()).toBeVisible();
   });
 
   test('renders in-person venue details and footer GitHub repository link', async ({ page }) => {
@@ -444,7 +404,7 @@ test.describe('Critical user journeys', () => {
     await expect(page.locator('article')).toContainText('durante ng-conf 2025');
 
     await page.goto('/episodios/79', { waitUntil: 'networkidle' });
-    await expect(page.locator('article header')).toContainText('Las Vegas, Nevada, Estados Unidos');
+    await expect(page.locator('article header')).toContainText('Las Vegas, Estados Unidos');
     await expect(page.locator('article header')).toContainText('en Google Cloud Next 2026');
     await expect(page.locator('article')).toContainText('durante Google Cloud Next 2026');
 

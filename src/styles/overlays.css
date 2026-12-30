@@ -364,34 +364,6 @@ body:has(#location-popover:popover-open) {
   .globe-stage.is-ready {
     animation: globe-enter 1380ms var(--ease-out-expo) both;
   }
-
-  @keyframes globe-vertex-in {
-    from {
-      opacity: 0;
-      transform: translate3d(var(--from-x, 0px), var(--from-y, 0px), 0) scale(0.4);
-    }
-    to {
-      opacity: 1;
-      transform: translate3d(var(--to-x, 0px), var(--to-y, 0px), 0) scale(1);
-    }
-  }
-
-  @keyframes globe-tether-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  .globe-vertex {
-    animation: globe-vertex-in var(--duration-normal) var(--ease-out-expo) backwards;
-  }
-
-  .globe-tether {
-    animation: globe-tether-in var(--duration-normal) var(--ease-out-expo) backwards;
-  }
 }
 
 @media (forced-colors: active) {
