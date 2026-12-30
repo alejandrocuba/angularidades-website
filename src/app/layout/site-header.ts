@@ -1,27 +1,36 @@
 import {
-  afterNextRender,
+  afterRenderEffect,
   Component,
+  computed,
   DestroyRef,
-  effect,
+  DOCUMENT,
   ElementRef,
   inject,
   viewChild
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { BrandIcon } from '../ui/icons/brand-icons';
 import { SlidingIndicatorController } from '../ui/sliding-indicator/sliding-indicator';
 
+type NavKey = 'home' | 'sponsorship' | 'about';
+
 interface NavItem {
-  key: string;
+  key: NavKey;
   route: string;
   label: string;
-  exact: boolean;
+}
+
+function resolveActiveNavKey(url: string): NavKey | null {
+  const path = url.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
+  if (path === '/') return 'home';
+  if (path === '/patrocinio' || path.startsWith('/patrocinio/')) return 'sponsorship';
+  if (path === '/acerca' || path.startsWith('/acerca/')) return 'about';
+  return null;
 }
 
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, RouterLinkActive, BrandIcon],
+  imports: [RouterLink, BrandIcon],
   template: `
     <header class="site-header">
       <div class="header-inner">
@@ -64,17 +73,16 @@ interface NavItem {
         </a>
 
         <nav class="site-nav" aria-label="Navegación principal">
-          <div class="relative hidden md:block" (mouseleave)="syncIndicatorToActive()">
+          <div class="relative hidden md:block" (mouseleave)="onDesktopNavMouseLeave($event)">
             <ul #desktopList class="flex items-center gap-1" role="list">
               @for (item of navItems; track item.key) {
                 <li>
                   <a
                     class="nav-link"
                     [routerLink]="item.route"
-                    routerLinkActive="is-active"
-                    [routerLinkActiveOptions]="{ exact: item.exact }"
-                    #rla="routerLinkActive"
-                    [attr.aria-current]="rla.isActive ? 'page' : null"
+                    [attr.data-nav-key]="item.key"
+                    [class.is-active]="activeNavKey() === item.key"
+                    [attr.aria-current]="activeNavKey() === item.key ? 'page' : null"
                     (mouseenter)="indicator.moveTo($event.currentTarget, 10)"
                     (focus)="indicator.moveTo($event.currentTarget, 10)"
                   >
@@ -90,6 +98,7 @@ interface NavItem {
               [style.opacity]="indicator.visible() ? 1 : 0"
               [style.inline-size.px]="indicator.width()"
               [style.transform]="'translateX(' + indicator.left() + 'px)'"
+              [style.view-transition-name]="indicator.width() > 0 ? 'nav-indicator' : null"
             ></span>
           </div>
 
@@ -116,10 +125,8 @@ interface NavItem {
                 <a
                   class="nav-link"
                   [routerLink]="item.route"
-                  routerLinkActive="is-active"
-                  [routerLinkActiveOptions]="{ exact: item.exact }"
-                  #mobileRla="routerLinkActive"
-                  [attr.aria-current]="mobileRla.isActive ? 'page' : null"
+                  [class.is-active]="activeNavKey() === item.key"
+                  [attr.aria-current]="activeNavKey() === item.key ? 'page' : null"
                   (click)="closeMobileMenu()"
                 >
                   {{ item.label }}
@@ -134,33 +141,37 @@ interface NavItem {
 })
 export class SiteHeader {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly mobileMenu = viewChild<ElementRef<HTMLElement>>('mobileMenu');
   private readonly desktopList = viewChild<ElementRef<HTMLElement>>('desktopList');
 
-  private readonly routerEvent = toSignal(this.router.events, { initialValue: null });
+  private readonly committedUrl = computed(() => {
+    const nav = this.router.lastSuccessfulNavigation();
+    const tree = nav?.finalUrl ?? nav?.extractedUrl;
+    return tree ? this.router.serializeUrl(tree) : this.router.url;
+  });
+
+  protected readonly activeNavKey = computed(() => resolveActiveNavKey(this.committedUrl()));
 
   protected readonly indicator = new SlidingIndicatorController();
 
   protected readonly navItems: readonly NavItem[] = [
-    { key: 'home', route: '/', label: 'Episodios', exact: true },
-    { key: 'sponsorship', route: '/patrocinio', label: 'Patrocinio', exact: false },
-    { key: 'about', route: '/acerca', label: 'Acerca', exact: false }
+    { key: 'home', route: '/', label: 'Episodios' },
+    { key: 'sponsorship', route: '/patrocinio', label: 'Patrocinio' },
+    { key: 'about', route: '/acerca', label: 'Acerca' }
   ];
 
   constructor() {
-    effect((onCleanup) => {
-      if (
-        this.routerEvent() instanceof NavigationEnd &&
-        typeof requestAnimationFrame === 'function'
-      ) {
-        const id = requestAnimationFrame(() => this.syncIndicatorToActive());
-        onCleanup(() => cancelAnimationFrame(id));
-      }
-    });
-
-    afterNextRender(() => {
-      this.syncIndicatorToActive();
+    afterRenderEffect(() => {
+      const key = this.activeNavKey();
+      const listEl = this.desktopList()?.nativeElement;
+      if (!listEl) return;
+      this.indicator.syncToActive(
+        listEl,
+        key ? `a.nav-link[data-nav-key="${key}"]` : 'a.nav-link[data-nav-none]',
+        10
+      );
     });
 
     this.destroyRef.onDestroy(() => {
@@ -168,10 +179,21 @@ export class SiteHeader {
     });
   }
 
+  protected onDesktopNavMouseLeave(event: MouseEvent): void {
+    if (this.router.currentNavigation() !== null) {
+      return;
+    }
+    if (event.relatedTarget === this.document.documentElement) {
+      return;
+    }
+    this.syncIndicatorToActive();
+  }
+
   protected syncIndicatorToActive(): void {
+    const key = this.activeNavKey();
     this.indicator.syncToActive(
       this.desktopList()?.nativeElement,
-      'a.nav-link[aria-current="page"]',
+      key ? `a.nav-link[data-nav-key="${key}"]` : 'a.nav-link[data-nav-none]',
       10
     );
   }
