@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy to Cloudflare Workers
 
 on:
   push:
@@ -7,15 +7,13 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: 'pages'
+  group: 'cloudflare-deploy'
   cancel-in-progress: false
 
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -73,35 +71,41 @@ jobs:
             test-results/
           retention-days: 7
 
-      - name: Configure Pages
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         with:
-          path: './dist'
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-
-      - name: Verify live security headers
+      - name: Verify live deployment and security headers
         run: |
+          for url in \
+            https://angularidades.com/ \
+            https://angularidades.com/acerca \
+            https://angularidades.com/sitemap.xml \
+            https://angularidades.com/robots.txt; do
+            status=$(curl -s -o /dev/null -w '%{http_code}' "$url")
+            if [ "$status" != "200" ]; then
+              echo "::error::Expected HTTP 200 for $url, got $status"
+              exit 1
+            fi
+          done
+
+          status_404=$(curl -s -o /dev/null -w '%{http_code}' https://angularidades.com/ruta-inexistente-404)
+          if [ "$status_404" != "404" ]; then
+            echo "::error::Expected HTTP 404 for missing route, got $status_404"
+            exit 1
+          fi
+
           headers=$(curl -sI https://angularidades.com/)
           missing=""
           echo "$headers" | grep -iq '^strict-transport-security:' || missing="$missing Strict-Transport-Security"
           echo "$headers" | grep -iq '^content-security-policy:' || missing="$missing Content-Security-Policy"
           echo "$headers" | grep -iq '^x-content-type-options:.*nosniff' || missing="$missing X-Content-Type-Options"
           echo "$headers" | grep -iq '^referrer-policy:' || missing="$missing Referrer-Policy"
+          echo "$headers" | grep -iq '^permissions-policy:' || missing="$missing Permissions-Policy"
           if [ -n "$missing" ]; then
-            echo "::warning::Missing live security headers on https://angularidades.com/:$missing (configure in Cloudflare Transform Rules / HSTS; see public/_headers)."
-          else
-            echo "All expected live security headers are present."
+            echo "::error::Missing live security headers on https://angularidades.com/:$missing"
+            exit 1
           fi
+          echo "Live routes and security headers verified."

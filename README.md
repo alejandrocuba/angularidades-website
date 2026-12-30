@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/alejandrocuba/angularidades-website/actions/workflows/deploy.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/alejandrocuba/angularidades-website/deploy.yml?branch=main&style=for-the-badge&logo=githubpages&label=GitHub%20Pages" alt="GitHub Pages Deployment Status" />
+    <img src="https://img.shields.io/github/actions/workflow/status/alejandrocuba/angularidades-website/deploy.yml?branch=main&style=for-the-badge&logo=cloudflareworkers&label=Cloudflare%20Workers" alt="Cloudflare Workers Deployment Status" />
   </a>
   <a href="https://angular.dev/">
     <img src="https://img.shields.io/badge/Angular-v22-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular v22" />
@@ -12,7 +12,7 @@
   </a>
 </p>
 
-Official web application for the **Angularidades** podcast, hosted by [Alejandro Cuba Ruiz](https://github.com/alejandrocuba). Built with AnalogJS, Angular, Tailwind CSS, and Three.js, and deployed statically to GitHub Pages (behind Cloudflare) at [angularidades.com](https://angularidades.com).
+Official web application for the **Angularidades** podcast, hosted by [Alejandro Cuba Ruiz](https://github.com/alejandrocuba). Built with AnalogJS, Angular, Tailwind CSS, and Three.js, and deployed statically to Cloudflare Workers Static Assets at [angularidades.com](https://angularidades.com).
 
 ## Features
 
@@ -26,7 +26,7 @@ Official web application for the **Angularidades** podcast, hosted by [Alejandro
 
 ## Hosting & Security Headers
 
-The static bundle deploys to GitHub Pages via `.github/workflows/deploy.yml` (`public/CNAME`). Note that GitHub Pages ignores `public/_headers`; mirror the CSP, security headers, and `Cache-Control` rules defined in `public/_headers` via Cloudflare Transform Rules / Cache Rules (and configure a WAF Rate Limiting rule on `angularidades.com/api/contact`) unless migrating static hosting to Cloudflare Pages.
+The static bundle deploys to Cloudflare Workers Static Assets (`wrangler.jsonc`) via `.github/workflows/deploy.yml`. Security headers and `Cache-Control` rules are served natively from `public/_headers` (paired with a Cloudflare WAF Rate Limiting rule on `angularidades.com/api/contact`).
 
 ## Prerequisites
 
