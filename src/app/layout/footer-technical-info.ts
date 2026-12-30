@@ -83,7 +83,7 @@ import { observeCoreWebVitals } from './cwv-monitor';
                 title="Interaction to Next Paint (Bueno: ≤ 200ms)"
                 aria-label="Interaction to Next Paint (Bueno: menor o igual a 200 milisegundos)"
                 >{{ inp() }} INP</abbr
-              >, medidos en tu navegador.
+              >, medidas directamente en tu navegador.
             </p>
           </div>
 
