@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.3](https://github.com/alejandrocuba/angularidades-website/compare/v1.13.2...v1.13.3) (2026-12-30)
+
+
+### Bug Fixes
+
+* **nav:** prevent sliding indicator bounce and drop rxjs router bindings ([#104](https://github.com/alejandrocuba/angularidades-website/issues/104)) ([98ed27b](https://github.com/alejandrocuba/angularidades-website/commit/98ed27b96d0786d2a0a30427951105219b6080a8))
+
 ## [1.13.2](https://github.com/alejandrocuba/angularidades-website/compare/v1.13.1...v1.13.2) (2026-12-30)
 
 
