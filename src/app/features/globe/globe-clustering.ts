@@ -34,8 +34,8 @@ const GLOBE_RADIUS_PCT = 40.5;
 const MIN_TOUCH_TARGET_PX = 44;
 export const DEFAULT_GROUP_ANGLE_DEG = 8.5;
 export const COMPACT_GROUP_ANGLE_DEG = 18;
-const FADE_START_Z = 0.04;
-const FADE_END_Z = 0.28;
+const FADE_START_Z = 0.08;
+const FADE_END_Z = 0.3;
 
 /**
  * Computes the minimum spherical angle (in degrees) needed to keep adjacent pin
