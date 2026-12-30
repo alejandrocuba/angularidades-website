@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.13.0...v1.13.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **ui:** update footer hosting badge to Cloudflare Workers and align HSTS ([#100](https://github.com/alejandrocuba/angularidades-website/issues/100)) ([a8d216d](https://github.com/alejandrocuba/angularidades-website/commit/a8d216d9d6fab4ed0d7d5358e626b15b9993b0cb))
+
 ## [1.13.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.12.7...v1.13.0) (2026-12-30)
 
 
