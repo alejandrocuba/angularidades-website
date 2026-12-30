@@ -379,8 +379,8 @@ test.describe('Critical user journeys', () => {
       overscrollHtml: getComputedStyle(document.documentElement).overscrollBehavior,
       overscrollBody: getComputedStyle(document.body).overscrollBehavior
     }));
-    expect(overscroll.overscrollHtml).toBe('none');
-    expect(overscroll.overscrollBody).toBe('none');
+    expect(overscroll.overscrollHtml).toBe('auto');
+    expect(overscroll.overscrollBody).toBe('auto');
 
     // Clicking a numbered cluster pin opens the modal directly without radial expansion.
     const multiClusterPin = page

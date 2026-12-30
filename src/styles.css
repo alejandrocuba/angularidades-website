@@ -22,10 +22,9 @@
   html {
     font-family: var(--font-sans);
     font-size-adjust: from-font;
-    background-color: var(--bg-cosmos);
+    background-color: var(--bg-overscroll);
     color: var(--ink-primary);
     scrollbar-gutter: stable;
-    overscroll-behavior: none;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
   }
@@ -33,9 +32,8 @@
   body {
     margin: 0;
     min-block-size: 100dvh;
-    background-color: var(--bg-cosmos);
+    background-color: var(--bg-overscroll);
     line-height: 1.55;
-    overscroll-behavior: none;
     overflow-x: clip;
   }
 
