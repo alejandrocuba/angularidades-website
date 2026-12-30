@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.7](https://github.com/alejandrocuba/angularidades-website/compare/v1.12.6...v1.12.7) (2026-12-30)
+
+
+### Bug Fixes
+
+* **seo:** update Open Graph cover image and patch transitive deps ([#94](https://github.com/alejandrocuba/angularidades-website/issues/94)) ([9d91287](https://github.com/alejandrocuba/angularidades-website/commit/9d91287e09f3bebe88d43488cb5a2e2f51dd1335))
+
 ## [1.12.6](https://github.com/alejandrocuba/angularidades-website/compare/v1.12.5...v1.12.6) (2026-12-30)
 
 
