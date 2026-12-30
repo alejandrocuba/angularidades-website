@@ -1408,8 +1408,8 @@ episodes:
     locations:
       - country: Estados Unidos
         city: Miami
-        lat: 25.7907
-        lng: -80.13
+        lat: 25.7617
+        lng: -80.1918
     description: Read the episode summary in English at https://medium.com/angularidades/c6199d1a7cbd
   - number: 45
     slug: '45'
@@ -1837,8 +1837,8 @@ episodes:
     locations:
       - country: Estados Unidos
         city: Miami
-        lat: 25.7907
-        lng: -80.13
+        lat: 25.7617
+        lng: -80.1918
     description: Read the episode summary in English at https://medium.com/angularidades/a8d52e6d51bf
   - number: 20
     slug: '20'
