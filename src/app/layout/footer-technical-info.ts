@@ -19,7 +19,19 @@ import { observeCoreWebVitals } from './cwv-monitor';
           <div class="flex flex-col items-start gap-2.5 text-start">
             <app-icon name="sparkles" [size]="20" class="shrink-0 text-[var(--brand-orange)]" />
             <p class="m-0 text-base leading-[1.65] text-[var(--ink-secondary)]">
-              Desarrollado con
+              Construido en
+              <a
+                href="https://antigravity.google/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="indicator-action inline-flex items-center gap-0.5 whitespace-nowrap align-baseline"
+                ><span>Antigravity</span
+                ><app-icon
+                  name="arrow-up-right"
+                  [size]="14"
+                  class="shrink-0 text-[var(--ink-muted)]"
+              /></a>
+              con
               <a
                 href="https://analogjs.org/"
                 target="_blank"
@@ -31,25 +43,13 @@ import { observeCoreWebVitals } from './cwv-monitor';
                   [size]="14"
                   class="shrink-0 text-[var(--ink-muted)]"
               /></a>
-              y
+              usando zoneless, &#64;defer, route transition animations y
               <a
                 href="https://threejs.org/"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="indicator-action inline-flex items-center gap-0.5 whitespace-nowrap align-baseline"
                 ><span>Three.js</span
-                ><app-icon
-                  name="arrow-up-right"
-                  [size]="14"
-                  class="shrink-0 text-[var(--ink-muted)]"
-              /></a>
-              usando
-              <a
-                href="https://antigravity.google/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="indicator-action inline-flex items-center gap-0.5 whitespace-nowrap align-baseline"
-                ><span>Antigravity</span
                 ><app-icon
                   name="arrow-up-right"
                   [size]="14"
@@ -90,24 +90,14 @@ import { observeCoreWebVitals } from './cwv-monitor';
           <div class="flex flex-col items-start gap-2.5 text-start">
             <app-icon name="layers" [size]="20" class="shrink-0 text-[var(--brand-orange)]" />
             <p class="m-0 text-base leading-[1.65] text-[var(--ink-secondary)]">
-              Prerenderizado estático SSG con hidratación incremental en
+              Prerenderizado estático SSG con hidratación incremental en Angular, web APIs nativas y
+              desplegado en
               <a
-                href="https://angular.dev/"
+                href="https://www.cloudflare.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="indicator-action inline-flex items-center gap-0.5 whitespace-nowrap align-baseline"
-                ><span>Angular</span
-                ><app-icon
-                  name="arrow-up-right"
-                  [size]="14"
-                  class="shrink-0 text-[var(--ink-muted)]" /></a
-              >, publicado y protegido en
-              <a
-                href="https://workers.cloudflare.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="indicator-action inline-flex items-center gap-0.5 whitespace-nowrap align-baseline"
-                ><span>Cloudflare Workers</span
+                ><span>Cloudflare</span
                 ><app-icon
                   name="arrow-up-right"
                   [size]="14"
@@ -130,7 +120,7 @@ import { observeCoreWebVitals } from './cwv-monitor';
                   name="arrow-up-right"
                   [size]="14"
                   class="shrink-0 text-[var(--ink-muted)]" /></a
-              >, pruebas de accesibilidad WCAG 2.2 AA y soporte para llms.txt y RSS.
+              >, pruebas de accesibilidad WCAG 2.2 AA y soporte para AI agents y RSS.
             </p>
           </div>
         </div>
