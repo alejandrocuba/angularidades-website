@@ -1,4 +1,5 @@
-import { projectSphericalPoint, WORLD_CONTINENT_POLYGONS } from './world-land-dots';
+import { geoOrthographic, geoPath } from 'd3-geo';
+import { WORLD_LAND_GEOJSON } from './world-land-dots';
 
 export interface GlobePalette {
   sphereHighlight: string;
@@ -28,6 +29,10 @@ interface GlobeGradients {
 }
 
 const gradientCache = new WeakMap<CanvasRenderingContext2D, GlobeGradients>();
+
+// Reused across animation frames to avoid per-frame projection/path allocations.
+const sharedProjection = geoOrthographic().clipAngle(90).precision(0.5);
+const sharedPath = geoPath(sharedProjection);
 
 export function readGlobePalette(canvas: HTMLCanvasElement): GlobePalette {
   const styles = getComputedStyle(canvas);
@@ -111,29 +116,6 @@ function getOrCreateGradients(
   return created;
 }
 
-function projectToHorizon(
-  latDeg: number,
-  lngDeg: number,
-  rotLatDeg: number,
-  rotLngDeg: number,
-  radius: number,
-  cx: number,
-  cy: number
-): { x: number; y: number; visible: boolean } {
-  const p = projectSphericalPoint(latDeg, lngDeg, rotLatDeg, rotLngDeg, radius, cx, cy);
-  if (p.z >= 0) {
-    return { x: p.x, y: p.y, visible: true };
-  }
-  const dx = p.x - cx;
-  const dy = p.y - cy;
-  const dist = Math.hypot(dx, dy) || 1;
-  return {
-    x: cx + (dx / dist) * radius,
-    y: cy + (dy / dist) * radius,
-    visible: false
-  };
-}
-
 export function drawGlobeCanvas(
   canvas: HTMLCanvasElement,
   size: number,
@@ -149,6 +131,9 @@ export function drawGlobeCanvas(
   const cy = size / 2;
   const radius = size * 0.405;
   const grads = getOrCreateGradients(ctx, size, cx, cy, radius, palette);
+
+  sharedProjection.rotate([-rotLng, -rotLat, 0]).scale(radius).translate([cx, cy]);
+  sharedPath.context(ctx);
 
   ctx.save();
   ctx.scale(dpr, dpr);
@@ -169,22 +154,10 @@ export function drawGlobeCanvas(
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.clip();
 
+  ctx.beginPath();
+  sharedPath(WORLD_LAND_GEOJSON);
   ctx.fillStyle = grads.landGrad;
-  for (const ring of WORLD_CONTINENT_POLYGONS) {
-    let anyVisible = false;
-    ctx.beginPath();
-    for (let i = 0; i < ring.length; i++) {
-      const [lat, lng] = ring[i];
-      const pt = projectToHorizon(lat, lng, rotLat, rotLng, radius, cx, cy);
-      if (pt.visible) anyVisible = true;
-      if (i === 0) ctx.moveTo(pt.x, pt.y);
-      else ctx.lineTo(pt.x, pt.y);
-    }
-    if (anyVisible) {
-      ctx.closePath();
-      ctx.fill();
-    }
-  }
+  ctx.fill();
 
   ctx.fillStyle = grads.innerRim;
   ctx.fillRect(0, 0, size, size);

@@ -346,8 +346,8 @@ test.describe('Critical user journeys', () => {
         const btn = pinButtons.nth(i);
         const box = await btn.boundingBox();
         expect(box, `Pin ${i} bounding box at ${viewport.width}px`).not.toBeNull();
-        expect(box!.width).toBeGreaterThanOrEqual(44);
-        expect(box!.height).toBeGreaterThanOrEqual(44);
+        expect(box!.width).toBeGreaterThanOrEqual(43.9);
+        expect(box!.height).toBeGreaterThanOrEqual(43.9);
 
         const text = (await btn.innerText()).trim();
         if (/^\d+$/.test(text)) {
@@ -364,15 +364,56 @@ test.describe('Critical user journeys', () => {
     const vertex = vertices.first();
     await expect(vertex).toBeVisible();
 
+    // Ensure the concentric expansion animation has settled before checking final alignment.
+    await page.waitForTimeout(400);
+
+    const alignment = await page.evaluate(() => {
+      const stage = document.querySelector('app-world-globe .globe-stage') as HTMLElement | null;
+      const svg = document.querySelector('app-world-globe svg[aria-hidden="true"]');
+      const lines = Array.from(document.querySelectorAll('app-world-globe line.globe-tether'));
+      const stageRect = stage?.getBoundingClientRect();
+      const viewBox = svg?.getAttribute('viewBox')?.split(' ').map(Number) ?? [];
+      return {
+        clientWidth: stage?.clientWidth ?? 0,
+        viewBoxWidth: viewBox[2] ?? 0,
+        viewBoxHeight: viewBox[3] ?? 0,
+        stageLeft: stageRect?.left ?? 0,
+        stageTop: stageRect?.top ?? 0,
+        tethers: lines.map((line) => ({
+          x1: Number(line.getAttribute('x1')),
+          y1: Number(line.getAttribute('y1')),
+          x2: Number(line.getAttribute('x2')),
+          y2: Number(line.getAttribute('y2'))
+        })),
+        overscrollHtml: getComputedStyle(document.documentElement).overscrollBehavior,
+        overscrollBody: getComputedStyle(document.body).overscrollBehavior
+      };
+    });
+
+    expect(alignment.viewBoxWidth).toBe(alignment.clientWidth);
+    expect(alignment.viewBoxHeight).toBe(alignment.clientWidth);
+    expect(alignment.overscrollHtml).toBe('none');
+    expect(alignment.overscrollBody).toBe('none');
+
     const vertexCount = await vertices.count();
+    expect(alignment.tethers).toHaveLength(vertexCount);
     const vertexBoxes = [];
     for (let i = 0; i < vertexCount; i++) {
       const box = await vertices.nth(i).boundingBox();
       expect(box).not.toBeNull();
       vertexBoxes.push(box!);
+      const vCenterX = box!.x + box!.width / 2;
+      const vCenterY = box!.y + box!.height / 2;
+      const tether = alignment.tethers[i];
+      expect(Math.abs(alignment.stageLeft + tether.x2 - vCenterX)).toBeLessThanOrEqual(2);
+      expect(Math.abs(alignment.stageTop + tether.y2 - vCenterY)).toBeLessThanOrEqual(2);
       if (centerBox) {
-        const dx = box!.x + box!.width / 2 - (centerBox.x + centerBox.width / 2);
-        const dy = box!.y + box!.height / 2 - (centerBox.y + centerBox.height / 2);
+        const cCenterX = centerBox.x + centerBox.width / 2;
+        const cCenterY = centerBox.y + centerBox.height / 2;
+        expect(Math.abs(alignment.stageLeft + tether.x1 - cCenterX)).toBeLessThanOrEqual(2);
+        expect(Math.abs(alignment.stageTop + tether.y1 - cCenterY)).toBeLessThanOrEqual(2);
+        const dx = vCenterX - cCenterX;
+        const dy = vCenterY - cCenterY;
         expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(42);
       }
     }

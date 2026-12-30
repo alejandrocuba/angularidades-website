@@ -1,3 +1,4 @@
+import { geoOrthographic, geoPath } from 'd3-geo';
 import { describe, expect, it } from 'vitest';
 import { GlobeLocationCluster } from '../../data/episode.model';
 import { ALL_EPISODES, buildLocationClusters } from '../../data/episodes';
@@ -10,7 +11,7 @@ import {
   formatClusterLabel,
   projectGlobeGroups
 } from './globe-clustering';
-import { projectSphericalPoint, WORLD_LAND_DOTS } from './world-land-dots';
+import { projectSphericalPoint, WORLD_LAND_DOTS, WORLD_LAND_GEOJSON } from './world-land-dots';
 
 describe('world globe projection', () => {
   it('projects a centered front-hemisphere point to the center of the sphere', () => {
@@ -29,6 +30,92 @@ describe('world globe projection', () => {
 
   it('provides a compact set of continent coordinates', () => {
     expect(WORLD_LAND_DOTS.length).toBeGreaterThan(200);
+  });
+
+  it('decodes valid Natural Earth land geometry with finite bounds and Antarctica', () => {
+    expect(WORLD_LAND_GEOJSON.type).toBe('FeatureCollection');
+    expect(WORLD_LAND_GEOJSON.features.length).toBeGreaterThan(0);
+
+    let hasAntarctica = false;
+    for (const [lat, lng] of WORLD_LAND_DOTS) {
+      expect(Number.isFinite(lat)).toBe(true);
+      expect(Number.isFinite(lng)).toBe(true);
+      expect(lat).toBeGreaterThanOrEqual(-90);
+      expect(lat).toBeLessThanOrEqual(90);
+      expect(lng).toBeGreaterThanOrEqual(-180);
+      expect(lng).toBeLessThanOrEqual(180);
+      if (lat < -70) hasAntarctica = true;
+    }
+    expect(hasAntarctica).toBe(true);
+  });
+
+  it('matches d3-geo orthographic projection exactly across orientations', () => {
+    const views: [number, number][] = [
+      [14, -62],
+      [-60, -62],
+      [60, 0],
+      [45, 5],
+      [0, 180]
+    ];
+    const points: [number, number][] = [
+      [40.4168, -3.7038],
+      [52.3676, 4.9041],
+      [48.2082, 16.3738],
+      [25.6866, -100.3161],
+      [-34.6037, -58.3816],
+      [34.6937, 135.5023]
+    ];
+    const radius = 100;
+    const cx = 150;
+    const cy = 150;
+
+    for (const [rotLat, rotLng] of views) {
+      const projection = geoOrthographic()
+        .rotate([-rotLng, -rotLat, 0])
+        .scale(radius)
+        .translate([cx, cy])
+        .clipAngle(90);
+
+      for (const [lat, lng] of points) {
+        const projected = projectSphericalPoint(lat, lng, rotLat, rotLng, radius, cx, cy);
+        const d3Point = projection([lng, lat]);
+        expect(d3Point).not.toBeNull();
+        expect(Math.hypot(projected.x - d3Point![0], projected.y - d3Point![1])).toBeLessThan(1e-6);
+      }
+    }
+  });
+
+  it('keeps all clipped d3-geo land vertices inside the sphere at poles and antimeridian', () => {
+    const radius = 200;
+    const cx = 250;
+    const cy = 250;
+    const views: [number, number][] = [
+      [14, -62],
+      [-60, -62],
+      [-85, 0],
+      [60, -62],
+      [85, 0],
+      [45, 5],
+      [0, 180]
+    ];
+
+    for (const [rotLat, rotLng] of views) {
+      const projection = geoOrthographic()
+        .rotate([-rotLng, -rotLat, 0])
+        .scale(radius)
+        .translate([cx, cy])
+        .clipAngle(90)
+        .precision(0.5);
+      const pathD = geoPath(projection)(WORLD_LAND_GEOJSON);
+      expect(pathD).toBeTruthy();
+
+      const coords = pathD!.match(/-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?/g) ?? [];
+      expect(coords.length).toBeGreaterThan(20);
+      for (const pair of coords) {
+        const [x, y] = pair.split(',').map(Number);
+        expect(Math.hypot(x - cx, y - cy)).toBeLessThanOrEqual(radius + 1.5);
+      }
+    }
   });
 
   it('merges nearby clusters more aggressively with the compact angle threshold', () => {

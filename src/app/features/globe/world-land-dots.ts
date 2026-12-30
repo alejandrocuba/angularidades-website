@@ -1,3 +1,6 @@
+import { feature } from 'topojson-client';
+import landAtlas from 'world-atlas/land-110m.json';
+
 export interface ProjectedPoint {
   x: number;
   y: number;
@@ -7,6 +10,10 @@ export interface ProjectedPoint {
 
 const DEG_TO_RAD = Math.PI / 180;
 
+/**
+ * Orthographic projection matching d3-geo's `geoOrthographic().rotate([-rotLngDeg, -rotLatDeg, 0])`
+ * while also returning hemisphere depth `z` for smooth horizon pin fading.
+ */
 export function projectSphericalPoint(
   latDeg: number,
   lngDeg: number,
@@ -39,308 +46,90 @@ export function projectSphericalPoint(
 }
 
 /**
- * Simplified geographic continent outlines as [lat, lng] polygon rings.
- * Rendered as clipped orthographic vector shapes over the opaque globe.
+ * Validated Natural Earth 110m land geometry decoded once from `world-atlas/land-110m.json`.
+ * Rendered with `d3-geo` (`geoOrthographic().clipAngle(90)`) to handle great-circle horizon
+ * clipping, polar singularities (including Antarctica), and antimeridian crossings accurately.
  */
-export const WORLD_CONTINENT_POLYGONS: [number, number][][] = [
-  // North America
-  [
-    [70, -162],
-    [71, -141],
-    [69, -126],
-    [68, -110],
-    [67, -94],
-    [62, -77],
-    [59, -64],
-    [52, -56],
-    [47, -53],
-    [44, -66],
-    [42, -70],
-    [40, -74],
-    [35, -75],
-    [30, -81],
-    [25, -80],
-    [25, -82],
-    [29, -83],
-    [30, -89],
-    [29, -95],
-    [26, -97],
-    [21, -97],
-    [21, -87],
-    [18, -88],
-    [16, -84],
-    [13, -84],
-    [9, -83],
-    [8, -77],
-    [10, -85],
-    [14, -92],
-    [16, -95],
-    [19, -104],
-    [24, -107],
-    [31, -114],
-    [23, -110],
-    [32, -117],
-    [37, -122],
-    [42, -124],
-    [48, -125],
-    [54, -130],
-    [59, -138],
-    [60, -149],
-    [55, -162],
-    [60, -165],
-    [64, -166],
-    [66, -164],
-    [70, -162]
-  ],
-  // Greenland
-  [
-    [60, -44],
-    [65, -39],
-    [70, -22],
-    [76, -18],
-    [82, -25],
-    [82, -55],
-    [77, -69],
-    [72, -56],
-    [66, -53],
-    [60, -44]
-  ],
-  // Cuba & Caribbean
-  [
-    [21.8, -84.9],
-    [23.2, -81],
-    [21.5, -77],
-    [20, -74.2],
-    [19.8, -77.5],
-    [21.8, -84.9]
-  ],
-  // South America
-  [
-    [11, -74],
-    [12, -71],
-    [10, -62],
-    [6, -54],
-    [2, -50],
-    [0, -49],
-    [-3, -39],
-    [-6, -35],
-    [-13, -38],
-    [-19, -40],
-    [-23, -43],
-    [-28, -48],
-    [-34, -53],
-    [-38, -58],
-    [-42, -64],
-    [-48, -66],
-    [-55, -67],
-    [-54, -71],
-    [-46, -75],
-    [-36, -73],
-    [-26, -71],
-    [-18, -71],
-    [-12, -77],
-    [-5, -81],
-    [2, -79],
-    [7, -77],
-    [11, -74]
-  ],
-  // Europe (continental + Iberian + Italian + Balkan + Nordic)
-  [
-    [36, -9],
-    [38, -9],
-    [43, -9],
-    [43, -2],
-    [47, -2],
-    [48, -4],
-    [51, 2],
-    [53, 5],
-    [54, 9],
-    [57, 10],
-    [54, 12],
-    [55, 19],
-    [60, 22],
-    [60, 30],
-    [66, 25],
-    [64, 18],
-    [59, 18],
-    [56, 15],
-    [56, 12],
-    [60, 11],
-    [59, 6],
-    [63, 7],
-    [68, 15],
-    [71, 26],
-    [69, 32],
-    [66, 40],
-    [60, 40],
-    [54, 38],
-    [46, 39],
-    [46, 31],
-    [42, 28],
-    [40, 26],
-    [37, 23],
-    [40, 20],
-    [45, 14],
-    [43, 13],
-    [40, 18],
-    [38, 16],
-    [42, 12],
-    [44, 8],
-    [43, 3],
-    [41, 2],
-    [37, -2],
-    [36, -5],
-    [36, -9]
-  ],
-  // UK & Ireland
-  [
-    [50.2, -5.4],
-    [52, -4.8],
-    [55, -4.5],
-    [58.5, -5],
-    [58.5, -2.5],
-    [55.5, -1.5],
-    [52.8, 1.5],
-    [51, 1.2],
-    [50.2, -5.4]
-  ],
-  // Iceland
-  [
-    [64, -22],
-    [66, -23],
-    [66.2, -14],
-    [64, -14],
-    [63.5, -19],
-    [64, -22]
-  ],
-  // Africa
-  [
-    [35, -6],
-    [37, 10],
-    [32, 15],
-    [31, 25],
-    [31, 32],
-    [22, 37],
-    [12, 44],
-    [11, 51],
-    [2, 45],
-    [-5, 39],
-    [-12, 40],
-    [-20, 35],
-    [-26, 33],
-    [-33, 28],
-    [-34, 18],
-    [-28, 16],
-    [-18, 12],
-    [-8, 13],
-    [0, 9],
-    [4, 9],
-    [5, 0],
-    [5, -7],
-    [11, -15],
-    [16, -16],
-    [22, -17],
-    [28, -13],
-    [35, -6]
-  ],
-  // Madagascar
-  [
-    [-12, 49],
-    [-16, 50],
-    [-25, 47],
-    [-25, 44],
-    [-18, 44],
-    [-12, 49]
-  ],
-  // Asia
-  [
-    [42, 28],
-    [46, 39],
-    [54, 38],
-    [60, 40],
-    [66, 40],
-    [69, 32],
-    [69, 55],
-    [72, 80],
-    [74, 110],
-    [72, 140],
-    [68, 170],
-    [60, 165],
-    [52, 141],
-    [44, 135],
-    [38, 129],
-    [35, 126],
-    [39, 121],
-    [31, 122],
-    [23, 117],
-    [21, 108],
-    [16, 108],
-    [10, 105],
-    [13, 100],
-    [5, 103],
-    [1, 104],
-    [8, 98],
-    [16, 97],
-    [22, 91],
-    [20, 86],
-    [13, 80],
-    [8, 77],
-    [16, 73],
-    [22, 69],
-    [25, 62],
-    [27, 56],
-    [26, 50],
-    [22, 59],
-    [16, 52],
-    [12, 44],
-    [22, 37],
-    [31, 32],
-    [36, 36],
-    [36, 27],
-    [40, 26],
-    [42, 28]
-  ],
-  // Japan
-  [
-    [31, 130],
-    [34, 135],
-    [36, 140],
-    [41, 141],
-    [44, 145],
-    [43, 141],
-    [37, 137],
-    [33, 130],
-    [31, 130]
-  ],
-  // Australia
-  [
-    [-12, 131],
-    [-12, 136],
-    [-15, 136],
-    [-12, 142],
-    [-18, 146],
-    [-26, 153],
-    [-33, 152],
-    [-38, 148],
-    [-38, 141],
-    [-34, 136],
-    [-32, 128],
-    [-35, 117],
-    [-28, 114],
-    [-21, 116],
-    [-16, 123],
-    [-12, 131]
-  ],
-  // New Zealand
-  [
-    [-35, 173],
-    [-39, 177],
-    [-46, 168],
-    [-44, 167],
-    [-38, 174],
-    [-35, 173]
-  ]
-];
+type LandTopology = Parameters<typeof feature>[0];
+type LandObject = Parameters<typeof feature>[1];
 
-// Exported flat coordinate list preserving existing test contract
-export const WORLD_LAND_DOTS: [number, number][] = WORLD_CONTINENT_POLYGONS.flat();
+/**
+ * Decimates tiny jagged segments and applies one antimeridian-safe Chaikin rounding pass
+ * so continent silhouettes look smooth and stylized with a pure single-pass fill.
+ */
+function smoothCoastlineRing(ring: number[][]): number[][] {
+  if (ring.length < 5) return ring;
+  const closed = ring.slice(0, -1);
+
+  const simplified: number[][] = [closed[0]];
+  const minDistSq = 1.6 * 1.6;
+  for (let i = 1; i < closed.length; i++) {
+    const prev = simplified[simplified.length - 1];
+    const curr = closed[i];
+    const dLng = curr[0] - prev[0];
+    const dLat = curr[1] - prev[1];
+    const crossesSpecial = Math.abs(dLng) > 90 || Math.abs(curr[1]) > 82 || Math.abs(prev[1]) > 82;
+    if (crossesSpecial || dLng * dLng + dLat * dLat >= minDistSq) {
+      simplified.push(curr);
+    }
+  }
+  if (simplified.length < 4) return ring;
+
+  const smoothed: number[][] = [];
+  for (let i = 0; i < simplified.length; i++) {
+    const p1 = simplified[i];
+    const p2 = simplified[(i + 1) % simplified.length];
+    if (Math.abs(p2[0] - p1[0]) > 90 || Math.abs(p1[1]) > 82 || Math.abs(p2[1]) > 82) {
+      smoothed.push(p1);
+    } else {
+      smoothed.push([p1[0] * 0.75 + p2[0] * 0.25, p1[1] * 0.75 + p2[1] * 0.25]);
+      smoothed.push([p1[0] * 0.25 + p2[0] * 0.75, p1[1] * 0.25 + p2[1] * 0.75]);
+    }
+  }
+  smoothed.push([smoothed[0][0], smoothed[0][1]]);
+  return smoothed;
+}
+
+const rawLandGeojson = feature(
+  landAtlas as unknown as LandTopology,
+  landAtlas.objects.land as unknown as LandObject
+);
+
+function smoothLandGeometry(geo: typeof rawLandGeojson): typeof rawLandGeojson {
+  const features = 'features' in geo ? geo.features : [geo];
+  for (const feat of features) {
+    const geom = feat.geometry;
+    if (!geom) continue;
+    if (geom.type === 'Polygon') {
+      geom.coordinates = geom.coordinates.map(smoothCoastlineRing);
+    } else if (geom.type === 'MultiPolygon') {
+      geom.coordinates = geom.coordinates.map((poly) => poly.map(smoothCoastlineRing));
+    }
+  }
+  return geo;
+}
+
+export const WORLD_LAND_GEOJSON = smoothLandGeometry(rawLandGeojson);
+
+function extractLandCoordinates(geo: typeof WORLD_LAND_GEOJSON): [number, number][] {
+  const coords: [number, number][] = [];
+  const features = 'features' in geo ? geo.features : [geo];
+  for (const feat of features) {
+    const geom = feat.geometry;
+    if (!geom) continue;
+    if (geom.type === 'Polygon') {
+      for (const ring of geom.coordinates) {
+        for (const [lng, lat] of ring) coords.push([lat, lng]);
+      }
+    } else if (geom.type === 'MultiPolygon') {
+      for (const polygon of geom.coordinates) {
+        for (const ring of polygon) {
+          for (const [lng, lat] of ring) coords.push([lat, lng]);
+        }
+      }
+    }
+  }
+  return coords;
+}
+
+export const WORLD_LAND_DOTS: [number, number][] = extractLandCoordinates(WORLD_LAND_GEOJSON);

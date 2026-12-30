@@ -48,22 +48,26 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
         ></canvas>
 
         @if (expandedGeometry(); as geo) {
+          @let size = stageWidth();
+          @let center = pinCoordPx(geo.centerX, geo.centerY);
           <svg
             class="pointer-events-none absolute inset-0 z-30 h-full w-full"
-            viewBox="0 0 100 100"
+            [attr.viewBox]="'0 0 ' + size + ' ' + size"
             aria-hidden="true"
           >
             @for (v of geo.vertices; track v.cluster.key; let i = $index) {
+              @let end = pinCoordPx(v.xPct, v.yPct);
               <line
                 class="globe-tether"
                 [style.--i]="i"
-                [attr.x1]="geo.centerX"
-                [attr.y1]="geo.centerY"
-                [attr.x2]="v.xPct"
-                [attr.y2]="v.yPct"
+                [attr.x1]="center.x"
+                [attr.y1]="center.y"
+                [attr.x2]="end.x"
+                [attr.y2]="end.y"
                 stroke="var(--brand-orange)"
-                stroke-width="0.24"
-                stroke-opacity="0.5"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-opacity="0.55"
               />
             }
           </svg>
@@ -79,18 +83,18 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
                 popovertarget="location-popover"
                 popovertargetaction="show"
                 (click)="selectCluster(single)"
-                [style.translate]="pinTranslate(group.xPct, group.yPct)"
+                [style.transform]="pinTransform(group.xPct, group.yPct)"
                 [style.opacity]="isDimmed ? 0.16 : group.horizonOpacity"
                 [style.pointer-events]="isPinHidden(isDimmed, group) ? 'none' : 'auto'"
                 [attr.tabindex]="isPinHidden(isDimmed, group) ? -1 : null"
                 [attr.aria-label]="singleAriaLabel(single)"
                 [attr.aria-pressed]="selectedCluster()?.key === single.key"
-                class="group absolute left-0 top-0 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-[opacity,transform] duration-200 hover:scale-110"
+                class="group absolute left-0 top-0 flex h-11 w-11 items-center justify-center rounded-full cursor-pointer will-change-[transform,opacity] focus-visible:outline-none"
                 [class.z-10]="single.inPerson"
                 [class.hover:z-50]="!isDimmed"
               >
                 <span
-                  class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] text-xs font-extrabold text-[var(--ink-on-brand)] shadow-lg tabular-meta"
+                  class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] text-xs font-extrabold text-[var(--ink-on-brand)] shadow-lg tabular-meta transition-transform duration-150 group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-[var(--brand-orange)] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[var(--surface-canvas)]"
                   [class.bg-[var(--accent-gold)]]="selectedCluster()?.key === single.key"
                   [class.scale-110]="selectedCluster()?.key === single.key"
                   [class.bg-[var(--brand-orange)]]="selectedCluster()?.key !== single.key"
@@ -108,19 +112,19 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
               <button
                 type="button"
                 (click)="toggleGroup(group)"
-                [style.translate]="pinTranslate(group.xPct, group.yPct)"
+                [style.transform]="pinTransform(group.xPct, group.yPct)"
                 [style.opacity]="isDimmed ? 0.16 : group.horizonOpacity"
                 [style.pointer-events]="isPinHidden(isDimmed, group) ? 'none' : 'auto'"
                 [attr.tabindex]="isPinHidden(isDimmed, group) ? -1 : null"
                 [attr.aria-expanded]="expandedGroupKey() === group.key"
                 [attr.aria-label]="clusterAriaLabel(group)"
-                class="group absolute left-0 top-0 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-[opacity,transform] duration-200 hover:scale-110"
+                class="group absolute left-0 top-0 flex h-11 w-11 items-center justify-center rounded-full cursor-pointer will-change-[transform,opacity] focus-visible:outline-none"
                 [class.z-40]="expandedGroupKey() === group.key"
                 [class.z-20]="expandedGroupKey() !== group.key"
                 [class.hover:z-50]="!isDimmed"
               >
                 <span
-                  class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] text-xs font-extrabold text-[var(--ink-on-brand)] shadow-lg tabular-meta"
+                  class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] text-xs font-extrabold text-[var(--ink-on-brand)] shadow-lg tabular-meta transition-transform duration-150 group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-[var(--brand-orange)] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[var(--surface-canvas)]"
                   [class.bg-[var(--accent-gold)]]="expandedGroupKey() === group.key"
                   [class.bg-[var(--brand-orange)]]="expandedGroupKey() !== group.key"
                 >
@@ -144,19 +148,24 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
         }
 
         @if (expandedGeometry(); as geo) {
-          @for (v of geo.vertices; track v.cluster.key; let i = $index) {
+          @let center = pinCoordPx(geo.centerX, geo.centerY);
+          @for (v of geo.vertices; track v.cluster.key) {
+            @let end = pinCoordPx(v.xPct, v.yPct);
             <button
               type="button"
               popovertarget="location-popover"
               popovertargetaction="show"
               (click)="selectCluster(v.cluster)"
-              [style.translate]="pinTranslate(v.xPct, v.yPct)"
-              [style.--i]="i"
+              [style.transform]="pinTransform(v.xPct, v.yPct)"
+              [style.--from-x]="center.x - 22 + 'px'"
+              [style.--from-y]="center.y - 22 + 'px'"
+              [style.--to-x]="end.x - 22 + 'px'"
+              [style.--to-y]="end.y - 22 + 'px'"
               [attr.aria-label]="singleAriaLabel(v.cluster)"
-              class="globe-vertex group absolute left-0 top-0 z-40 flex min-h-11 min-w-11 items-center justify-center rounded-full cursor-pointer transition-transform duration-150 hover:z-50 hover:scale-110"
+              class="globe-vertex group absolute left-0 top-0 z-40 flex h-11 w-11 items-center justify-center rounded-full cursor-pointer hover:z-50 focus-visible:outline-none"
             >
               <span
-                class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] bg-[var(--brand-orange)] shadow-lg"
+                class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--ink-on-brand)] bg-[var(--brand-orange)] shadow-lg transition-transform duration-150 group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-[var(--brand-orange)] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[var(--surface-canvas)]"
               ></span>
               <span
                 aria-hidden="true"
@@ -240,11 +249,17 @@ export class WorldGlobe {
 
   protected readonly clusterLabel = formatClusterLabel;
 
-  protected pinTranslate(xPct: number, yPct: number): string {
+  protected pinCoordPx(xPct: number, yPct: number): { x: number; y: number } {
     const size = this.stageWidth();
-    const xPx = Math.round((xPct / 100) * size);
-    const yPx = Math.round((yPct / 100) * size);
-    return `calc(${xPx}px - 50%) calc(${yPx}px - 50%)`;
+    return {
+      x: Math.round((xPct / 100) * size * 100) / 100,
+      y: Math.round((yPct / 100) * size * 100) / 100
+    };
+  }
+
+  protected pinTransform(xPct: number, yPct: number): string {
+    const { x, y } = this.pinCoordPx(xPct, yPct);
+    return `translate3d(${x - 22}px, ${y - 22}px, 0)`;
   }
 
   protected isPinHidden(isDimmed: boolean, group: GlobeGroup): boolean {
@@ -311,8 +326,10 @@ export class WorldGlobe {
   }
 
   private setupCanvas(): void {
-    const rect = this.stageRef().nativeElement.getBoundingClientRect();
-    this.stageSize = Math.max(220, Math.round(rect.width || 320));
+    const stage = this.stageRef().nativeElement;
+    // Use layout width (not getBoundingClientRect) so CSS transform animations like
+    // `globe-enter` scale(0.92) never desynchronize pin pixels from the SVG viewBox.
+    this.stageSize = Math.max(220, Math.round(stage.clientWidth || stage.offsetWidth || 320));
     this.stageWidth.set(this.stageSize);
     const canvas = this.canvasRef().nativeElement;
     const dpr = Math.min(this.document.defaultView?.devicePixelRatio || 1, 2);
