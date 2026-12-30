@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.2](https://github.com/alejandrocuba/angularidades-website/compare/v1.13.1...v1.13.2) (2026-12-30)
+
+
+### Performance Improvements
+
+* **hydration:** adopt [@defer](https://github.com/defer) views and incremental hydration ([#102](https://github.com/alejandrocuba/angularidades-website/issues/102)) ([40249af](https://github.com/alejandrocuba/angularidades-website/commit/40249afca67f9694f0f84495bd6f9b8e3e62fd1c))
+
 ## [1.13.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.13.0...v1.13.1) (2026-12-30)
 
 
