@@ -20,36 +20,44 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
   template: `
     <div class="shrink-0 border-b border-[var(--border-hairline)] p-4 sm:p-6">
       <search class="block">
-        <label for="episode-search-input" class="sr-only">
-          Buscar episodios, invitados o países
-        </label>
-        <div class="relative flex items-center">
-          <span
-            class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5 text-[var(--ink-muted)]"
-          >
-            <app-icon name="search" [size]="18" />
-          </span>
-          <input
-            #searchInput
-            id="episode-search-input"
-            type="search"
-            [value]="query()"
-            (input)="onSearchInput($event)"
-            placeholder="Buscar por tema, invitado o país..."
-            autocomplete="off"
-            class="min-h-12 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-code)] py-2.5 ps-11 pe-11 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-150 focus:border-[var(--brand-orange)] focus:outline-none"
-          />
-          @if (query()) {
-            <button
-              type="button"
-              (click)="clearSearch.emit()"
-              aria-label="Limpiar búsqueda"
-              class="absolute inset-y-0 end-0 my-auto me-0.5 inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-pure)] cursor-pointer"
+        <form
+          (submit)="$event.preventDefault()"
+          toolname="search_episodes"
+          tooldescription="Filter the Angularidades Spanish Angular podcast episode archive by topic, guest, or country"
+        >
+          <label for="episode-search-input" class="sr-only">
+            Buscar episodios, invitados o países
+          </label>
+          <div class="relative flex items-center">
+            <span
+              class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5 text-[var(--ink-muted)]"
             >
-              <app-icon name="close" [size]="16" />
-            </button>
-          }
-        </div>
+              <app-icon name="search" [size]="18" />
+            </span>
+            <input
+              #searchInput
+              id="episode-search-input"
+              name="q"
+              type="search"
+              toolparamdescription="Search query: topic, guest name, or country"
+              [value]="query()"
+              (input)="onSearchInput($event)"
+              placeholder="Buscar por tema, invitado o país..."
+              autocomplete="off"
+              class="min-h-12 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-code)] py-2.5 ps-11 pe-11 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-150 focus:border-[var(--brand-orange)] focus:outline-none"
+            />
+            @if (query()) {
+              <button
+                type="button"
+                (click)="clearSearch.emit()"
+                aria-label="Limpiar búsqueda"
+                class="absolute inset-y-0 end-0 my-auto me-0.5 inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-pure)] cursor-pointer"
+              >
+                <app-icon name="close" [size]="16" />
+              </button>
+            }
+          </div>
+        </form>
       </search>
 
       <div class="relative mt-4 flex items-center">

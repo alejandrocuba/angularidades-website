@@ -1,5 +1,5 @@
 import { geoOrthographic, geoPath } from 'd3-geo';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { GlobeLocationCluster } from '../../data/episode.model';
 import { ALL_EPISODES, buildLocationClusters } from '../../data/episodes';
 import {
@@ -9,6 +9,7 @@ import {
   DEFAULT_GROUP_ANGLE_DEG,
   formatClusterLabel
 } from './globe-clustering';
+import { drawGlobeCanvas, GlobePalette } from './globe-renderer';
 import { projectSphericalPoint, WORLD_LAND_DOTS, WORLD_LAND_GEOJSON } from './world-land-dots';
 
 describe('world globe projection', () => {
@@ -200,5 +201,57 @@ describe('world globe projection', () => {
         episodes: []
       })
     ).toBe('Montevideo');
+  });
+
+  it('resizes and clears the full backing canvas when devicePixelRatio changes', () => {
+    const gradient = { addColorStop: vi.fn() };
+    const ctx = {
+      createRadialGradient: vi.fn(() => gradient),
+      save: vi.fn(),
+      restore: vi.fn(),
+      setTransform: vi.fn(),
+      clearRect: vi.fn(),
+      scale: vi.fn(),
+      beginPath: vi.fn(),
+      arc: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      closePath: vi.fn(),
+      fill: vi.fn(),
+      fillRect: vi.fn(),
+      stroke: vi.fn(),
+      clip: vi.fn()
+    };
+    const canvas = {
+      width: 600,
+      height: 600,
+      getContext: vi.fn(() => ctx)
+    } as unknown as HTMLCanvasElement;
+    const palette: GlobePalette = {
+      sphereHighlight: '#000',
+      sphereCenter: '#000',
+      sphereEdge: '#000',
+      sphereShadow: '#000',
+      rimStroke: 'rgba(0,0,0,1)',
+      rimStrokeMuted: 'rgba(0,0,0,0.25)',
+      glowInner: '#000',
+      glowMid: '#000',
+      glowOuter: '#000',
+      glowFade: '#000',
+      landInner: '#000',
+      landMid: '#000',
+      landOuter: '#000',
+      innerRimStart: '#000',
+      innerRimMid: '#000',
+      innerRimEnd: '#000'
+    };
+
+    drawGlobeCanvas(canvas, 600, 0.75, 14, -62, palette);
+
+    expect(canvas.width).toBe(450);
+    expect(canvas.height).toBe(450);
+    expect(ctx.setTransform).toHaveBeenCalledWith(1, 0, 0, 1, 0, 0);
+    expect(ctx.clearRect).toHaveBeenCalledWith(0, 0, 450, 450);
+    expect(ctx.scale).toHaveBeenCalledWith(0.75, 0.75);
   });
 });

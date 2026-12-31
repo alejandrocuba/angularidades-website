@@ -127,6 +127,13 @@ export function drawGlobeCanvas(
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
+  const targetWidth = Math.max(1, Math.round(size * dpr));
+  const targetHeight = Math.max(1, Math.round(size * dpr));
+  if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+  }
+
   const cx = size / 2;
   const cy = size / 2;
   const radius = size * 0.405;
@@ -136,8 +143,9 @@ export function drawGlobeCanvas(
   sharedPath.context(ctx);
 
   ctx.save();
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, size, size);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.scale(canvas.width / size, canvas.height / size);
 
   ctx.beginPath();
   ctx.arc(cx, cy, radius * 1.22, 0, Math.PI * 2);
