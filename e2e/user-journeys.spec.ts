@@ -21,10 +21,11 @@ test.describe('Critical user journeys', () => {
     await expect(rows).toHaveCount(8);
 
     const firstCountryBtn = rows.first().locator('button.indicator-action').first();
-    const countryName = (await firstCountryBtn.innerText()).trim();
-    expect(countryName.length).toBeGreaterThan(0);
+    const countryLabel = (await firstCountryBtn.innerText()).trim();
+    const expectedCountry = countryLabel.split(',').at(-1)!.trim();
+    expect(expectedCountry.length).toBeGreaterThan(0);
     await firstCountryBtn.click();
-    await expect(searchInput).toHaveValue(countryName);
+    await expect(searchInput).toHaveValue(expectedCountry);
     expect(await rows.count()).toBeGreaterThan(0);
 
     await clearSearchBtn.click();
