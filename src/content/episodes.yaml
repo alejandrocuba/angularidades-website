@@ -1,6 +1,7 @@
 # Angularidades Podcast Episode Catalog
 # Auto-synced from YouTube via `pnpm run sync:episodes`.
 # Manual edits to `recordedAt`, `guests`, `locations`, and `spotifyUrl` are preserved.
+# Existing episodes missing from the YouTube playlist are retained instead of dropped.
 episodes:
   - number: 87
     slug: '87'
