@@ -12,7 +12,13 @@ import {
   viewChild
 } from '@angular/core';
 import { TopicFilterContent } from '../../data/cms-content.model';
+import { Episode } from '../../data/episode.model';
 import { BrandIcon } from '../../ui/icons/brand-icons';
+
+interface WebMcpSubmitEvent extends SubmitEvent {
+  readonly agentInvoked?: boolean;
+  respondWith?: (response: Promise<unknown>) => void;
+}
 
 @Component({
   selector: 'app-episode-search-bar',
@@ -21,9 +27,10 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
     <div class="shrink-0 border-b border-[var(--border-hairline)] p-4 sm:p-6">
       <search class="block">
         <form
-          (submit)="$event.preventDefault()"
+          (submit)="onFormSubmit($event)"
           toolname="search_episodes"
           tooldescription="Filter the Angularidades Spanish Angular podcast episode archive by topic, guest, or country"
+          toolautosubmit
         >
           <label for="episode-search-input" class="sr-only">
             Buscar episodios, invitados o países
@@ -57,6 +64,7 @@ import { BrandIcon } from '../../ui/icons/brand-icons';
               </button>
             }
           </div>
+          <button type="submit" class="sr-only">Buscar</button>
         </form>
       </search>
 
@@ -154,6 +162,7 @@ export class EpisodeSearchBar {
   readonly locationFilter = input<string | null>(null);
   readonly topics = input.required<readonly TopicFilterContent[]>();
   readonly focusTrigger = input<number>(0);
+  readonly getSearchResults = input<(() => readonly Episode[]) | null>(null);
 
   readonly queryChange = output<string>();
   readonly clearSearch = output<void>();
@@ -210,6 +219,32 @@ export class EpisodeSearchBar {
   protected onSearchInput(event: Event): void {
     const input = event.target as HTMLInputElement | null;
     this.queryChange.emit(input?.value ?? '');
+  }
+
+  protected onFormSubmit(event: Event): void {
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement | null;
+    const rawQuery = form ? new FormData(form).get('q') : this.searchInput()?.nativeElement.value;
+    const q = typeof rawQuery === 'string' ? rawQuery.trim() : '';
+    this.queryChange.emit(q);
+
+    const mcpEvent = event as WebMcpSubmitEvent;
+    if (mcpEvent.agentInvoked && typeof mcpEvent.respondWith === 'function') {
+      const matches = this.getSearchResults()?.() ?? [];
+      mcpEvent.respondWith(
+        Promise.resolve({
+          query: q,
+          total: matches.length,
+          episodes: matches.slice(0, 10).map((ep) => ({
+            number: ep.number,
+            title: ep.title,
+            guests: ep.guests,
+            countries: Array.from(new Set(ep.locations.map((loc) => loc.country))),
+            url: `https://angularidades.com/episodios/${ep.slug}`
+          }))
+        })
+      );
+    }
   }
 
   protected scrollChips(direction: 'left' | 'right'): void {

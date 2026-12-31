@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HOME_CONTENT } from '../data/cms-content';
+import { Episode } from '../data/episode.model';
 import {
   buildLocationClusters,
   EpisodesRepository,
@@ -89,6 +90,7 @@ export const routeMeta = buildStaticRouteMeta(
               [locationFilter]="locationFilter()"
               [topics]="topics"
               [focusTrigger]="searchFocusNonce()"
+              [getSearchResults]="getSearchResults"
               (queryChange)="onQueryChange($event)"
               (clearSearch)="clearSearch()"
               (toggleTopic)="toggleTopic($event)"
@@ -147,6 +149,8 @@ export default class HomePage {
   protected readonly filteredEpisodes = computed(() =>
     filterEpisodes(this.episodesRepo.all(), this.query(), this.locationFilter())
   );
+
+  protected readonly getSearchResults = (): readonly Episode[] => this.filteredEpisodes();
 
   constructor() {
     this.seoHead.setJsonLd({

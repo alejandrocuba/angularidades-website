@@ -1,6 +1,6 @@
 import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Episode } from '../../data/episode.model';
 import { EPISODES_CATALOG } from '../../data/episodes';
 import HomePage from '../../pages/index.page';
@@ -131,5 +131,53 @@ describe('HomePage', () => {
     searchInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('.episode-row').length).toBe(8);
+  });
+
+  it('responds with structured results on agent-invoked WebMCP form submit', async () => {
+    TestBed.configureTestingModule({
+      imports: [HomePage],
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+      providers: [provideRouter([]), { provide: EPISODES_CATALOG, useValue: FIXTURE_EPISODES }]
+    });
+
+    const fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+    for (const block of await fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
+    fixture.detectChanges();
+
+    const form = fixture.nativeElement.querySelector(
+      'form[toolname="search_episodes"]'
+    ) as HTMLFormElement;
+    const searchInput = fixture.nativeElement.querySelector(
+      '#episode-search-input'
+    ) as HTMLInputElement;
+    expect(form).not.toBeNull();
+    expect(form.hasAttribute('toolautosubmit')).toBe(true);
+
+    searchInput.value = 'Signals';
+    const respondWith = vi.fn();
+    const submitEvent = new Event('submit', { bubbles: true, cancelable: true }) as Event & {
+      agentInvoked: boolean;
+      respondWith: typeof respondWith;
+    };
+    submitEvent.agentInvoked = true;
+    submitEvent.respondWith = respondWith;
+
+    form.dispatchEvent(submitEvent);
+    fixture.detectChanges();
+
+    expect(respondWith).toHaveBeenCalledTimes(1);
+    const payload = (await respondWith.mock.calls[0][0]) as {
+      query: string;
+      total: number;
+      episodes: { number: number; title: string; countries: string[]; url: string }[];
+    };
+    expect(payload.query).toBe('Signals');
+    expect(payload.total).toBe(1);
+    expect(payload.episodes[0].number).toBe(9);
+    expect(payload.episodes[0].countries).toEqual(['España']);
+    expect(payload.episodes[0].url).toBe('https://angularidades.com/episodios/09');
   });
 });
