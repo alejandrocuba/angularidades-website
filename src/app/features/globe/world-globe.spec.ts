@@ -203,6 +203,33 @@ describe('world globe projection', () => {
     ).toBe('Montevideo');
   });
 
+  it('builds multiline City, Country tooltipLines for grouped pins', () => {
+    const groups = buildStaticGlobeGroups([
+      {
+        key: 'caguas|puerto-rico',
+        country: 'Puerto Rico',
+        city: 'Caguas',
+        lat: 18.2341,
+        lng: -66.0485,
+        episodes: []
+      },
+      {
+        key: 'santo-domingo|republica-dominicana',
+        country: 'República Dominicana',
+        city: 'Santo Domingo',
+        lat: 18.4861,
+        lng: -69.9312,
+        episodes: []
+      }
+    ]);
+
+    expect(groups).toHaveLength(1);
+    expect(groups[0].tooltipLines).toEqual([
+      'Caguas, Puerto Rico',
+      'Santo Domingo, República Dominicana'
+    ]);
+  });
+
   it('resizes and clears the full backing canvas when devicePixelRatio changes', () => {
     const gradient = { addColorStop: vi.fn() };
     const ctx = {

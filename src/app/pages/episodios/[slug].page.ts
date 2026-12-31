@@ -122,10 +122,8 @@ export const routeMeta: RouteMeta = {
                             [size]="15"
                             class="shrink-0 text-[var(--brand-orange)]"
                           />
-                          <span>{{ loc.city }}, {{ loc.country }}</span>
-                        } @else {
-                          {{ loc.country }}
                         }
+                        <span>{{ loc.city ? loc.city + ', ' + loc.country : loc.country }}</span>
                       </a>
                       @if (loc.inPerson && loc.event) {
                         <span class="text-[var(--ink-muted)]">en {{ loc.event }}</span>

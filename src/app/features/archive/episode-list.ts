@@ -75,7 +75,7 @@ const LOAD_MORE_STEP = 8;
                               (click)="locationClick.emit(loc.country)"
                               class="indicator-action relative z-10 inline-flex items-center px-0.5 text-base cursor-pointer"
                             >
-                              {{ loc.country }}
+                              {{ formatLocation(loc) }}
                             </button>
                           } @else {
                             <span class="font-medium text-[var(--accent-gold)]">
@@ -179,7 +179,7 @@ export class EpisodeList {
 
   readonly episodes = input.required<Episode[]>();
   readonly showLocations = input<boolean>(true);
-  readonly locationDisplay = input<'country' | 'city' | 'city-country'>('country');
+  readonly locationDisplay = input<'country' | 'city' | 'city-country'>('city-country');
   readonly interactiveLocations = input<boolean>(false);
   readonly showGuests = input<boolean>(false);
   readonly interactiveGuests = input<boolean>(true);

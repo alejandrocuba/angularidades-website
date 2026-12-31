@@ -8,6 +8,7 @@ export interface StaticGlobeGroup {
   members: GlobeLocationCluster[];
   hasInPerson: boolean;
   label: string;
+  tooltipLines: string[];
 }
 
 export interface GlobeGroup extends StaticGlobeGroup {
@@ -50,11 +51,21 @@ export function formatClusterLabel(cluster: GlobeLocationCluster): string {
   return cluster.city || cluster.country;
 }
 
+export function formatClusterFullLocation(cluster: GlobeLocationCluster): string {
+  return cluster.city ? `${cluster.city}, ${cluster.country}` : cluster.country;
+}
+
+function buildGroupTooltipLines(members: GlobeLocationCluster[]): string[] {
+  const lines = Array.from(new Set(members.map(formatClusterFullLocation)));
+  if (lines.length <= 4) return lines;
+  return [...lines.slice(0, 3), `+${lines.length - 3} más`];
+}
+
 function buildGroupLabel(members: GlobeLocationCluster[]): string {
   if (members.length === 1) {
-    return formatClusterLabel(members[0]);
+    return formatClusterFullLocation(members[0]);
   }
-  const names = Array.from(new Set(members.map(formatClusterLabel)));
+  const names = Array.from(new Set(members.map(formatClusterFullLocation)));
   if (names.length <= 3) return names.join(' · ');
   return `${names.slice(0, 3).join(' · ')} (+${names.length - 3})`;
 }
@@ -152,7 +163,8 @@ export function buildStaticGlobeGroups(
       lng: centroid.lng,
       members: g.members,
       hasInPerson: g.members.some((m) => Boolean(m.inPerson)),
-      label: buildGroupLabel(g.members)
+      label: buildGroupLabel(g.members),
+      tooltipLines: buildGroupTooltipLines(g.members)
     };
   });
 }

@@ -76,9 +76,11 @@ import { drawGlobeCanvas, GlobePalette, readGlobePalette } from './globe-rendere
               </span>
               <span
                 aria-hidden="true"
-                class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2 py-1 text-xs font-medium leading-none text-[var(--ink-pure)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                class="pointer-events-none absolute bottom-full left-1/2 mb-1.5 flex -translate-x-1/2 flex-col gap-0.5 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2.5 py-1.5 text-left text-xs font-medium leading-snug text-[var(--ink-pure)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
               >
-                {{ group.label }}
+                @for (line of group.tooltipLines; track line) {
+                  <span>{{ line }}</span>
+                }
               </span>
             </button>
           }

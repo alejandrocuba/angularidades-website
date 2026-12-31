@@ -116,7 +116,9 @@ describe('HomePage', () => {
     const countryButtons = Array.from(
       fixture.nativeElement.querySelectorAll('.episode-row button.indicator-action')
     ) as HTMLButtonElement[];
-    const colombiaBtn = countryButtons.find((btn) => btn.textContent?.trim() === 'Colombia');
+    const colombiaBtn = countryButtons.find(
+      (btn) => btn.textContent?.trim() === 'Madrid, Colombia'
+    );
     expect(colombiaBtn).toBeDefined();
 
     colombiaBtn!.click();
