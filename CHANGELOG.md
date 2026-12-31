@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.2](https://github.com/alejandrocuba/angularidades-website/compare/v1.14.1...v1.14.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **locations:** show city and country consistently and refine globe tooltips ([#115](https://github.com/alejandrocuba/angularidades-website/issues/115)) ([87f96d2](https://github.com/alejandrocuba/angularidades-website/commit/87f96d23027d4407895de1ab6b1a3efc5a04e359))
+
 ## [1.14.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.14.0...v1.14.1) (2026-12-31)
 
 
