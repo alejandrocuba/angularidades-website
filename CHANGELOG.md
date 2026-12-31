@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.13.4...v1.14.0) (2026-12-31)
+
+
+### Features
+
+* **site:** sync globe canvas on zoom and add agent readiness signals ([#110](https://github.com/alejandrocuba/angularidades-website/issues/110)) ([0cfb8f4](https://github.com/alejandrocuba/angularidades-website/commit/0cfb8f405f70ebe28f4fb1dcfb7234f67bbc33f0))
+
 ## [1.13.4](https://github.com/alejandrocuba/angularidades-website/compare/v1.13.3...v1.13.4) (2026-12-30)
 
 
