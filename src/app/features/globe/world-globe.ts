@@ -216,8 +216,15 @@ export class WorldGlobe {
   }
 
   private observeResize(): void {
+    const view = this.document.defaultView;
+    const onResize = () => this.setupCanvas();
+    view?.addEventListener('resize', onResize, { passive: true });
+    this.destroyRef.onDestroy(() => {
+      view?.removeEventListener('resize', onResize);
+    });
+
     if (typeof ResizeObserver === 'undefined') return;
-    this.resizeObserver = new ResizeObserver(() => this.setupCanvas());
+    this.resizeObserver = new ResizeObserver(onResize);
     this.resizeObserver.observe(this.stageRef().nativeElement);
   }
 
@@ -248,10 +255,6 @@ export class WorldGlobe {
     // `globe-enter` scale(0.92) never desynchronize pin pixels from the stage.
     this.stageSize = Math.max(220, Math.round(stage.clientWidth || stage.offsetWidth || 320));
     this.stageWidth.set(this.stageSize);
-    const canvas = this.canvasRef().nativeElement;
-    const dpr = Math.min(this.document.defaultView?.devicePixelRatio || 1, 2);
-    canvas.width = this.stageSize * dpr;
-    canvas.height = this.stageSize * dpr;
     this.render();
   }
 
