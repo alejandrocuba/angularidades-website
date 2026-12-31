@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.1](https://github.com/alejandrocuba/angularidades-website/compare/v1.14.0...v1.14.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **webmcp:** handle agent-invoked form submit with respondWith ([#112](https://github.com/alejandrocuba/angularidades-website/issues/112)) ([dc70642](https://github.com/alejandrocuba/angularidades-website/commit/dc70642ae45acc1a03833310ad8976312f1f389f))
+
 ## [1.14.0](https://github.com/alejandrocuba/angularidades-website/compare/v1.13.4...v1.14.0) (2026-12-31)
 
 
