@@ -90,8 +90,8 @@ import { observeCoreWebVitals } from './cwv-monitor';
           <div class="flex flex-col items-start gap-2.5 text-start">
             <app-icon name="layers" [size]="20" class="shrink-0 text-[var(--brand-orange)]" />
             <p class="m-0 text-base leading-[1.65] text-[var(--ink-secondary)]">
-              Prerenderizado estático SSG con hidratación incremental en Angular, web APIs nativas y
-              desplegado en
+              Prerenderizado estático SSG con hidratación incremental en Angular, web APIs nativas,
+              WebMCP y desplegado en
               <a
                 href="https://www.cloudflare.com/"
                 target="_blank"
